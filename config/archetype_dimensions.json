@@ -1,0 +1,60 @@
+{
+  "note": "Poles and descriptor words for the essential dimensions, taken from the PDF cards. For each dimension, negative is the pole of negative scores and positive the pole of positive scores.",
+  "dimensions": [
+    {
+      "index": 1,
+      "negative": {"name": "Fool", "words": ["weak", "incompetent", "lazy", "stupid"]},
+      "positive": {"name": "Hero", "words": ["powerful", "capable", "purposeful", "intelligent"]}
+    },
+    {
+      "index": 2,
+      "negative": {"name": "Angel", "words": ["safe", "pure", "virtuous", "humble"]},
+      "positive": {"name": "Demon", "words": ["dangerous", "depraved", "corrupt", "arrogant"]}
+    },
+    {
+      "index": 3,
+      "negative": {"name": "Traditionalist", "words": ["serious", "predictable", "humorless", "uncreative"]},
+      "positive": {"name": "Adventurer", "words": ["playful", "unpredictable", "funny", "creative"]}
+    },
+    {
+      "index": 4,
+      "negative": {"name": "Lone Wolf", "words": ["rugged", "stoic", "independent", "blunt"]},
+      "positive": {"name": "Diva", "words": ["refined", "dramatic", "dependent", "sensitive"]}
+    },
+    {
+      "index": 5,
+      "negative": {"name": "Outcast", "words": ["unlucky", "unsophisticated", "traumatized"]},
+      "positive": {"name": "Sophisticate", "words": ["fortunate", "sophisticated", "confident"]}
+    },
+    {
+      "index": 6,
+      "negative": {"name": "Brute", "words": ["physical", "mainstream", "simple-minded"]},
+      "positive": {"name": "Geek", "words": ["intellectual", "weird", "complex"]}
+    },
+    {
+      "index": 7,
+      "negative": {"name": "", "words": ["dramatic", "attractive", "young"]},
+      "positive": {"name": "", "words": ["comedic", "ugly", "old"]}
+    },
+    {
+      "index": 8,
+      "negative": {"name": "", "words": ["spiritual", "rural", "historical"]},
+      "positive": {"name": "", "words": ["skeptical", "urban", "modern"]}
+    },
+    {
+      "index": 9,
+      "negative": {"name": "", "words": ["old", "historical", "low-tempo"]},
+      "positive": {"name": "", "words": ["young", "modern", "high-tempo"]}
+    },
+    {
+      "index": 10,
+      "negative": {"name": "", "words": ["feminine", "luddite"]},
+      "positive": {"name": "", "words": ["masculine", "technophile"]}
+    },
+    {
+      "index": 11,
+      "negative": {"name": "", "words": ["secondary", "street-wise"]},
+      "positive": {"name": "", "words": ["primary", "sheltered"]}
+    }
+  ]
+}
