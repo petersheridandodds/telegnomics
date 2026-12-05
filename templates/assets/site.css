@@ -1,8 +1,10 @@
 /* Telegnomics card pages.
    Layout idea: identity and the six-pair profile lead; traits and similar
    characters follow, stacked on a phone and set beside the profile on a wide
-   screen. Each archetype dimension owns one hue, used for its bar, its pole
-   marker, and its part of the archetype name. Everything else stays quiet. */
+   screen. Each of the twelve archetypes has its own colour: the two poles of
+   a dimension share a hue, one pale and one deep, so lightness alone tells
+   them apart for every kind of colour vision. Names always appear with the
+   colours, so colour is never the only cue. Everything else stays quiet. */
 :root {
   color-scheme: light;
   --ground: #f3f2f8;
@@ -12,12 +14,18 @@
   --rule: #d6d4e4;
   --tint: rgba(27, 26, 56, 0.07);
   --link: #3a3ed0;
-  --d1: #dc9a00;
-  --d2: #e0355a;
-  --d3: #249a57;
-  --d4: #7a5af0;
-  --d5: #1b8bd4;
-  --d6: #e66a22;
+  --fool: #fa960e;
+  --hero: #8e5303;
+  --angel: #f290a0;
+  --demon: #b80148;
+  --traditionalist: #86c56b;
+  --adventurer: #3f7227;
+  --lone-wolf: #f77be6;
+  --diva: #8b4681;
+  --outcast: #aaa8f2;
+  --sophisticate: #5e43d1;
+  --brute: #0ac1fd;
+  --geek: #0568a4;
   --dx: #8c8aa6;
   --display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --body: "Schibsted Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -32,12 +40,18 @@
     --rule: #323158;
     --tint: rgba(237, 237, 248, 0.09);
     --link: #a3a8ff;
-    --d1: #ffc93d;
-    --d2: #ff6485;
-    --d3: #56cf87;
-    --d4: #a893ff;
-    --d5: #58b6ff;
-    --d6: #ff9558;
+    --fool: #e87c19;
+    --hero: #974c01;
+    --angel: #d2809b;
+    --demon: #b40160;
+    --traditionalist: #57b46e;
+    --adventurer: #057835;
+    --lone-wolf: #e463cd;
+    --diva: #884a7b;
+    --outcast: #8b8efd;
+    --sophisticate: #5549cf;
+    --brute: #02abe2;
+    --geek: #0568a4;
     --dx: #8482a8;
   }
 }
@@ -50,12 +64,18 @@
   --rule: #323158;
   --tint: rgba(237, 237, 248, 0.09);
   --link: #a3a8ff;
-  --d1: #ffc93d;
-  --d2: #ff6485;
-  --d3: #56cf87;
-  --d4: #a893ff;
-  --d5: #58b6ff;
-  --d6: #ff9558;
+  --fool: #e87c19;
+  --hero: #974c01;
+  --angel: #d2809b;
+  --demon: #b40160;
+  --traditionalist: #57b46e;
+  --adventurer: #057835;
+  --lone-wolf: #e463cd;
+  --diva: #884a7b;
+  --outcast: #8b8efd;
+  --sophisticate: #5549cf;
+  --brute: #02abe2;
+  --geek: #0568a4;
   --dx: #8482a8;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -73,12 +93,18 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-.d1 { --hue: var(--d1); }
-.d2 { --hue: var(--d2); }
-.d3 { --hue: var(--d3); }
-.d4 { --hue: var(--d4); }
-.d5 { --hue: var(--d5); }
-.d6 { --hue: var(--d6); }
+.a-fool { --hue: var(--fool); }
+.a-hero { --hue: var(--hero); }
+.a-angel { --hue: var(--angel); }
+.a-demon { --hue: var(--demon); }
+.a-traditionalist { --hue: var(--traditionalist); }
+.a-adventurer { --hue: var(--adventurer); }
+.a-lone-wolf { --hue: var(--lone-wolf); }
+.a-diva { --hue: var(--diva); }
+.a-outcast { --hue: var(--outcast); }
+.a-sophisticate { --hue: var(--sophisticate); }
+.a-brute { --hue: var(--brute); }
+.a-geek { --hue: var(--geek); }
 .dx { --hue: var(--dx); }
 .page {
   max-width: 1200px;
@@ -198,9 +224,23 @@ body[data-view="advanced"] .basic-only { display: none; }
 .words a { flex: 1 1 0; min-width: 0; opacity: 0.75; }
 .words .right { text-align: right; }
 .words .on { color: var(--ink); opacity: 1; }
+.track.energy {
+  height: 10px;
+  margin-top: 2px;
+  background: linear-gradient(var(--rule), var(--rule)) 50% 0 / 1px 100% no-repeat;
+}
+.track.energy .bar { background: color-mix(in srgb, var(--hue) 45%, var(--surface)); }
+.pair[data-side="left"] .track.energy .bar { width: calc(var(--e) * 0.5%); }
+.pair[data-side="right"] .track.energy .bar { width: calc(var(--e) * 0.5%); }
+.track.energy .value { line-height: 10px; font-size: 11px; font-weight: 400; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); margin: -4px 0 12px; }
+.legend i { display: inline-block; width: 22px; height: 8px; border-radius: 3px; margin-right: 6px; vertical-align: 0; background: var(--muted); }
+.legend i.faded { height: 5px; background: color-mix(in srgb, var(--muted) 45%, var(--surface)); }
 .pair.minor { gap: 3px; }
 .pair.minor .track { height: 14px; }
 .pair.minor .value { line-height: 14px; font-size: 12px; }
+.pair.minor .track.energy { height: 7px; }
+.pair.minor .track.energy .value { line-height: 7px; font-size: 10px; }
 
 /* ranked lists */
 .rows { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }

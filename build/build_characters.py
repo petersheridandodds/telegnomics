@@ -33,7 +33,7 @@ import archetype_assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "002"
+BUILD_VERSION = "003"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -191,7 +191,7 @@ def archetype_block(index, data, computed, suffix):
         lines.append('  <a class="parts" href="{}">'.format(escape(address)))
         for dimension, digit in ordered:
             name = archetype_assignment.pole_name(dimension, digit)
-            lines.append('    <span class="part d{}">{}</span>'.format(dimension + 1, escape(name)))
+            lines.append('    <span class="part a-{}">{}</span>'.format(css_name(name), escape(name)))
         lines.append("  </a>")
     lines.append("</div>")
     adjacent = data["adjacent"].get(index)
@@ -230,6 +230,10 @@ def archetype_block(index, data, computed, suffix):
     return "\n    ".join(lines)
 
 
+def css_name(archetype):
+    return archetype.lower().replace(" ", "-")
+
+
 def pair_rows(index, computed, dimensions, suffix):
     lines = []
     for dimension in dimensions:
@@ -238,9 +242,13 @@ def pair_rows(index, computed, dimensions, suffix):
         energy = computed["energies"][index][number_index - 1]
         side = "right" if component > 0 else "left"
         named = number_index <= 6
-        classes = "pair d{}".format(number_index) if named else "pair minor adv dx"
         negative = dimension["negative"]
         positive = dimension["positive"]
+        if named:
+            pole = positive["name"] if component > 0 else negative["name"]
+            classes = "pair a-{}".format(css_name(pole))
+        else:
+            classes = "pair minor adv dx"
         if named:
             address_negative = archetype_card(negative["name"], suffix)
             address_positive = archetype_card(positive["name"], suffix)
@@ -250,7 +258,9 @@ def pair_rows(index, computed, dimensions, suffix):
         on_left = " on" if side == "left" else ""
         on_right = " on" if side == "right" else ""
         lines.append(
-            '<div class="{}" data-side="{}" style="--v:{}">'.format(classes, side, number(abs(component)))
+            '<div class="{}" data-side="{}" style="--v:{};--e:{}">'.format(
+                classes, side, number(abs(component)), number(energy)
+            )
         )
         if named:
             lines.append('  <div class="poles">')
@@ -269,11 +279,11 @@ def pair_rows(index, computed, dimensions, suffix):
             lines.append('  <div class="pairtitle">Essential trait {}</div>'.format(number_index))
         lines.append('  <div class="track">')
         lines.append('    <span class="bar"></span>')
-        lines.append(
-            '    <span class="value">{}<span class="adv"> · {}%</span></span>'.format(
-                number(abs(component)), number(energy)
-            )
-        )
+        lines.append('    <span class="value">{}</span>'.format(number(abs(component))))
+        lines.append("  </div>")
+        lines.append('  <div class="track energy adv">')
+        lines.append('    <span class="bar"></span>')
+        lines.append('    <span class="value">{}%</span>'.format(number(energy)))
         lines.append("  </div>")
         lines.append('  <div class="words">')
         lines.append(
