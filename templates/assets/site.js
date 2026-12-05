@@ -1,9 +1,12 @@
-// View switch for card pages. The view is carried in the address so that a
-// copied link opens the same view: ?view=advanced on the site, #advanced where
-// only a hash survives.
+// Controls for card pages.
+// The view (basic or advanced) is carried in the address so that a copied link
+// opens the same view: ?view=advanced on the site, #advanced where only a hash
+// survives. The colour theme is a personal setting and is kept in the browser.
 (function () {
   var useHash = document.body.getAttribute("data-address") === "hash";
   var buttons = document.querySelectorAll(".viewtoggle button");
+  var themeButton = document.getElementById("theme-button");
+  var themes = ["auto", "light", "dark"];
 
   function readView() {
     var view = "basic";
@@ -46,11 +49,42 @@
     }
   }
 
+  function currentTheme() {
+    var value = document.documentElement.getAttribute("data-theme");
+    if (value === "light" || value === "dark") {
+      return value;
+    }
+    return "auto";
+  }
+
+  function applyTheme(theme) {
+    if (theme === "auto") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+    if (themeButton) {
+      themeButton.textContent = "Theme: " + theme;
+    }
+    try {
+      window.localStorage.setItem("telegnomics-theme", theme);
+    } catch (error) {
+      // The choice lasts for this visit only.
+    }
+  }
+
   for (var index = 0; index < buttons.length; index += 1) {
     buttons[index].addEventListener("click", function (event) {
       var view = event.currentTarget.getAttribute("data-set-view");
       show(view);
       writeView(view);
+    });
+  }
+  if (themeButton) {
+    themeButton.textContent = "Theme: " + currentTheme();
+    themeButton.addEventListener("click", function () {
+      var next = themes[(themes.indexOf(currentTheme()) + 1) % themes.length];
+      applyTheme(next);
     });
   }
   window.addEventListener("hashchange", function () {

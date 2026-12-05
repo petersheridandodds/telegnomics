@@ -35,7 +35,8 @@ def main():
         page = browser.new_page(viewport={"width": PAGE_WIDTH, "height": 900})
         page.goto(address)
         page.evaluate("view => document.body.setAttribute('data-view', view)", arguments.view)
-        page.emulate_media(media="print")
+        page.evaluate("() => document.documentElement.setAttribute('data-theme', 'light')")
+        page.emulate_media(media="print", color_scheme="light")
         page.evaluate("() => document.fonts.ready")
         height = page.evaluate("() => Math.ceil(document.documentElement.scrollHeight)")
         page.pdf(

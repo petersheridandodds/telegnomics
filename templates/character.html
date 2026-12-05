@@ -5,27 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
+<script>
+(function () {
+  try {
+    var saved = window.localStorage.getItem("telegnomics-theme");
+    if (saved === "light" || saved === "dark") {
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+  } catch (error) {
+    // No saved theme: follow the device.
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Schibsted+Grotesk:wght@400;600&display=swap">
 {{head_assets}}
 </head>
 <body data-view="basic" data-address="{{address_mode}}">
 <main class="page">
 
 <header class="topbar">
+  <a class="brand" href="https://compstorylab.org/archetypometrics/">Archetypome</a>
   <nav class="chips" aria-label="Indexes">
-    <a class="chip stories" href="{{url_all_stories}}">all stories</a>
-    <a class="chip traits" href="{{url_all_traits}}">all traits</a>
-    <a class="chip archetypes" href="{{url_all_archetypes}}">all archetypes</a>
+    <a href="{{url_all_stories}}">Stories</a>
+    <a href="{{url_all_traits}}">Traits</a>
+    <a href="{{url_all_archetypes}}">Archetypes</a>
   </nav>
-  <div class="viewtoggle" role="group" aria-label="Level of detail">
-    <button type="button" id="view-basic" data-set-view="basic" aria-pressed="true">Basic</button>
-    <button type="button" id="view-advanced" data-set-view="advanced" aria-pressed="false">Advanced</button>
+  <div class="controls">
+    <div class="viewtoggle" role="group" aria-label="Level of detail">
+      <button type="button" id="view-basic" data-set-view="basic" aria-pressed="true">Basic</button>
+      <button type="button" id="view-advanced" data-set-view="advanced" aria-pressed="false">Advanced</button>
+    </div>
+    <button type="button" class="themebutton" id="theme-button" aria-label="Change colour theme">Theme: auto</button>
   </div>
 </header>
 
 <div class="column-main">
   <section class="identity">
-    <h1 class="name">{{name}}</h1>
     <a class="story" href="{{url_story}}">{{story}}</a>
+    <h1 class="name">{{name}}</h1>
     {{archetype_block}}
   </section>
 
@@ -49,8 +68,8 @@
 
 <div class="column-side">
   <section class="panel">
-    <h2>Dominant underlying traits</h2>
-    <p class="sub adv">Measured semantic differential balance, 0 to 100, with its standard error and number of ratings</p>
+    <h2>Defining traits</h2>
+    <p class="sub adv">Balance of each trait pair from 0 to 100, with its standard error and number of ratings.</p>
     <ol class="rows">
 {{trait_rows}}
     </ol>
@@ -58,7 +77,7 @@
 
   <section class="panel">
     <h2>Most similar characters</h2>
-    <p class="sub adv">Similarity percentile: the share of all character pairs that are farther apart</p>
+    <p class="sub adv">Similarity percentile: the share of all character pairs that are farther apart.</p>
     <ol class="rows">
 {{similar_rows}}
     </ol>

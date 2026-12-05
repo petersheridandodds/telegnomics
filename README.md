@@ -7,9 +7,9 @@ This first version builds the character pages of the archetypome.
 
 ## Layout
 
-    build/       Python scripts: build pages, make PDFs, make web fonts
+    build/       Python scripts: build pages and make PDFs
     config/      small hand-written settings (archetype poles and descriptor words)
-    templates/   page templates, stylesheet, script, web fonts
+    templates/   page templates, stylesheet, script
     data/        one folder per dataset (not committed; see below)
     site/        the built site (generated, not committed)
     standalone/  self-contained single-file pages (generated, not committed)
@@ -55,5 +55,9 @@ The PDF keeps the page's links. `--view basic` prints the basic view.
   `compstorylab.org/archetypometrics/cards/` unless `--links site` is given.
 - The view (basic or advanced) is carried in the address: `?view=advanced`
   on the site, `#advanced` in single-file pages.
-- Web fonts are Latin Modern Roman, subset by `build/make_fonts.py`
-  (GUST Font License).
+- Fonts (Fraunces and Schibsted Grotesk, both open licence) load from Google
+  Fonts for now. They need to be copied into the site before a Zenodo
+  snapshot, so that the snapshot works offline.
+- Each archetype dimension has one colour, set in `templates/assets/site.css`
+  as `--d1` to `--d6`, with light and dark values.
+- PDFs are always printed in the light theme.

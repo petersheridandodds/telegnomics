@@ -18,14 +18,12 @@ Without --standalone, pages go to <out>/archetypome/characters/<slug>/index.html
 and share <out>/assets. With it, each page is one self-contained file.
 """
 import argparse
-import base64
 import csv
 import datetime
 import html
 import json
 import os
 import re
-import shutil
 import unicodedata
 
 import numpy as np
@@ -35,7 +33,7 @@ import archetype_assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "001"
+BUILD_VERSION = "002"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -175,21 +173,27 @@ def archetype_block(index, data, computed, suffix):
     ratio = computed["ratios"][index]
     total = computed["count"]
     lines = []
+    lines.append('<div class="archetype">')
     if code == 0:
-        lines.append('<div class="archetype"><b>Non-archetype</b></div>')
+        lines.append('  <span class="kind">Archetype</span>')
+        lines.append('  <span class="parts"><span class="part none">Non-archetype</span></span>')
     else:
-        label = archetype_assignment.ordered_label(code, cosine_row)
         address = archetype_card(archetype_assignment.class_label(code), suffix)
         kind = "Archetype"
         if ratio >= MAJOR_RATIO:
             kind = "Major archetype"
         elif ratio >= MINOR_RATIO:
             kind = "Minor archetype"
-        lines.append('<a class="archetype" href="{}">'.format(escape(address)))
+        members = archetype_assignment.members_of(code)
+        ordered = sorted(members.items(), key=lambda item: cosine_row[item[0]] ** 2)
         lines.append('  <span class="kind basic-only">Archetype</span>')
         lines.append('  <span class="kind adv">{}</span>'.format(kind))
-        lines.append("  <b>{}</b>".format(escape(label)))
-        lines.append("</a>")
+        lines.append('  <a class="parts" href="{}">'.format(escape(address)))
+        for dimension, digit in ordered:
+            name = archetype_assignment.pole_name(dimension, digit)
+            lines.append('    <span class="part d{}">{}</span>'.format(dimension + 1, escape(name)))
+        lines.append("  </a>")
+    lines.append("</div>")
     adjacent = data["adjacent"].get(index)
     agreement = None
     if adjacent is not None:
@@ -204,21 +208,24 @@ def archetype_block(index, data, computed, suffix):
             lines.append("</div>")
     measures = []
     if code != 0:
-        measures.append("Component {}".format(number(computed["direction_component"][index])))
-        measures.append("Energy {}%".format(number(computed["direction_energy"][index])))
-        measures.append(
-            "Archetype ratio {}, rank {} of {}".format(number(ratio), computed["ratio_rank"][index], total)
-        )
+        measures.append(("Component", number(computed["direction_component"][index]), ""))
+        measures.append(("Energy", number(computed["direction_energy"][index]) + "%", ""))
+        measures.append(("Archetype ratio", number(ratio), "rank {} of {}".format(computed["ratio_rank"][index], total)))
     measures.append(
-        "Relative size {}%, rank {} of {}".format(
-            number(100 * computed["relative_size"][index], 0), computed["size_rank"][index], total
+        (
+            "Relative size",
+            number(100 * computed["relative_size"][index], 0) + "%",
+            "rank {} of {}".format(computed["size_rank"][index], total),
         )
     )
     if agreement is not None:
-        measures.append("Agreement {}%".format(number(100 * agreement, 0)))
+        measures.append(("Agreement", number(100 * agreement, 0) + "%", ""))
     lines.append('<div class="measures adv">')
-    for measure in measures:
-        lines.append("  <span>{}</span>".format(escape(measure)))
+    for title, value, note in measures:
+        tail = ""
+        if note:
+            tail = ", " + escape(note)
+        lines.append("  <span>{} <b>{}</b>{}</span>".format(escape(title), escape(value), tail))
     lines.append("</div>")
     return "\n    ".join(lines)
 
@@ -231,7 +238,7 @@ def pair_rows(index, computed, dimensions, suffix):
         energy = computed["energies"][index][number_index - 1]
         side = "right" if component > 0 else "left"
         named = number_index <= 6
-        classes = "pair" if named else "pair minor adv"
+        classes = "pair d{}".format(number_index) if named else "pair minor adv dx"
         negative = dimension["negative"]
         positive = dimension["positive"]
         if named:
@@ -342,24 +349,6 @@ def similar_rows(index, computed, people, link_mode):
     return "\n".join("      " + line for line in lines)
 
 
-def font_face(standalone):
-    faces = [("lmroman10-regular.woff", 400), ("lmroman10-bold.woff", 700)]
-    blocks = []
-    for filename, weight in faces:
-        path = os.path.join(ROOT, "templates", "assets", "fonts", filename)
-        if standalone:
-            with open(path, "rb") as handle:
-                encoded = base64.b64encode(handle.read()).decode("ascii")
-            source = "url(data:font/woff;base64,{})".format(encoded)
-        else:
-            source = 'url("fonts/{}")'.format(filename)
-        blocks.append(
-            '@font-face {{ font-family: "Latin Modern Roman"; font-weight: {}; font-style: normal; '
-            "font-display: swap; src: {} format(\"woff\"); }}".format(weight, source)
-        )
-    return "\n".join(blocks)
-
-
 def read_text(*parts):
     with open(os.path.join(ROOT, *parts), encoding="utf-8") as handle:
         return handle.read()
@@ -392,7 +381,7 @@ def main():
     today = datetime.date.today().isoformat()
 
     if arguments.standalone:
-        head_assets = "<style>\n" + font_face(True) + "\n" + stylesheet + "</style>"
+        head_assets = "<style>\n" + stylesheet + "</style>"
         body_assets = "<script>\n" + script + "</script>"
         address_mode = "hash"
     else:
@@ -400,12 +389,8 @@ def main():
         body_assets = '<script src="../../../assets/site.js"></script>'
         address_mode = "query"
         assets = os.path.join(arguments.out, "assets")
-        os.makedirs(os.path.join(assets, "fonts"), exist_ok=True)
-        write_text(os.path.join(assets, "site.css"), font_face(False) + "\n" + stylesheet)
+        write_text(os.path.join(assets, "site.css"), stylesheet)
         write_text(os.path.join(assets, "site.js"), script)
-        fonts = os.path.join(ROOT, "templates", "assets", "fonts")
-        for filename in os.listdir(fonts):
-            shutil.copy(os.path.join(fonts, filename), os.path.join(assets, "fonts", filename))
 
     built = 0
     for index, person in enumerate(people):
