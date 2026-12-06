@@ -1,5 +1,7 @@
 data/*/
+derived/
 site/
+site-offline/
 standalone/
 cards/
 __pycache__/

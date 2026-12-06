@@ -1,0 +1,17 @@
+{
+  "note": "Names for archetype combinations, keyed by the class label in fixed dimension order (highest dimension first). The duals on the three primary dimensions are named on the compass diagonals.",
+  "names": {
+    "Demon-Hero": "Dominator",
+    "Angel-Hero": "Paragon",
+    "Angel-Fool": "Innocent",
+    "Demon-Fool": "Wretch",
+    "Adventurer-Hero": "Rogue Hero",
+    "Traditionalist-Hero": "Commander",
+    "Traditionalist-Fool": "Conformist Fool",
+    "Adventurer-Fool": "Goofball",
+    "Adventurer-Angel": "Playful Angel",
+    "Adventurer-Demon": "Chaos Agent",
+    "Traditionalist-Demon": "Martinet",
+    "Traditionalist-Angel": "Saint"
+  }
+}

@@ -3,16 +3,18 @@
 The website for the ousiome (meaning), the archetypome (characters), and the
 mythome (stories), built as plain pages from data files.
 
-This first version builds the character pages of the archetypome.
+This version builds the archetypome: pages for every character, archetype,
+trait, and essential dimension, plus an index page for each.
 
 ## Layout
 
-    build/       Python scripts: build pages and make PDFs
-    config/      small hand-written settings (archetype poles and descriptor words)
-    templates/   page templates, stylesheet, script
-    data/        one folder per dataset (not committed; see below)
-    site/        the built site (generated, not committed)
-    standalone/  self-contained single-file pages (generated, not committed)
+    analysis/    computations whose results the build reads (robustness resampling)
+    build/       Python scripts: build the site, print PDFs, deploy
+    config/      hand-written settings: archetype poles, descriptor words, names
+    templates/   the page shell, stylesheet, and script
+    data/        one folder per dataset (not committed)
+    derived/     output of analysis/ (not committed; remade from data/)
+    site/        the built site (not committed)
 
 ## Data
 
@@ -24,40 +26,68 @@ Put one dataset's files in `data/2000/`:
     data_characters.tsv
     data_traits.tsv
     data_archetype_space_character_alignment_cosines.txt
-    robustness_adjacent_002.csv      (optional: resampling results)
 
-## Build
+## Build and deploy
 
-All pages, as a site with shared assets:
+Once per dataset, or whenever the data change (about a minute):
 
-    python3 build/build_characters.py --data data/2000 --out site --links site
+    python3 analysis/robustness.py --data data/2000 --out derived/2000/robustness_001.csv
 
-One page as a single self-contained file:
+Build the whole site (a few seconds):
 
-    python3 build/build_characters.py --data data/2000 --out standalone --standalone --only Veep-Gary-Walsh
+    python3 build/build_site.py --data data/2000 --derived derived/2000 --out site
 
 Preview on the laptop, and on a phone on the same network:
 
     python3 -m http.server 8000 --directory site
 
+then open `http://localhost:8000/archetypome/`, or the laptop's address on
+the phone.
+
+Deploy to silk (builds first, then rsync):
+
+    export TELEGNOMICS_DESTINATION="silk:/path/to/web/telegnomics/"
+    build/deploy.zsh --dry-run
+    build/deploy.zsh
+
+A copy that works opened from a folder, with no server (as for a Zenodo
+snapshot):
+
+    python3 build/build_site.py --data data/2000 --derived derived/2000 --out site-offline --offline
+
 ## PDF
 
-    python3 build/make_pdf.py standalone/Veep-Gary-Walsh.html cards/Veep-Gary-Walsh.pdf
+    python3 build/make_pdf.py site/archetypome/characters/Veep-Gary-Walsh/index.html cards/Veep-Gary-Walsh.pdf
 
 The PDF keeps the page's links. `--view basic` prints the basic view.
 
-## Notes on this version
+## Addresses
 
-- Archetype classes and ratios come from `build/archetype_assignment.py`, a
-  Python version of the 500 method. They should be replaced by, or checked
-  against, the output of `tabessential_archetypes500.m`.
-- Links between pages still point to the PDF cards at
-  `compstorylab.org/archetypometrics/cards/` unless `--links site` is given.
-- The view (basic or advanced) is carried in the address: `?view=advanced`
-  on the site, `#advanced` in single-file pages.
+    archetypome/characters/<Story-Character>/
+    archetypome/archetypes/<Archetype-Archetype>/     highest dimension first, as on the cards
+    archetypome/traits/<left--right>/
+    archetypome/dimensions/<001>/
+
+The view and list order are carried in the address: `?view=advanced`,
+`?order=alignment`. Without them, the reader's last choice is used.
+
+## Archetype methods
+
+- The headline archetype comes from the tiered method (in development) in
+  `build/archetype_assignment.py`: a dominant tier and a sub-archetype tier.
+- Version 1 (method 500) is shown in the advanced view, with its ratio. It
+  is a Python version of `tabessential_archetypes500.m` and should be checked
+  against that script's output.
+- "Also close to" comes from `analysis/robustness.py`: 1,000 resamples of each
+  character's ratings from their standard errors.
+
+## Notes
+
 - Fonts (Fraunces and Schibsted Grotesk, both open licence) load from Google
   Fonts for now. They need to be copied into the site before a Zenodo
   snapshot, so that the snapshot works offline.
-- Each archetype dimension has one colour, set in `templates/assets/site.css`
-  as `--d1` to `--d6`, with light and dark values.
+- Each of the twelve archetypes has its own colour, set in
+  `templates/assets/site.css`, with light and dark values. Both poles of a
+  dimension share a hue, one pale and one deep.
+- Story links still go to the PDF story cards.
 - PDFs are always printed in the light theme.

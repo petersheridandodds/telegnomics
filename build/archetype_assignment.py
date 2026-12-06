@@ -117,3 +117,86 @@ def class_label(code):
         return "Non-archetype"
     parts = sorted(members_of(code).items(), key=lambda item: -item[0])
     return "-".join(pole_name(dimension, digit) for dimension, digit in parts)
+
+
+# ---------------------------------------------------------------------------
+# Tiered method (version 2, in development).
+#
+# Sort a character's six archetype energies from largest to smallest. The
+# largest starts the dominant tier. Each next archetype joins the current tier
+# if its energy is at least half the tier's mean energy so far; otherwise it
+# starts a new tier. A tier is reported only if the energy in its equal-weight
+# direction exceeds the character's largest energy outside the six archetype
+# dimensions. A character whose dominant tier fails that test is a
+# non-archetype. The second tier is the sub-archetype.
+
+TIER_FACTOR = 2.0
+BORDERLINE_LOW = 1.8
+BORDERLINE_HIGH = 2.2
+
+
+def tier_levels(cosines):
+    """Tier index (0 is dominant) of each of the six archetype dimensions."""
+    six = cosines[:, :6]
+    squared = six ** 2
+    count = len(cosines)
+    rows = np.arange(count)
+    order = np.argsort(-squared, axis=1, kind="stable")
+    levels = np.zeros((count, 6), dtype=int)
+    running_sum = squared[rows, order[:, 0]].copy()
+    running_count = np.ones(count)
+    current = np.zeros(count, dtype=int)
+    for position in range(1, 6):
+        energy = squared[rows, order[:, position]]
+        joins = energy >= running_sum / running_count / TIER_FACTOR
+        current = np.where(joins, current, current + 1)
+        running_sum = np.where(joins, running_sum + energy, energy)
+        running_count = np.where(joins, running_count + 1, 1.0)
+        levels[rows, order[:, position]] = current
+    return levels
+
+
+def tier_codes(cosines, levels, depth=2):
+    """Class codes of the first tiers (0 where absent or below the floor), and their energies."""
+    six = cosines[:, :6]
+    magnitude = np.abs(six)
+    outside = (cosines[:, 6:] ** 2).max(axis=1)
+    digit = np.where(six > 0, 1, 2)
+    codes = []
+    energies = []
+    for level in range(depth):
+        member = levels == level
+        size = member.sum(axis=1)
+        energy = np.where(size > 0, (magnitude * member).sum(axis=1) ** 2 / np.maximum(size, 1), 0.0)
+        code = (digit * member * POWERS).sum(axis=1)
+        code = np.where(energy > outside, code, 0)
+        codes.append(code)
+        energies.append(energy)
+    return codes, energies
+
+
+def describe_tiers(cosine_row, level_row):
+    """Every tier of one character, with energies, step ratios, and the floor test."""
+    outside = float((cosine_row[6:] ** 2).max())
+    tiers = []
+    for level in range(6):
+        dimensions = [dimension for dimension in range(6) if level_row[dimension] == level]
+        if not dimensions:
+            break
+        energies = [float(cosine_row[dimension] ** 2) for dimension in dimensions]
+        magnitude = sum(abs(float(cosine_row[dimension])) for dimension in dimensions)
+        digits = {dimension: (1 if cosine_row[dimension] > 0 else 2) for dimension in dimensions}
+        tiers.append(
+            {
+                "dimensions": dimensions,
+                "code": int(sum(digits[dimension] * POWERS[dimension] for dimension in dimensions)),
+                "energy": magnitude ** 2 / len(dimensions),
+                "mean": sum(energies) / len(energies),
+                "above_floor": magnitude ** 2 / len(dimensions) > outside,
+                "step": None,
+            }
+        )
+    for position in range(len(tiers) - 1):
+        following = max(float(cosine_row[dimension] ** 2) for dimension in tiers[position + 1]["dimensions"])
+        tiers[position]["step"] = tiers[position]["mean"] / following
+    return tiers, outside

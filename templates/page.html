@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<script>
+(function () {
+  try {
+    var saved = window.localStorage.getItem("telegnomics-theme");
+    if (saved === "light" || saved === "dark") {
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+  } catch (error) {
+    // No saved theme: follow the device.
+  }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Schibsted+Grotesk:wght@400;600&display=swap">
+{{head_assets}}
+</head>
+<body data-view="basic" data-order="component" data-kind="{{kind}}" data-root="{{root}}" data-offline="{{offline}}" data-address="{{address_mode}}">
+<main class="page {{page_class}}">
+
+<header class="topbar">
+  <a class="brand" href="{{url_home}}">Archetypome</a>
+  <nav class="chips" aria-label="Sections">
+    <a href="{{url_characters}}">Characters</a>
+    <a href="{{url_archetypes}}">Archetypes</a>
+    <a href="{{url_traits}}">Traits</a>
+    <a href="{{url_dimensions}}">Dimensions</a>
+    <button type="button" class="linkbutton" id="random-button">Random</button>
+  </nav>
+  <div class="controls">
+    <div class="viewtoggle" role="group" aria-label="Level of detail">
+      <button type="button" id="view-basic" data-set-view="basic" aria-pressed="true">Basic</button>
+      <button type="button" id="view-advanced" data-set-view="advanced" aria-pressed="false">Advanced</button>
+    </div>
+    <button type="button" class="themebutton" id="theme-button" aria-label="Change colour theme">Theme: auto</button>
+  </div>
+</header>
+
+{{content}}
+
+<footer class="foot">
+  <div>Based on {{n_characters}} characters, {{n_traits}} traits, and {{n_stories}} stories, rated by volunteers of the Open-Source Psychometrics Project.</div>
+  <div class="links">
+{{footer_links}}
+    <a href="https://compstorylab.org/archetypometrics/">Archetypometrics</a>
+    <a href="https://openpsychometrics.org/tests/characters/">Open-Source Psychometrics Project</a>
+  </div>
+  <div>{{version_line}}</div>
+</footer>
+
+</main>
+{{body_assets}}
+</body>
+</html>
