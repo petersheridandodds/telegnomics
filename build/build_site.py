@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "010"
+BUILD_VERSION = "020"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -197,6 +197,8 @@ def compute(data):
     trait_pairs = np.sort(trait_distances[trait_upper])
 
     variance = singular ** 2 / (singular ** 2).sum()
+    trait_levels = assignment.tier_levels(trait_cosines)
+    trait_tiers = assignment.tier_codes(trait_cosines, trait_levels, depth=1)[0]
     return {
         "character_count": character_count,
         "trait_count": trait_count,
@@ -212,6 +214,7 @@ def compute(data):
         "trait_components": 100 * trait_cosines * trait_relative[:, None],
         "trait_energies": 100 * trait_cosines ** 2,
         "trait_size_rank": rank_descending(trait_relative),
+        "trait_dominant": trait_tiers[0],
         "v1_codes": v1_codes,
         "v1_ratios": v1_ratios,
         "v1_energy": 100 * v1_energy,
@@ -413,7 +416,72 @@ def order_toggle():
 
 
 # ---------------------------------------------------------------------------
-# Character page
+# The shared card layout
+#
+# Every card page, whatever it describes, has the same parts in the same
+# places: an eyebrow line (what kind of card, and where it sits), a title, an
+# archetype line, plain facts, an advanced block, one main panel under the
+# title, and a column of ranked lists (beside it on a wide screen, below it on
+# a phone).
+
+def card_layout(card):
+    lines = ['<div class="column-main">', '<section class="identity">']
+    lines.append('<div class="eyebrow">' + card["eyebrow"] + "</div>")
+    lines.append('<h1 class="name{}">{}</h1>'.format(card.get("title_class", ""), card["title_html"]))
+    if card.get("archetype_html"):
+        lines.append('<div class="archetype">' + card["archetype_html"] + "</div>")
+    if card.get("facts"):
+        lines.append('<div class="facts">' + "".join("<span>{}</span>".format(item) for item in card["facts"]) + "</div>")
+    if card.get("advanced"):
+        lines.append('<div class="advanced-block adv">' + card["advanced"] + "</div>")
+    lines.append("</section>")
+    lines.append(card["panel"])
+    lines.append("</div>")
+    lines.append('<div class="column-side">')
+    lines.extend(card["lists"])
+    lines.append("</div>")
+    return "\n".join(lines)
+
+
+def list_section(heading, rows, note="", advanced_note="", css_class="", more_rows=None, more_label=""):
+    """A ranked list panel. rows is a list, or a dict of component and alignment lists."""
+    classes = "panel listpanel" + (" " + css_class if css_class else "")
+    parts = ['<section class="{}">'.format(classes)]
+    if isinstance(rows, dict):
+        parts.append('<div class="panelhead"><h2>{}</h2>{}</div>'.format(heading, order_toggle()))
+    else:
+        parts.append("<h2>{}</h2>".format(heading))
+    if note:
+        parts.append('<p class="sub">{}</p>'.format(note))
+    if advanced_note:
+        parts.append('<p class="sub adv">{}</p>'.format(advanced_note))
+    if isinstance(rows, dict):
+        parts.append('<div class="by-component">{}</div><div class="by-alignment">{}</div>'.format(ranked_list(rows["component"]), ranked_list(rows["alignment"])))
+    elif rows:
+        parts.append(ranked_list(rows))
+    if more_rows:
+        parts.append('<details class="more"><summary>{}</summary>{}</details>'.format(more_label, ranked_list(more_rows)))
+    parts.append("</section>")
+    return "".join(parts)
+
+
+def flip_code(code):
+    flipped = 0
+    for dimension, digit in code_members(code).items():
+        flipped += (3 - digit) * 3 ** dimension
+    return flipped
+
+
+def character_rows(order, values, people, linker, start=1, display=None):
+    rows = []
+    for position, character in enumerate(order, start=start):
+        shown = values[character] if display is None else display[character]
+        rows.append(character_row(people[character], values[character], number(shown), linker, position))
+    return rows
+
+
+# ---------------------------------------------------------------------------
+# Character card
 
 def character_page(index, context):
     data = context["data"]
@@ -425,29 +493,26 @@ def character_page(index, context):
     cosine_row = computed["cosines"][index]
     total = computed["character_count"]
     robustness = data["robustness"].get(index)
-
     tiers, outside = assignment.describe_tiers(cosine_row, computed["levels"][index])
     dominant = int(computed["dominant"][index])
     secondary = int(computed["secondary"][index])
 
-    lines = ['<div class="column-main">', '<section class="identity">']
-    lines.append('<a class="story" href="{}">{}</a>'.format(escape(CARD_BASE + person["story_slug"] + "-" + context["suffix"] + ".pdf"), escape(person["story"])))
-    lines.append('<h1 class="name">{}</h1>'.format(escape(person["name"])))
-    lines.append('<div class="archetype">')
+    story_card = CARD_BASE + person["story_slug"] + "-" + context["suffix"] + ".pdf"
+    eyebrow = '<span class="kindlabel">Character</span><a class="story" href="{}">{}</a>'.format(escape(story_card), escape(person["story"]))
+
+    archetype = ['<span class="kind">Archetype</span>']
     if dominant == 0:
-        lines.append('<span class="kind">Archetype</span><span class="parts"><span class="part none">Non-archetype</span></span>')
+        archetype.append('<span class="parts"><span class="part none">Non-archetype</span></span>')
     else:
-        lines.append('<span class="kind">Archetype</span>')
-        lines.append('<div class="tier">' + archetype_parts(dominant, cosine_row, linker) + "</div>")
+        archetype.append('<div class="tier">' + archetype_parts(dominant, cosine_row, linker) + "</div>")
         if secondary:
-            lines.append('<div class="tier secondary"><span class="with">with the sub-archetype</span>' + archetype_parts(secondary, cosine_row, linker) + "</div>")
-    lines.append("</div>")
+            archetype.append('<div class="tier secondary"><span class="with">with the sub-archetype</span>' + archetype_parts(secondary, cosine_row, linker) + "</div>")
     if robustness is not None:
         near = int(robustness["dominant_adjacent_code"])
         share = float(robustness["dominant_adjacent_share"])
         if share >= ADJACENT_SHARE_SHOWN:
             near_text = inline_label(near, cosine_row) if near else "non-archetype"
-            lines.append('<div class="near">Also close to <b>{}</b> <span class="adv">({}% of resamples)</span></div>'.format(near_text, number(100 * share, 0)))
+            archetype.append('<div class="near">Also close to <b>{}</b> <span class="adv">({}% of resamples)</span></div>'.format(near_text, number(100 * share, 0)))
 
     measures = []
     if dominant:
@@ -455,27 +520,24 @@ def character_page(index, context):
         measures.append("component <b>{}</b>".format(number(computed["dominant_component"][index])))
     measures.append("Relative size <b>{}%</b>, rank {} of {}{}".format(number(100 * computed["character_relative"][index], 0), computed["size_rank"][index], total, context["steppers"]["size"][index]))
     if robustness is not None:
-        measures.append("Agreement <b>{}%</b> (dominant), {}% (with sub-archetype)".format(number(100 * float(robustness["dominant_agreement"]), 0), number(100 * float(robustness["both_agreement"]), 0)))
-    lines.append('<div class="measures adv">' + "".join("<span>{}</span>".format(item) for item in measures) + "</div>")
-
+        measures.append("Agreement <b>{}%</b> (archetype), {}% (with sub-archetype)".format(number(100 * float(robustness["dominant_agreement"]), 0), number(100 * float(robustness["both_agreement"]), 0)))
+    advanced = ['<div class="measures">' + "".join("<span>{}</span>".format(item) for item in measures) + "</div>"]
     tier_lines = []
     for position, tier in enumerate(tiers):
-        label = inline_label(tier["code"], cosine_row)
         step = ""
         if tier["step"] is not None:
             borderline = assignment.BORDERLINE_LOW <= tier["step"] <= assignment.BORDERLINE_HIGH
             step = ", step to next {}{}".format(number(tier["step"], 2), " (borderline)" if borderline else "")
         floor = "" if tier["above_floor"] else ", below the floor"
-        tier_lines.append("<span>Tier {}: {} energy <b>{}%</b>{}{}</span>".format(position + 1, label, number(100 * tier["energy"]), step, floor))
+        tier_lines.append("<span>Tier {}: {} energy <b>{}%</b>{}{}</span>".format(position + 1, inline_label(tier["code"], cosine_row), number(100 * tier["energy"]), step, floor))
     tier_lines.append("<span>Floor (largest energy outside the six): {}%</span>".format(number(100 * outside)))
-    lines.append('<div class="tierlist adv">' + "".join(tier_lines) + "</div>")
-
+    advanced.append('<div class="tierlist">' + "".join(tier_lines) + "</div>")
     v1 = int(computed["v1_codes"][index])
     v1_lines = ["<span>Version 1 class (method 500):</span>"]
     if v1:
         ratio = computed["v1_ratios"][index]
-        kind = "major" if ratio >= MAJOR_RATIO else ("minor" if ratio >= MINOR_RATIO else "weak")
-        v1_lines.append('<span><a href="{}">{}</a>, {}, ratio <b>{}</b>, rank {} of {}{}</span>'.format(escape(linker.page("archetypes", archetype_slug(v1))), escape(assignment.ordered_label(v1, cosine_row)), kind, number(ratio), computed["v1_rank"][index], total, context["steppers"]["ratio"][index]))
+        strength = "major" if ratio >= MAJOR_RATIO else ("minor" if ratio >= MINOR_RATIO else "weak")
+        v1_lines.append('<span><a href="{}">{}</a>, {}, ratio <b>{}</b>, rank {} of {}{}</span>'.format(escape(linker.page("archetypes", archetype_slug(v1))), escape(assignment.ordered_label(v1, cosine_row)), strength, number(ratio), computed["v1_rank"][index], total, context["steppers"]["ratio"][index]))
         v1_lines.append("<span>Component {}, energy {}%</span>".format(number(computed["v1_component"][index]), number(computed["v1_energy"][index])))
     else:
         v1_lines.append("<span>Non-archetype</span>")
@@ -486,12 +548,8 @@ def character_page(index, context):
         if share >= ADJACENT_SHARE_SHOWN:
             near_text = escape(assignment.ordered_label(near, cosine_row)) if near else "non-archetype"
             v1_lines.append("<span>Also close to {} ({}%)</span>".format(near_text, number(100 * share, 0)))
-    lines.append('<div class="v1 adv">' + "".join(v1_lines) + "</div>")
-    lines.append("</section>")
-    lines.append(profile_panel(computed["character_components"][index], computed["character_energies"][index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker))
-    lines.append("</div>")
+    advanced.append('<div class="v1">' + "".join(v1_lines) + "</div>")
 
-    lines.append('<div class="column-side">')
     trait_rows = []
     ratings = data["ratings"][:, index]
     for position, trait in enumerate(np.argsort(-np.abs(ratings), kind="stable")[:TOP_COUNT], start=1):
@@ -503,30 +561,37 @@ def character_page(index, context):
             error = 200 * data["stds"][trait, index] / np.sqrt(count)
             extra = '<span class="extra adv"> ±{} · n {}</span>'.format(number(error), int(count))
         trait_rows.append(trait_row_oriented(traits[trait], value > 0, linker, balance, number(balance), position, extra))
-    lines.append('<section class="panel"><h2>Defining traits</h2><p class="sub adv">Balance of each trait pair from 0 to 100, with its standard error and number of ratings.</p>' + ranked_list(trait_rows) + "</section>")
-
     distances = computed["character_distances"][index]
     similar = [other for other in np.argsort(distances, kind="stable") if other != index][:TOP_COUNT]
     similar_rows = []
     for position, other in enumerate(similar, start=1):
         percentile = percentile_farther(computed["character_pairs"], distances[other])
         similar_rows.append(character_row(people[other], percentile, number(percentile) + "%", linker, position))
-    lines.append('<section class="panel"><h2>Most similar characters</h2><p class="sub adv">Similarity percentile: the share of all character pairs that are farther apart.</p>' + ranked_list(similar_rows) + "</section>")
-    lines.append("</div>")
 
     label = assignment.ordered_label(dominant, cosine_row) if dominant else "Non-archetype"
     if secondary:
         label += " with " + assignment.ordered_label(secondary, cosine_row)
+    card = {
+        "eyebrow": eyebrow,
+        "title_html": escape(person["name"]),
+        "archetype_html": "".join(archetype),
+        "advanced": "".join(advanced),
+        "panel": profile_panel(computed["character_components"][index], computed["character_energies"][index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker),
+        "lists": [
+            list_section("Defining traits", trait_rows, advanced_note="Balance of each trait pair from 0 to 100, with its standard error and number of ratings."),
+            list_section("Most similar characters", similar_rows, advanced_note="Similarity percentile: the share of all character pairs that are farther apart."),
+        ],
+    }
     return {
         "title": "{} ({})".format(person["name"], person["story"]),
         "description": "{} from {}: {}. Archetype profile, defining traits, and most similar characters.".format(person["name"], person["story"], label),
-        "content": "\n".join(lines),
-        "footer_links": [("PDF card", person["card"]), ("Character ratings", "https://openpsychometrics.org/tests/characters/stats/")],
+        "content": card_layout(card),
+        "footer_links": [("PDF card", person["card"])],
     }
 
 
 # ---------------------------------------------------------------------------
-# Trait page
+# Trait card
 
 def trait_page(trait_index, context):
     data = context["data"]
@@ -536,57 +601,66 @@ def trait_page(trait_index, context):
     linker = context["linker"]
     trait = traits[trait_index]
     total = computed["trait_count"]
+    cosine_row = computed["trait_cosines"][trait_index]
+    code = int(computed["trait_dominant"][trait_index])
 
-    lines = ['<div class="column-main">', '<section class="identity">']
-    lines.append('<span class="kindlabel">Trait</span>')
-    lines.append('<h1 class="name title-poles">{}<span class="vs">⇔</span>{}</h1>'.format(escape(trait["left"]), escape(trait["right"])))
-    stepper = context["steppers"]["trait_size"][trait_index]
-    lines.append('<div class="measures adv"><span>Relative trait size <b>{}%</b>, rank {} of {}{}</span></div>'.format(number(100 * computed["trait_relative"][trait_index], 0), computed["trait_size_rank"][trait_index], total, stepper))
-    lines.append("</section>")
-    note = "How this trait pair lines up with each archetype dimension. The bar points to the archetype that goes with <b>{}</b>.".format(escape(trait["right"]))
-    lines.append(profile_panel(computed["trait_components"][trait_index], computed["trait_energies"][trait_index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, note=note))
-    lines.append("</div>")
+    eyebrow = '<span class="kindlabel">Trait</span><span class="eyebrow-note">{} of {}</span>'.format(trait_index + 1, total)
+    archetype = ['<span class="kind">Archetype</span>']
+    if code:
+        for pole, pole_code in ((trait["left"], flip_code(code)), (trait["right"], code)):
+            archetype.append('<div class="tier"><span class="with">{}</span>{}</div>'.format(escape(pole), archetype_parts(pole_code, cosine_row if pole_code == code else -cosine_row, linker)))
+    else:
+        archetype.append('<span class="parts"><span class="part none">No clear archetype</span></span>')
+    advanced = '<div class="measures"><span>Relative trait size <b>{}%</b>, rank {} of {}{}</span><span>Energy in the six archetype dimensions <b>{}%</b></span></div>'.format(
+        number(100 * computed["trait_relative"][trait_index], 0), computed["trait_size_rank"][trait_index], total, context["steppers"]["trait_size"][trait_index], number(100 * float((cosine_row[:6] ** 2).sum()))
+    )
+    note = "How this trait pair lines up with each archetype dimension. Each bar points to the archetype that goes with <b>{}</b>.".format(escape(trait["right"]))
 
-    lines.append('<div class="column-side">')
+    lists = []
     ratings = data["ratings"][trait_index]
     for pole_name, sign in ((trait["left"], -1.0), (trait["right"], 1.0)):
-        order = np.argsort(-sign * ratings, kind="stable")[:TOP_COUNT]
         rows = []
-        for position, character in enumerate(order, start=1):
-            value = ratings[character]
-            balance = 200 * abs(value)
+        for position, character in enumerate(np.argsort(-sign * ratings, kind="stable")[:TOP_COUNT], start=1):
+            balance = 200 * abs(ratings[character])
             extra = ""
             if data["counts"] is not None:
                 count = data["counts"][trait_index, character]
                 error = 200 * data["stds"][trait_index, character] / np.sqrt(count)
                 extra = '<span class="extra adv"> ±{} · n {}</span>'.format(number(error), int(count))
             rows.append(character_row(people[character], balance, number(balance), linker, position, extra))
-        lines.append('<section class="panel"><h2>Most {} characters</h2>'.format(escape(pole_name)) + ranked_list(rows) + "</section>")
-
+        lists.append(list_section("Most {} characters".format(escape(pole_name)), rows, advanced_note="Balance from 0 to 100, with its standard error and number of ratings."))
     distances = computed["trait_distances"][trait_index]
     similar = [other for other in np.argsort(distances, kind="stable") if other != trait_index][:TOP_COUNT]
     rows = []
     for position, other in enumerate(similar, start=1):
         percentile = percentile_farther(computed["trait_pairs"], distances[other])
-        flipped = computed["trait_flipped"][trait_index, other]
         other_trait = traits[other]
-        if flipped:
+        if computed["trait_flipped"][trait_index, other]:
             label = "<b>{}</b> ⇔ {}".format(escape(other_trait["right"]), escape(other_trait["left"]))
         else:
             label = "<b>{}</b> ⇔ {}".format(escape(other_trait["left"]), escape(other_trait["right"]))
         rows.append(ranked_row(linker.page("traits", other_trait["slug"]), percentile, label, number(percentile) + "%", "", position))
-    lines.append('<section class="panel"><h2>Most similar traits</h2><p class="sub">Shown in the orientation that matches <b>{}</b> ⇔ {}.</p><p class="sub adv">Similarity percentile among all trait pairs, either way round.</p>'.format(escape(trait["left"]), escape(trait["right"])) + ranked_list(rows) + "</section>")
-    lines.append("</div>")
+    lists.append(list_section("Most similar traits", rows, note="Written the way round that matches <b>{}</b> ⇔ {}.".format(escape(trait["left"]), escape(trait["right"])), advanced_note="Similarity percentile among all trait pairs, either way round."))
+
+    card = {
+        "eyebrow": eyebrow,
+        "title_html": '{}<span class="vs">⇔</span>{}'.format(escape(trait["left"]), escape(trait["right"])),
+        "title_class": " title-poles",
+        "archetype_html": "".join(archetype),
+        "advanced": advanced,
+        "panel": profile_panel(computed["trait_components"][trait_index], computed["trait_energies"][trait_index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, note=note),
+        "lists": lists,
+    }
     return {
         "title": "{} ⇔ {}".format(trait["left"], trait["right"]),
         "description": "The trait pair {} ⇔ {}: how it lines up with the archetypes, the characters at each end, and similar traits.".format(trait["left"], trait["right"]),
-        "content": "\n".join(lines),
+        "content": card_layout(card),
         "footer_links": [("PDF card", trait["card"])],
     }
 
 
 # ---------------------------------------------------------------------------
-# Archetype page
+# Archetype card
 
 def archetype_page(code, context):
     computed = context["computed"]
@@ -598,99 +672,145 @@ def archetype_page(code, context):
     label = fixed_label(code)
     slug = archetype_slug(code)
     alias = context["archetype_names"].get(label, "")
+    ordered = sorted(members.items(), key=lambda item: -item[0])
+    names = [assignment.pole_name(dimension, digit) for dimension, digit in ordered]
 
     character_alignment = direction_alignment(computed["cosines"], code)
     character_component = 100 * character_alignment * computed["character_relative"]
     trait_alignment = direction_alignment(computed["trait_cosines"], code)
-
     dominant_members = np.where(computed["dominant"] == code)[0]
     secondary_members = np.where(computed["secondary"] == code)[0]
     v1_members = np.where(computed["v1_codes"] == code)[0]
 
-    lines = ['<div class="column-main">', '<section class="identity">']
-    lines.append('<span class="kindlabel">{}</span>'.format(kind_of_archetype(size)))
-    pills = []
-    for dimension, digit in sorted(members.items(), key=lambda item: -item[0]):
-        name = assignment.pole_name(dimension, digit)
-        pills.append('<span class="part a-{}">{}</span>'.format(css_name(name), escape(name)))
-    lines.append('<h1 class="name"><span class="parts">' + "".join(pills) + "</span></h1>")
+    eyebrow = '<span class="kindlabel">{}</span>'.format(kind_of_archetype(size))
     if alias:
-        lines.append('<div class="alias">The {}</div>'.format(escape(alias)))
+        eyebrow += '<span class="eyebrow-note">the {}</span>'.format(escape(alias))
+    archetype = ['<span class="kind">Made of</span>']
+    pills = "".join('<span class="part a-{}">{}</span>'.format(css_name(name), escape(name)) for name in names)
+    archetype.append('<div class="tier"><span class="parts">' + pills + "</span></div>")
     word_lines = []
-    for dimension, digit in sorted(members.items(), key=lambda item: -item[0]):
-        side = "positive" if digit == 1 else "negative"
-        words = context["dimensions"][dimension][side]["words"]
-        name = assignment.pole_name(dimension, digit)
+    for (dimension, digit), name in zip(ordered, names):
+        words = context["dimensions"][dimension]["positive" if digit == 1 else "negative"]["words"]
         word_lines.append('<span class="a-{}"><span class="swatch"></span><b>{}</b>: {}</span>'.format(css_name(name), escape(name), escape(" · ".join(words))))
-    lines.append('<div class="tierlist">' + "".join(word_lines) + "</div>")
-    facts = ['<span><b>{}</b> characters have it as their archetype</span>'.format(len(dominant_members))]
+    archetype.append('<div class="tierlist">' + "".join(word_lines) + "</div>")
+    facts = ["<b>{}</b> characters have it as their archetype".format(len(dominant_members))]
     if len(secondary_members):
-        facts.append('<span><b>{}</b> more as their sub-archetype</span>'.format(len(secondary_members)))
-    lines.append('<div class="facts">' + "".join(facts) + "</div>")
+        facts.append("<b>{}</b> more as their sub-archetype".format(len(secondary_members)))
     if size <= 3:
-        lines.append('<div class="v1 adv"><span>Version 1 (method 500): <b>{}</b> characters in this class</span></div>'.format(len(v1_members)))
+        advanced = '<div class="v1"><span>Version 1 (method 500): <b>{}</b> characters in this class</span></div>'.format(len(v1_members))
     else:
-        lines.append('<div class="v1 adv"><span>Version 1 stops at three archetypes, so this class exists only in the tiered method.</span></div>')
-    lines.append("</section>")
+        advanced = '<div class="v1"><span>Version 1 stops at three archetypes, so this class exists only in the tiered method.</span></div>'
 
     if len(dominant_members):
         group = dominant_members
         note = "Average profile of the {} characters with this archetype.".format(len(dominant_members))
     else:
         group = np.argsort(-character_component, kind="stable")[:TOP_COUNT]
-        note = "No character has this as their archetype. Average profile of the {} characters most aligned with it.".format(len(group))
-    lines.append(profile_panel(computed["character_components"][group].mean(axis=0), computed["character_energies"][group].mean(axis=0), context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, note=note))
-    lines.append("</div>")
+        note = "No character has this as their archetype. Average profile of the {} characters closest to it.".format(len(group))
 
-    lines.append('<div class="column-side">')
+    lists = []
     if len(dominant_members):
         ranked = dominant_members[np.argsort(-computed["dominant_component"][dominant_members], kind="stable")]
-        rows = [character_row(people[character], computed["dominant_component"][character], number(computed["dominant_component"][character]), linker, position) for position, character in enumerate(ranked[:TOP_COUNT], start=1)]
-        block = '<section class="panel"><h2>Its characters</h2><p class="sub adv">Ranked by the component of their archetype tier.</p>' + ranked_list(rows)
-        if len(ranked) > TOP_COUNT:
-            more = [character_row(people[character], computed["dominant_component"][character], number(computed["dominant_component"][character]), linker, position) for position, character in enumerate(ranked[TOP_COUNT:], start=TOP_COUNT + 1)]
-            block += '<details class="more"><summary>All {} characters</summary>{}</details>'.format(len(ranked), ranked_list(more))
-        lines.append(block + "</section>")
-
-    order_component = np.argsort(-character_component, kind="stable")[:TOP_COUNT]
-    order_alignment = np.argsort(-character_alignment, kind="stable")[:TOP_COUNT]
-    rows_component = [character_row(people[character], character_component[character], number(character_component[character]), linker, position) for position, character in enumerate(order_component, start=1)]
-    rows_alignment = [character_row(people[character], 100 * character_alignment[character], number(100 * character_alignment[character]), linker, position) for position, character in enumerate(order_alignment, start=1)]
-    lines.append('<section class="panel"><div class="panelhead"><h2>Closest characters</h2>{}</div><p class="sub by-component">Component size: how far each character goes in this direction.</p><p class="sub by-alignment">Alignment: how closely each character points in this direction, whatever their size.</p><div class="by-component">{}</div><div class="by-alignment">{}</div></section>'.format(order_toggle(), ranked_list(rows_component), ranked_list(rows_alignment)))
-
+        values = computed["dominant_component"]
+        more = character_rows(ranked[TOP_COUNT:], values, people, linker, start=TOP_COUNT + 1) if len(ranked) > TOP_COUNT else None
+        lists.append(list_section("Its characters", character_rows(ranked[:TOP_COUNT], values, people, linker), advanced_note="Ranked by the component of their archetype tier.", more_rows=more, more_label="All {} characters".format(len(ranked))))
+    closest = {
+        "component": character_rows(np.argsort(-character_component, kind="stable")[:TOP_COUNT], character_component, people, linker),
+        "alignment": character_rows(np.argsort(-character_alignment, kind="stable")[:TOP_COUNT], 100 * character_alignment, people, linker),
+    }
+    lists.append(list_section("Closest characters", closest, note='<span class="by-component">Component size: how far each character goes in this direction.</span><span class="by-alignment">Alignment: how closely each character points in this direction, whatever their size.</span>'))
+    trait_order = np.argsort(-np.abs(trait_alignment), kind="stable")[:TOP_COUNT]
+    top = max(1e-9, abs(trait_alignment[trait_order[0]]))
+    rows = [trait_row_oriented(traits[trait], trait_alignment[trait] > 0, linker, 100 * abs(trait_alignment[trait]) / top, number(100 * abs(trait_alignment[trait])), position) for position, trait in enumerate(trait_order, start=1)]
+    lists.append(list_section("Defining traits", rows, advanced_note="Alignment of each trait pair with this direction, times 100."))
     if len(secondary_members):
         ranked = secondary_members[np.argsort(-character_component[secondary_members], kind="stable")]
-        rows = [character_row(people[character], character_component[character], number(character_component[character]), linker, position) for position, character in enumerate(ranked[:TOP_COUNT], start=1)]
-        block = '<section class="panel"><h2>As a sub-archetype</h2>' + ranked_list(rows)
-        if len(ranked) > TOP_COUNT:
-            more = [character_row(people[character], character_component[character], number(character_component[character]), linker, position) for position, character in enumerate(ranked[TOP_COUNT:], start=TOP_COUNT + 1)]
-            block += '<details class="more"><summary>All {} characters</summary>{}</details>'.format(len(ranked), ranked_list(more))
-        lines.append(block + "</section>")
-
-    trait_order = np.argsort(-np.abs(trait_alignment), kind="stable")[:TOP_COUNT]
-    rows = [trait_row_oriented(traits[trait], trait_alignment[trait] > 0, linker, 100 * abs(trait_alignment[trait]) / max(1e-9, abs(trait_alignment[trait_order[0]])), number(100 * abs(trait_alignment[trait])), position) for position, trait in enumerate(trait_order, start=1)]
-    lines.append('<section class="panel"><h2>Defining traits</h2><p class="sub adv">Alignment of each trait pair with this direction, times 100.</p>' + ranked_list(rows) + "</section>")
-
+        more = character_rows(ranked[TOP_COUNT:], character_component, people, linker, start=TOP_COUNT + 1) if len(ranked) > TOP_COUNT else None
+        lists.append(list_section("As a sub-archetype", character_rows(ranked[:TOP_COUNT], character_component, people, linker), more_rows=more, more_label="All {} characters".format(len(ranked))))
     if size <= 3 and len(v1_members):
         ranked = v1_members[np.argsort(-computed["v1_ratios"][v1_members], kind="stable")]
-        rows = [character_row(people[character], 100 * min(computed["v1_ratios"][character], 50) / 50, number(computed["v1_ratios"][character]), linker, position) for position, character in enumerate(ranked, start=1)]
-        lines.append('<section class="panel adv"><h2>Version 1 class members</h2><p class="sub">Ranked by archetype ratio (method 500).</p><details class="more"><summary>All {} characters</summary>{}</details></section>'.format(len(ranked), ranked_list(rows)))
-    lines.append("</div>")
+        bars = 100 * np.minimum(computed["v1_ratios"], 50) / 50
+        lists.append(list_section("Version 1 class members", [], note="Ranked by archetype ratio (method 500).", css_class="adv", more_rows=character_rows(ranked, bars, people, linker, display=computed["v1_ratios"]), more_label="All {} characters".format(len(ranked))))
 
+    card = {
+        "eyebrow": eyebrow,
+        "title_html": escape("-".join(names)),
+        "archetype_html": "".join(archetype),
+        "facts": facts,
+        "advanced": advanced,
+        "panel": profile_panel(computed["character_components"][group].mean(axis=0), computed["character_energies"][group].mean(axis=0), context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, note=note),
+        "lists": lists,
+    }
     footer = []
     if size <= 3:
         footer.append(("PDF card", CARD_BASE + "Archetype-" + slug + "-component-size-" + context["suffix"] + ".pdf"))
-    title = "-".join(assignment.pole_name(dimension, digit) for dimension, digit in sorted(members.items(), key=lambda item: -item[0]))
+    title = "-".join(names)
     return {
         "title": title + (" (the {})".format(alias) if alias else ""),
-        "description": "The {} archetype {}: its characters, its profile, and the traits that define it.".format(kind_of_archetype(size).lower(), title),
-        "content": "\n".join(lines),
+        "description": "The {} {}: its characters, its profile, and the traits that define it.".format(kind_of_archetype(size).lower(), title),
+        "content": card_layout(card),
         "footer_links": footer,
     }
 
 
 # ---------------------------------------------------------------------------
-# Essential dimension page
+# Essential dimension card
+
+def strength_panel(index, context):
+    """Share of variance across all dimensions, with this one marked, and ways to jump."""
+    computed = context["computed"]
+    linker = context["linker"]
+    total = context["dimension_count"]
+    shares = 100 * computed["variance"][:total]
+    width = 400
+    height = 210
+    left = 58
+    right = 16
+    top = 14
+    bottom = 40
+    low = -3.0
+    high = np.log10(max(shares.max(), 1.0)) + 0.15
+
+    def x_of(dimension):
+        return left + (dimension - 1) / max(total - 1, 1) * (width - left - right)
+
+    def y_of(share):
+        value = np.log10(max(share, 10 ** low))
+        return top + (high - value) / (high - low) * (height - top - bottom)
+
+    parts = ['<svg class="strength-chart" viewBox="0 0 {} {}" role="img" aria-label="Share of variance by dimension, on a log scale, with dimension {} marked">'.format(width, height, index)]
+    for exponent in range(int(low), int(np.floor(high)) + 1):
+        share = 10.0 ** exponent
+        y = y_of(share)
+        label = "{:g}%".format(share)
+        parts.append('<line class="grid" x1="{:.1f}" x2="{:.1f}" y1="{:.1f}" y2="{:.1f}"/>'.format(left, width - right, y, y))
+        parts.append('<text class="tick" x="{:.1f}" y="{:.1f}" text-anchor="end">{}</text>'.format(left - 6, y + 4, label))
+    for tick in [1] + list(range(100, total + 1, 100)) + ([total] if total % 100 else []):
+        parts.append('<text class="tick" x="{:.1f}" y="{:.1f}" text-anchor="middle">{}</text>'.format(x_of(tick), height - bottom + 20, tick))
+    points = " ".join("{:.1f},{:.1f}".format(x_of(dimension), y_of(shares[dimension - 1])) for dimension in range(1, total + 1))
+    parts.append('<polyline class="curve" points="{}"/>'.format(points))
+    for dimension in range(1, min(6, total) + 1):
+        parts.append('<circle class="six" cx="{:.1f}" cy="{:.1f}" r="2.6"/>'.format(x_of(dimension), y_of(shares[dimension - 1])))
+    hx = x_of(index)
+    hy = y_of(shares[index - 1])
+    parts.append('<line class="marker" x1="{:.1f}" x2="{:.1f}" y1="{:.1f}" y2="{:.1f}"/>'.format(hx, hx, top, height - bottom))
+    parts.append('<circle class="here" cx="{:.1f}" cy="{:.1f}" r="4.5"/>'.format(hx, hy))
+    anchor = "start" if index < total * 0.6 else "end"
+    offset = 8 if anchor == "start" else -8
+    parts.append('<text class="herelabel" x="{:.1f}" y="{:.1f}" text-anchor="{}">{}: {}%</text>'.format(hx + offset, max(top + 12, hy - 8), anchor, index, "{:.3g}".format(shares[index - 1])))
+    parts.append('<text class="axislabel" x="{:.1f}" y="{:.1f}" text-anchor="middle">Dimension</text>'.format((left + width - right) / 2, height - 2))
+    parts.append("</svg>")
+
+    jumps = []
+    for step in (-100, -10, -1, 1, 10, 100):
+        target = index + step
+        if 1 <= target <= total:
+            text = "← {}".format(-step) if step < 0 else "{} →".format(step)
+            jumps.append('<a href="{}" title="Dimension {}">{}</a>'.format(escape(linker.page("dimensions", "{:03d}".format(target))), target, text))
+    form = '<form class="jumpform" data-jump-total="{}"><label for="jump-input">Go to dimension</label><input id="jump-input" type="number" inputmode="numeric" min="1" max="{}" value="{}"><button type="submit">Go</button></form>'.format(total, total, index)
+    note = "How much of the variation in all {} ratings each dimension carries, on a log scale. The first six are the archetype dimensions.".format("{:,}".format(computed["trait_count"] * computed["character_count"]))
+    return '<section class="panel profile strength"><p class="note">{}</p>{}<nav class="jumps" aria-label="Jump to another dimension">{}</nav>{}</section>'.format(note, "".join(parts), "".join(jumps), form)
+
 
 def dimension_page(index, context):
     computed = context["computed"]
@@ -702,42 +822,62 @@ def dimension_page(index, context):
     positive = dimension["positive"]
     column = index - 1
     named = index <= 6
+    total = context["dimension_count"]
+    share = 100 * computed["variance"][column]
+    cumulative = 100 * computed["variance"][: index].sum()
 
-    lines = ['<div class="column-main">', '<section class="identity">']
-    lines.append('<span class="kindlabel">Essential dimension {}{}</span>'.format(index, " · archetype dimension" if named else ""))
+    eyebrow = '<span class="kindlabel">Essential dimension</span><span class="eyebrow-note">{} of {}{}</span>'.format(index, total, " · archetype dimension" if named else "")
     if named:
-        lines.append('<h1 class="name title-poles"><span class="a-{}"><span class="swatch"></span>{}</span><span class="vs">⇔</span><span class="a-{}"><span class="swatch"></span>{}</span></h1>'.format(css_name(negative["name"]), escape(negative["name"]), css_name(positive["name"]), escape(positive["name"])))
+        title_html = '{}<span class="vs">⇔</span>{}'.format(escape(negative["name"]), escape(positive["name"]))
     else:
-        lines.append('<h1 class="name title-poles">Dimension {}</h1>'.format(index))
-    lines.append('<div class="tierlist"><span><b>{}</b>: {}</span><span><b>{}</b>: {}</span></div>'.format(escape(negative["name"] or "Negative pole"), escape(" · ".join(negative["words"])), escape(positive["name"] or "Positive pole"), escape(" · ".join(positive["words"]))))
-    previous_link = '<a href="{}">← {}</a>'.format(escape(linker.page("dimensions", "{:03d}".format(index - 1))), index - 1) if index > 1 else ""
-    next_link = '<a href="{}">{} →</a>'.format(escape(linker.page("dimensions", "{:03d}".format(index + 1))), index + 1) if index < context["dimension_count"] else ""
-    lines.append('<div class="measures adv"><span>Share of variance <b>{}%</b></span><span>Singular value <b>{}</b></span></div>'.format(number(100 * computed["variance"][column], 2), number(computed["singular"][column], 2)))
-    lines.append('<div class="facts stepper">{} {}</div>'.format(previous_link, next_link))
-    lines.append("</section>")
+        title_html = "Dimension {}".format(index)
+    archetype = ['<span class="kind">Ends</span>']
+    for pole, side in ((negative, "Negative"), (positive, "Positive")):
+        if named:
+            pill = '<span class="part a-{}">{}</span>'.format(css_name(pole["name"]), escape(pole["name"]))
+        else:
+            pill = '<span class="part dx">{}</span>'.format(side)
+        archetype.append('<div class="tier endline"><span class="parts">{}</span><span class="words-inline">{}</span></div>'.format(pill, escape(" · ".join(pole["words"]))))
+    if dimension.get("automatic"):
+        archetype.append('<div class="near">Words taken from its strongest trait pairs.</div>')
+    facts = ["Share of variance <b>{}%</b>".format("{:.3g}".format(share)), "Dimensions 1 to {} together <b>{}%</b>".format(index, number(cumulative))]
+    ratio = computed["variance"][0] / max(computed["variance"][column], 1e-12)
+    advanced = '<div class="measures"><span>Singular value <b>{}</b></span><span>Dimension 1 carries <b>{}</b> times as much</span></div>'.format(number(computed["singular"][column], 2), "{:,.0f}".format(ratio) if ratio >= 10 else number(ratio, 2))
 
-    for pole, sign in ((negative, -1.0), (positive, 1.0)):
-        values = sign * computed["trait_components"][:, column]
-        order = np.argsort(-values, kind="stable")[:TOP_COUNT]
-        top = max(1e-9, values[order[0]])
-        rows = []
-        for position, trait in enumerate(order, start=1):
-            toward_right = (computed["trait_components"][trait, column] > 0) == (sign > 0)
-            rows.append(trait_row_oriented(traits[trait], toward_right, linker, 100 * values[trait] / top, number(values[trait]), position))
-        heading = "Traits toward {}".format(escape(pole["name"])) if pole["name"] else "Traits toward the {} pole".format("negative" if sign < 0 else "positive")
-        lines.append('<section class="panel"><h2>{}</h2><p class="sub adv">Trait component on this dimension, compared across traits.</p>{}</section>'.format(heading, ranked_list(rows)))
-    lines.append("</div>")
-
-    lines.append('<div class="column-side">')
-    for pole, sign in ((negative, -1.0), (positive, 1.0)):
+    lists = []
+    for pole, sign, side in ((negative, -1.0, "negative"), (positive, 1.0, "positive")):
         components = sign * computed["character_components"][:, column]
         alignments = sign * 100 * computed["cosines"][:, column]
-        rows_component = [character_row(people[character], components[character], number(components[character]), linker, position) for position, character in enumerate(np.argsort(-components, kind="stable")[:TOP_COUNT], start=1)]
-        rows_alignment = [character_row(people[character], alignments[character], number(alignments[character]), linker, position) for position, character in enumerate(np.argsort(-alignments, kind="stable")[:TOP_COUNT], start=1)]
-        heading = "Characters toward {}".format(escape(pole["name"])) if pole["name"] else "Characters toward the {} pole".format("negative" if sign < 0 else "positive")
-        lines.append('<section class="panel"><div class="panelhead"><h2>{}</h2>{}</div><div class="by-component">{}</div><div class="by-alignment">{}</div></section>'.format(heading, order_toggle(), ranked_list(rows_component), ranked_list(rows_alignment)))
-    lines.append("</div>")
+        rows = {
+            "component": character_rows(np.argsort(-components, kind="stable")[:TOP_COUNT], components, people, linker),
+            "alignment": character_rows(np.argsort(-alignments, kind="stable")[:TOP_COUNT], alignments, people, linker),
+        }
+        heading = "Characters toward {}".format(escape(pole["name"])) if named else "Characters at the {} end".format(side)
+        lists.append(list_section(heading, rows))
+    values = computed["trait_components"][:, column]
+    order = np.argsort(-np.abs(values), kind="stable")[:TOP_COUNT]
+    top = max(1e-9, abs(values[order[0]]))
+    rows = []
+    for position, trait in enumerate(order, start=1):
+        if values[trait] > 0:
+            toward_negative, toward_positive = traits[trait]["left"], traits[trait]["right"]
+        else:
+            toward_negative, toward_positive = traits[trait]["right"], traits[trait]["left"]
+        label = "<b>{}</b> ⇔ <b>{}</b>".format(escape(toward_negative), escape(toward_positive))
+        rows.append(ranked_row(linker.page("traits", traits[trait]["slug"]), 100 * abs(values[trait]) / top, label, number(abs(values[trait])), "", position))
+    end_names = (negative["name"], positive["name"]) if named else ("negative", "positive")
+    lists.append(list_section("Defining traits", rows, note="Each pair is written with its {} end first and its {} end second.".format(escape(end_names[0]), escape(end_names[1])), advanced_note="Trait component on this dimension, compared across traits."))
 
+    card = {
+        "eyebrow": eyebrow,
+        "title_html": title_html,
+        "title_class": " title-poles",
+        "archetype_html": "".join(archetype),
+        "facts": facts,
+        "advanced": advanced,
+        "panel": strength_panel(index, context),
+        "lists": lists,
+    }
     title = "Essential dimension {}".format(index)
     if named:
         title += ": {} ⇔ {}".format(negative["name"], positive["name"])
@@ -747,8 +887,8 @@ def dimension_page(index, context):
     ]
     return {
         "title": title,
-        "description": "{}: the traits and characters at each end.".format(title),
-        "content": "\n".join(lines),
+        "description": "{}: the characters and traits at each end, and how much it matters.".format(title),
+        "content": card_layout(card),
         "footer_links": footer,
     }
 
@@ -837,17 +977,20 @@ def archetypes_index(context):
 def dimensions_index(context):
     computed = context["computed"]
     linker = context["linker"]
-    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Essential dimensions</h1><p>The dimensions of the singular value decomposition of the character-trait ratings, in order of strength. The first six are the archetype dimensions.</p></section>']
-    lines.append('<div class="groups"><section class="group"><ul class="entries">')
-    for index in range(1, context["dimension_count"] + 1):
+    total = context["dimension_count"]
+    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Essential dimensions</h1><p>All {} dimensions of the singular value decomposition of the character-trait ratings, strongest first. The first six are the archetype dimensions and together carry {}% of the variance; the first 11 carry {}%. The number beside each is its own share.</p></section>'.format(total, number(100 * computed["variance"][:6].sum()), number(100 * computed["variance"][:11].sum()))]
+    lines.append(filter_bar("Find a dimension by number or word"))
+    lines.append('<div class="groups"><section class="group" data-group><ul class="entries">')
+    for index in range(1, total + 1):
         dimension = context["dimensions"][index - 1]
         if index <= 6:
             text = "{} ⇔ {}".format(dimension["negative"]["name"], dimension["positive"]["name"])
         else:
             text = "{} ⇔ {}".format(" · ".join(dimension["negative"]["words"]), " · ".join(dimension["positive"]["words"]))
-        lines.append('<li><a href="{}"><span><b>{}.</b> {}</span><span class="meta">{}%</span></a></li>'.format(escape(linker.page("dimensions", "{:03d}".format(index))), index, escape(text), number(100 * computed["variance"][index - 1], 1)))
+        search = "{} {}".format(index, text).lower()
+        lines.append('<li data-search="{}"><a href="{}"><span><b>{}.</b> {}</span><span class="meta">{}%</span></a></li>'.format(escape(search), escape(linker.page("dimensions", "{:03d}".format(index))), index, escape(text), "{:.3g}".format(100 * computed["variance"][index - 1])))
     lines.append("</ul></section></div>")
-    return {"title": "Essential dimensions", "description": "The essential dimensions of character space.", "content": "\n".join(lines), "footer_links": []}
+    return {"title": "Essential dimensions", "description": "All essential dimensions of character space.", "content": "\n".join(lines), "footer_links": []}
 
 
 def home_page(context):
@@ -928,6 +1071,25 @@ def render(page, kind, depth, context, shell, stylesheet, script, catalog):
     return text
 
 
+def all_dimensions(configured, computed, trait_people, word_count=3):
+    """Configured dimensions first; for the rest, words from the strongest trait pairs."""
+    result = list(configured)
+    for index in range(len(configured) + 1, computed["trait_count"] + 1):
+        values = computed["trait_components"][:, index - 1]
+        order = np.argsort(-np.abs(values), kind="stable")[:word_count]
+        negative_words = []
+        positive_words = []
+        for trait in order:
+            if values[trait] > 0:
+                negative_words.append(trait_people[trait]["left"])
+                positive_words.append(trait_people[trait]["right"])
+            else:
+                negative_words.append(trait_people[trait]["right"])
+                positive_words.append(trait_people[trait]["left"])
+        result.append({"index": index, "automatic": True, "negative": {"name": "", "words": negative_words}, "positive": {"name": "", "words": positive_words}})
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", required=True)
@@ -936,7 +1098,7 @@ def main():
     parser.add_argument("--offline", action="store_true", help="links end in index.html, for browsing from a folder")
     parser.add_argument("--standalone", action="store_true", help="single self-contained character pages only")
     parser.add_argument("--only-character", action="append", default=[])
-    parser.add_argument("--dimensions", type=int, default=DIMENSIONS_SHOWN_ON_PROFILES, help="number of essential dimension pages")
+    parser.add_argument("--dimensions", type=int, default=None, help="number of essential dimension pages (default: all)")
     arguments = parser.parse_args()
 
     data = load(arguments.data, arguments.derived)
@@ -944,8 +1106,9 @@ def main():
     suffix = suffix_of(data["characters"])
     people = character_identities(data["characters"], suffix)
     trait_people = trait_identities(data["traits"], suffix)
-    dimensions = json.loads(read_text("config", "archetype_dimensions.json"))["dimensions"]
-    dimension_count = min(arguments.dimensions, len(dimensions))
+    configured = json.loads(read_text("config", "archetype_dimensions.json"))["dimensions"]
+    dimensions = all_dimensions(configured, computed, trait_people)
+    dimension_count = len(dimensions) if arguments.dimensions is None else min(arguments.dimensions, len(dimensions))
     archetype_names = json.loads(read_text("config", "archetype_names.json"))["names"]
 
     codes = set()
@@ -958,6 +1121,8 @@ def main():
             codes.add(code)
     codes.update(int(code) for code in computed["dominant"] if code)
     codes.update(int(code) for code in computed["secondary"] if code)
+    codes.update(int(code) for code in computed["trait_dominant"] if code)
+    codes.update(flip_code(int(code)) for code in computed["trait_dominant"] if code)
     archetype_codes = sorted(codes)
 
     shell = read_text("templates", "page.html")

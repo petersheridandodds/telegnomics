@@ -146,6 +146,26 @@
     }
   }
 
+  // Jump to a dimension by number.
+  var jumpForm = document.querySelector("form[data-jump-total]");
+  if (jumpForm) {
+    jumpForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var total = parseInt(jumpForm.getAttribute("data-jump-total"), 10);
+      var value = parseInt(jumpForm.querySelector("input").value, 10);
+      if (isNaN(value)) {
+        return;
+      }
+      value = Math.min(Math.max(value, 1), total);
+      var slug = ("00" + value).slice(-3);
+      var target = root + "archetypome/dimensions/" + slug + "/";
+      if (offline) {
+        target += "index.html";
+      }
+      window.location.href = target;
+    });
+  }
+
   // Filter box on index pages.
   var filter = document.getElementById("filter");
   if (filter) {

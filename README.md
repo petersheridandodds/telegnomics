@@ -4,7 +4,10 @@ The website for the ousiome (meaning), the archetypome (characters), and the
 mythome (stories), built as plain pages from data files.
 
 This version builds the archetypome: pages for every character, archetype,
-trait, and essential dimension, plus an index page for each.
+trait, and all 464 essential dimensions, plus an index page for each. All
+four kinds share one card layout (`card_layout` in `build/build_site.py`):
+an eyebrow line, a title, an archetype line, facts, an advanced block, one
+main panel, and a column of ranked lists.
 
 ## Layout
 
@@ -90,4 +93,6 @@ The view and list order are carried in the address: `?view=advanced`,
   `templates/assets/site.css`, with light and dark values. Both poles of a
   dimension share a hue, one pale and one deep.
 - Story links still go to the PDF story cards.
+- Dimensions 12 to 464 have no hand-written words; their pages use the words
+  of their three strongest trait pairs.
 - PDFs are always printed in the light theme.
