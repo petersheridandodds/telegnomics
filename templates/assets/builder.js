@@ -32,6 +32,7 @@
   var softBound = data.softBound;
   var sizeCap = data.sizeCap;
   var visibleTraitCount = 14;
+  var closestCount = 8;
 
   function decodeFloat32(text) {
     var bytes = Uint8Array.from(atob(text), function (character) {
@@ -51,6 +52,8 @@
   var characterRatings = decodeInt16(data.characterRatings);
   var ratings = new Float64Array(traitCount);
   var lockedTraits = new Uint8Array(traitCount);
+  var flippedTraits = new Uint8Array(traitCount);
+  var keyTraits = [];
   var lockedArchetypes = new Array(controlCount).fill(false);
   var heldArchetypes = new Array(controlCount).fill(0);
   var shownTraits = [];
@@ -435,6 +438,17 @@
     factsLine.innerHTML = "<span>Relative size <b>" + relative.toFixed(0) + "%</b>" + sizeNote + "</span><span>Locked: <b>" + lockedArchetypes.filter(Boolean).length + "</b> dimensions, <b>" + locked + "</b> traits</span>";
   }
 
+  // A flipped trait is shown the other way round: its right pole on the left.
+  // The rating itself never changes sign; only the display does.
+  function orientation(trait) {
+    return flippedTraits[trait] ? -1 : 1;
+  }
+
+  function shownPoles(trait) {
+    var item = data.traits[trait];
+    return flippedTraits[trait] ? [item.right, item.left] : [item.left, item.right];
+  }
+
   function traitLabel(trait) {
     var value = ratings[trait];
     var item = data.traits[trait];
@@ -452,7 +466,7 @@
     order.sort(function (first, second) {
       return Math.abs(ratings[second]) - Math.abs(ratings[first]);
     });
-    var chosen = [];
+    var chosen = keyTraits.slice();
     addedTraits.forEach(function (trait) {
       if (chosen.indexOf(trait) < 0) {
         chosen.push(trait);
@@ -463,7 +477,7 @@
         chosen.push(counter);
       }
     }
-    for (var position = 0; position < order.length && chosen.length < visibleTraitCount + addedTraits.length; position += 1) {
+    for (var position = 0; position < order.length && chosen.length < visibleTraitCount + addedTraits.length + keyTraits.length; position += 1) {
       if (chosen.indexOf(order[position]) < 0 && Math.abs(ratings[order[position]]) > 0.0025) {
         chosen.push(order[position]);
       }
@@ -472,6 +486,7 @@
     renderTraitList();
   }
 
+  var flipIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>';
   var lockIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>';
 
   function renderTraitList() {
@@ -481,11 +496,16 @@
     }
     traitList.innerHTML = shownTraits.map(function (trait) {
       var item = data.traits[trait];
-      return '<li class="trait-control" data-trait="' + trait + '">' +
-        '<div class="trait-head"><a href="' + pageAddress("traits", item.slug) + '" class="trait-name">' + item.left + " ⇔ " + item.right + "</a>" +
-        '<button type="button" class="lock" data-lock-trait="' + trait + '" aria-pressed="' + (lockedTraits[trait] ? "true" : "false") + '" aria-label="Lock ' + item.left + " to " + item.right + '">' + lockIcon + "</button></div>" +
-        '<input type="range" class="slider trait-slider" min="-100" max="100" step="1" value="' + (200 * ratings[trait]).toFixed(0) + '" id="trait-' + trait + '" aria-label="' + item.left + " to " + item.right + '">' +
-        '<div class="trait-foot"><span>' + item.left + '</span><output id="trait-value-' + trait + '">' + traitLabel(trait) + "</output><span>" + item.right + "</span></div></li>";
+      var poles = shownPoles(trait);
+      var isKey = keyTraits.indexOf(trait) >= 0;
+      return '<li class="trait-control' + (isKey ? " key" : "") + '" data-trait="' + trait + '">' +
+        '<div class="trait-head"><span class="trait-title"><button type="button" class="trait-name" data-key-trait="' + trait + '" aria-pressed="' + (isKey ? "true" : "false") + '" title="' + (isKey ? "Key trait: click to unpin" : "Click to make this a key trait, kept at the top") + '">' + poles[0] + " ⇔ " + poles[1] + "</button>" +
+        '<a class="trait-page" href="' + pageAddress("traits", item.slug) + '" title="Trait page" aria-label="Trait page for ' + poles[0] + " ⇔ " + poles[1] + '">↗</a></span>' +
+        '<span class="trait-buttons">' +
+        '<button type="button" class="lock flip" data-flip-trait="' + trait + '" aria-pressed="' + (flippedTraits[trait] ? "true" : "false") + '" aria-label="Show ' + poles[1] + " on the left" + '" title="Flip">' + flipIcon + "</button>" +
+        '<button type="button" class="lock" data-lock-trait="' + trait + '" aria-pressed="' + (lockedTraits[trait] ? "true" : "false") + '" aria-label="Lock ' + poles[0] + " to " + poles[1] + '" title="Lock">' + lockIcon + "</button></span></div>" +
+        '<input type="range" class="slider trait-slider" min="-100" max="100" step="1" value="' + (200 * orientation(trait) * ratings[trait]).toFixed(0) + '" id="trait-' + trait + '" aria-label="' + poles[0] + " to " + poles[1] + '">' +
+        '<div class="trait-foot"><span>' + poles[0] + '</span><output id="trait-value-' + trait + '">' + traitLabel(trait) + "</output><span>" + poles[1] + "</span></div></li>";
     }).join("");
   }
 
@@ -493,7 +513,7 @@
     shownTraits.forEach(function (trait) {
       var slider = document.getElementById("trait-" + trait);
       if (slider && document.activeElement !== slider) {
-        slider.value = (200 * ratings[trait]).toFixed(0);
+        slider.value = (200 * orientation(trait) * ratings[trait]).toFixed(0);
       }
       var output = document.getElementById("trait-value-" + trait);
       if (output) {
@@ -517,7 +537,7 @@
       return first[0] - second[0];
     });
     var quantiles = data.pairQuantiles;
-    var rows = distances.slice(0, 8).map(function (entry, position) {
+    var rows = distances.slice(0, closestCount).map(function (entry, position) {
       var distance = entry[0];
       var below = 0;
       while (below < quantiles.length && quantiles[below] < distance) {
@@ -541,6 +561,78 @@
       clearTimeout(closestTimer);
     }
     closestTimer = setTimeout(drawClosest, full ? 0 : 120);
+  }
+
+  // ---- list lengths follow the archetype column on wide screens ----
+
+  var mainColumn = document.querySelector(".column-main");
+  var traitsPanel = document.querySelector(".builder-traits-panel");
+  var closestPanel = closestList.closest(".panel");
+  var threeColumns = window.matchMedia("(min-width: 1360px)");
+  var twoColumns = window.matchMedia("(min-width: 900px)");
+  var fitting = false;
+
+  function averageHeight(list, selector, fallback) {
+    var items = list.querySelectorAll(selector);
+    if (!items.length) {
+      return fallback;
+    }
+    var first = items[0].getBoundingClientRect();
+    var last = items[items.length - 1].getBoundingClientRect();
+    return (last.bottom - first.top) / items.length;
+  }
+
+  function fitLists() {
+    if (fitting || !mainColumn) {
+      return;
+    }
+    fitting = true;
+    var traitsWanted = 14;
+    var closestWanted = 8;
+    if (twoColumns.matches) {
+      var target = mainColumn.getBoundingClientRect().height;
+      var traitHeight = averageHeight(traitList, ".trait-control", 92);
+      var traitOverhead = traitsPanel.getBoundingClientRect().height - traitList.getBoundingClientRect().height;
+      var rowHeight = averageHeight(closestList, "li", 40);
+      var closestOverhead = closestPanel.getBoundingClientRect().height - closestList.getBoundingClientRect().height;
+      if (threeColumns.matches) {
+        closestWanted = Math.floor((target - closestOverhead) / rowHeight);
+        traitsWanted = Math.floor((target - traitOverhead) / traitHeight);
+      } else {
+        var closestHeight = closestOverhead + 8 * rowHeight + 30;
+        traitsWanted = Math.floor((target - closestHeight - traitOverhead) / traitHeight);
+      }
+      closestWanted = Math.max(8, Math.min(100, closestWanted));
+      traitsWanted = Math.max(14, Math.min(60, traitsWanted));
+    }
+    var changed = false;
+    if (traitsWanted !== visibleTraitCount) {
+      visibleTraitCount = traitsWanted;
+      chooseShownTraits();
+      drawTraits();
+      changed = true;
+    }
+    if (closestWanted !== closestCount) {
+      closestCount = closestWanted;
+      drawClosest();
+      changed = true;
+    }
+    fitting = false;
+    if (changed) {
+      window.requestAnimationFrame(fitLists);
+    }
+  }
+
+  var fitTimer = null;
+  function scheduleFit() {
+    if (fitTimer) {
+      clearTimeout(fitTimer);
+    }
+    fitTimer = setTimeout(fitLists, 150);
+  }
+  window.addEventListener("resize", scheduleFit);
+  if (window.ResizeObserver && mainColumn) {
+    new ResizeObserver(scheduleFit).observe(mainColumn);
   }
 
   // ---- sharing ----
@@ -582,6 +674,22 @@
         address.searchParams.set("name", name);
       } else {
         address.searchParams.delete("name");
+      }
+      var flips = [];
+      for (var trait = 0; trait < traitCount; trait += 1) {
+        if (flippedTraits[trait]) {
+          flips.push(trait);
+        }
+      }
+      if (keyTraits.length) {
+        address.searchParams.set("key", keyTraits.join("."));
+      } else {
+        address.searchParams.delete("key");
+      }
+      if (flips.length) {
+        address.searchParams.set("flip", flips.join("."));
+      } else {
+        address.searchParams.delete("flip");
       }
       address.searchParams.delete("from");
       window.history.replaceState(null, "", address.toString());
@@ -651,12 +759,13 @@
       return;
     }
     var trait = parseInt(slider.id.replace("trait-", ""), 10);
-    var requested = parseFloat(slider.value);
+    var sign = orientation(trait);
+    var requested = sign * parseFloat(slider.value);
     var reached = limitedMove(function (value) {
       setTrait(trait, value / 200);
     }, 200 * ratings[trait], requested);
     if (Math.abs(reached - requested) > 0.5) {
-      slider.value = reached.toFixed(0);
+      slider.value = (sign * reached).toFixed(0);
     }
     update(false);
   });
@@ -669,6 +778,30 @@
   });
 
   traitList.addEventListener("click", function (event) {
+    var keyButton = event.target.closest("[data-key-trait]");
+    if (keyButton) {
+      var keyTrait = parseInt(keyButton.getAttribute("data-key-trait"), 10);
+      var place = keyTraits.indexOf(keyTrait);
+      if (place >= 0) {
+        keyTraits.splice(place, 1);
+      } else {
+        keyTraits.push(keyTrait);
+      }
+      chooseShownTraits();
+      drawTraits();
+      fitLists();
+      writeAddress();
+      return;
+    }
+    var flip = event.target.closest("[data-flip-trait]");
+    if (flip) {
+      var flipped = parseInt(flip.getAttribute("data-flip-trait"), 10);
+      flippedTraits[flipped] = flippedTraits[flipped] ? 0 : 1;
+      renderTraitList();
+      fitLists();
+      writeAddress();
+      return;
+    }
     var button = event.target.closest("[data-lock-trait]");
     if (!button) {
       return;
@@ -826,6 +959,8 @@
       archetypePairs[dimension].classList.remove("locked");
     }
     addedTraits = [];
+    keyTraits = [];
+    flippedTraits.fill(0);
     document.getElementById("builder-name").value = "";
     chooseShownTraits();
     update(true);
@@ -876,9 +1011,26 @@
       }
     }
   }
+  if (parameters.get("key")) {
+    parameters.get("key").split(".").forEach(function (piece) {
+      var trait = parseInt(piece, 10);
+      if (trait >= 0 && trait < traitCount && keyTraits.indexOf(trait) < 0) {
+        keyTraits.push(trait);
+      }
+    });
+  }
+  if (parameters.get("flip")) {
+    parameters.get("flip").split(".").forEach(function (piece) {
+      var trait = parseInt(piece, 10);
+      if (trait >= 0 && trait < traitCount) {
+        flippedTraits[trait] = 1;
+      }
+    });
+  }
   if (parameters.get("name")) {
     document.getElementById("builder-name").value = parameters.get("name");
   }
   chooseShownTraits();
   update(true);
+  setTimeout(fitLists, 50);
 })();

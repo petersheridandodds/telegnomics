@@ -471,7 +471,10 @@ details.more .rows { margin-top: 6px; }
 }
 .smallbutton:hover { border-color: var(--link); }
 .builder-panel { margin-top: 12px; }
-.builder-pair .poles { align-items: center; }
+.builder-pair .poles { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.builder-pair .poles .pole.left { justify-self: start; text-align: left; }
+.builder-pair .poles .pole.right { justify-self: end; text-align: right; }
+.builder-pair .poles .lock { justify-self: center; }
 .builder-pair[data-side="left"] .pole.left, .builder-pair[data-side="right"] .pole.right { color: var(--ink); font-weight: 700; }
 .lock {
   display: inline-grid;
@@ -519,6 +522,15 @@ details.more .rows { margin-top: 6px; }
 .trait-controls .empty { font-size: 14px; color: var(--muted); padding: 8px 0; }
 .trait-control { background: var(--tint); border-radius: 10px; padding: 8px 10px 6px; }
 .trait-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.trait-title { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.trait-name { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.trait-name:hover { color: var(--link); }
+.trait-page { font-size: 13px; color: var(--muted); text-decoration: none; }
+.trait-page:hover { color: var(--link); }
+.trait-buttons { display: flex; gap: 6px; flex: 0 0 auto; }
+.trait-control.key { box-shadow: inset 3px 0 0 var(--ink); }
+.trait-control.key .trait-name::before { content: "★ "; }
+.lock.flip svg { fill: none; }
 .trait-name { font-size: 15px; font-weight: 600; }
 .trait-head .lock { width: 30px; height: 30px; }
 .trait-slider { --track: linear-gradient(to right, var(--muted), color-mix(in srgb, var(--muted) 20%, var(--surface)) 50%, var(--muted)); }
