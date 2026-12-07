@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "036"
+BUILD_VERSION = "037"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -352,6 +352,24 @@ def inline_label(code, cosine_row=None):
     return '<span class="inline-parts">' + " ".join(pieces) + "</span>"
 
 
+# Every profile is grouped the same way: three primary archetype dimensions,
+# three secondary ones, then complex semantic differentials, which are not
+# archetypes and carry no names.
+DIMENSION_GROUPS = {
+    1: ("Primary archetypes", "Dimensions 1 to 3", ""),
+    4: ("Secondary archetypes", "Dimensions 4 to 6", ""),
+    7: ("Complex semantic differentials", "Dimensions 7 to 11", "Not archetypes and not named: each is defined only by its two sets of words."),
+}
+
+
+def group_heading(index, advanced_only=False):
+    if index not in DIMENSION_GROUPS:
+        return ""
+    title, span, note = DIMENSION_GROUPS[index]
+    note_html = '<span class="group-note">{}</span>'.format(note) if note else ""
+    return '<div class="dimension-group{}"><h3>{}</h3><span class="group-span">{}</span>{}</div>'.format(" adv" if advanced_only else "", title, span, note_html)
+
+
 def profile_panel(components, energies, dimensions, linker, limits, population, legend=True, note=""):
     """The six-pair profile, plus essential dimensions 7 onward in the advanced view.
 
@@ -374,6 +392,7 @@ def profile_panel(components, energies, dimensions, linker, limits, population, 
     lines.append('<div class="pairs">')
     for dimension in dimensions:
         index = dimension["index"]
+        lines.append(group_heading(index, advanced_only=index > 6))
         component = components[index - 1]
         energy = energies[index - 1]
         side = "right" if component > 0 else "left"
@@ -398,9 +417,11 @@ def profile_panel(components, energies, dimensions, linker, limits, population, 
             lines.append('<div class="poles"><a class="pole left{}" href="{}">{}</a><a class="pole right{}" href="{}">{}</a></div>'.format(on_left, escape(address_negative), escape(negative["name"]), on_right, escape(address_positive), escape(positive["name"])))
         else:
             lines.append('<a class="pairtitle" href="{}">Essential dimension {}</a>'.format(escape(address_negative), index))
+            lines.append('<div class="poles complex"><a class="pole left{}" href="{}">{}</a><a class="pole right{}" href="{}">{}</a></div>'.format(on_left, escape(address_negative), or_words(negative["words"]), on_right, escape(address_positive), or_words(positive["words"])))
         lines.append('<div class="track"><span class="bar"></span><span class="value">{}</span></div>'.format(number(abs(component))))
         lines.append('<div class="track energy adv"><span class="bar"></span><span class="value">{}%</span></div>'.format(number(energy)))
-        lines.append('<div class="words"><a class="left{}" href="{}">{}</a><a class="right{}" href="{}">{}</a></div>'.format(on_left, escape(address_negative), or_words(negative["words"]), on_right, escape(address_positive), or_words(positive["words"])))
+        if named:
+            lines.append('<div class="words"><a class="left{}" href="{}">{}</a><a class="right{}" href="{}">{}</a></div>'.format(on_left, escape(address_negative), or_words(negative["words"]), on_right, escape(address_positive), or_words(positive["words"])))
         lines.append("</div>")
     lines.append("</div>")
     lines.append("</section>")
@@ -993,11 +1014,10 @@ def builder_page(context):
         negative = dimensions[index]["negative"]
         positive = dimensions[index]["positive"]
         minor = index >= 6
-        if minor and index == 6:
-            pairs.append('<p class="note builder-extra-head">Essential dimensions {} to {} are not archetypes. They are complex character traits, each with its own semantic differential, and they shape the traits and who your character is closest to.</p>'.format(7, BUILDER_CONTROLS))
+        pairs.append(group_heading(index + 1))
         if minor:
-            left_name = negative["words"][0]
-            right_name = positive["words"][0]
+            left_name = None
+            right_name = None
             title = '<a class="builder-pair-title" href="{}">Essential dimension {}</a>'.format(escape(Linker(2, context["offline"]).page("dimensions", "{:03d}".format(index + 1))), index + 1)
             colours = "--negative:var(--dx);--positive:var(--dx)"
             label = "essential dimension {}".format(index + 1)
@@ -1010,21 +1030,21 @@ def builder_page(context):
         pairs.append(
             '<div class="pair builder-pair{minor}" id="archetype-pair-{i}" data-side="neutral" style="{colours}">'
             "{title}"
-            '<div class="poles"><span class="pole left">{left}<output class="pole-value" id="archetype-value-{i}-0"></output></span>'
+            '<div class="poles{complex}"><span class="pole left">{left}<output class="pole-value" id="archetype-value-{i}-0"></output></span>'
             '<button type="button" class="lock" data-lock-archetype="{i}" aria-pressed="false" aria-label="Lock {label}">{lock}</button>'
             '<span class="pole right">{right}<output class="pole-value" id="archetype-value-{i}-1"></output></span></div>'
             '<input type="range" class="slider archetype-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="{label}">{band}'
-            '<div class="words"><span class="left">{nw}</span><span class="right">{pw}</span></div>'
+            "{words}"
             "</div>".format(
+                complex=" complex" if minor else "",
+                words="" if minor else '<div class="words"><span class="left">{}</span><span class="right">{}</span></div>'.format(or_words(negative["words"]), or_words(positive["words"])),
                 minor=" minor" if minor else "",
                 i=index,
                 colours=colours,
                 title=title,
-                left=escape(left_name),
-                right=escape(right_name),
+                left=or_words(negative["words"]) if minor else escape(left_name),
+                right=or_words(positive["words"]) if minor else escape(right_name),
                 label=escape(label),
-                nw=or_words(negative["words"]),
-                pw=or_words(positive["words"]),
                 lock=LOCK_ICON,
                 band=typical_band(context, index),
             )
