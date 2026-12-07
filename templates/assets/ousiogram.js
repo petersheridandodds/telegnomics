@@ -280,9 +280,16 @@
         var parts = item.split(" ");
         return { angle: angle, lines: [parts[0], parts.slice(1).join(" ")], href: null, colours: [], kind: "corner" };
       }
+      // Pairs of the first three dimensions have cube names: paragons, rogue heroes.
+      var cube = item.poles[0].dimension < 3 && item.poles[1].dimension < 3 ? (data.cubeNames || {})[item.slug] : null;
+      var lines = [item.poles[0].name.toLowerCase() + "-", plural[item.poles[1].name]];
+      if (cube) {
+        var cubeWords = cube.split(" ");
+        lines = cubeWords.length > 1 ? [cubeWords[0], cubeWords.slice(1).join(" ")] : [cube];
+      }
       return {
         angle: angle,
-        lines: [item.poles[0].name.toLowerCase() + "-", plural[item.poles[1].name]],
+        lines: lines,
         href: archetypeAddress(item.slug),
         colours: [item.poles[0].name, item.poles[1].name],
         kind: "corner",
@@ -371,7 +378,7 @@
     svg.innerHTML = "";
     var half = size / 2;
     var cardinalFont = narrow ? 14 : 18;
-    var cornerFont = narrow ? 10.5 : 15;
+    var cornerFont = cardinalFont;
     var bandHalf = Math.max(0.725 * cardinalFont, 1.3 * cornerFont);
     var ringMiddle = half - bandHalf - 2;
     var ringRadius = ringMiddle - bandHalf;
@@ -569,9 +576,14 @@
           var outerRadius = clockwise ? middle + 0.12 * font : middle + 1.0 * font;
           var innerRadius = clockwise ? middle - 1.0 * font : middle - 0.12 * font;
           outerWord = clockwise ? 0 : 1;
-          var first = textOnArc(group, label.lines[0], clockwise ? outerRadius : innerRadius, label.angle, clockwise, font, prefix + position + "-a");
-          var second = textOnArc(group, label.lines[1], clockwise ? innerRadius : outerRadius, label.angle, clockwise, font, prefix + position + "-b");
-          length = Math.max(first, second);
+          if (label.lines.length === 1) {
+            var single = clockwise ? middle - 0.36 * font : middle + 0.36 * font;
+            length = textOnArc(group, label.lines[0], single, label.angle, clockwise, font, prefix + position + "-a");
+          } else {
+            var first = textOnArc(group, label.lines[0], clockwise ? outerRadius : innerRadius, label.angle, clockwise, font, prefix + position + "-a");
+            var second = textOnArc(group, label.lines[1], clockwise ? innerRadius : outerRadius, label.angle, clockwise, font, prefix + position + "-b");
+            length = Math.max(first, second);
+          }
           width = 2.55 * font;
         } else {
           font = cardinalFont;

@@ -39,7 +39,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "055"
+BUILD_VERSION = "056"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -1228,8 +1228,20 @@ def ousiogram_data(context):
         "dimensions": 6,
         "components": base64.b64encode(packed.tobytes()).decode("ascii"),
         "poles": [[dimension["negative"]["name"], dimension["positive"]["name"]] for dimension in context["dimensions"][:6]],
+        "cubeNames": {label: plural_name(name) for label, name in context["archetype_names"].items()},
     }
     return "window.OUSIOGRAM_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n"
+
+
+def plural_name(name):
+    """Plural of a cube name, lower case, for ousiogram labels: Paragon to paragons, Rogue Hero to rogue heroes."""
+    words = name.lower().split(" ")
+    last = words[-1]
+    if last.endswith(("o", "ch", "sh", "s", "x")):
+        words[-1] = last + "es"
+    else:
+        words[-1] = last + "s"
+    return " ".join(words)
 
 
 def story_page(story_slug, context):

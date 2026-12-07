@@ -768,7 +768,7 @@ details.more .rows { margin-top: 6px; }
 .d20-front { fill: #9a9a9a; }
 .d20-edge { fill: none; stroke: #111; stroke-width: 2.5; stroke-linejoin: round; }
 
-.plane-chooser { display: grid; justify-items: end; gap: 6px; margin-top: 14px; }
+.plane-chooser { display: grid; justify-items: center; gap: 6px; margin-top: 14px; }
 .plane-title { font-size: 13px; color: var(--muted); }
 .plane-selector { display: grid; grid-template-columns: repeat(6, 44px); grid-auto-rows: 44px; border: 1px solid var(--ink); }
 .plane-cell { font: inherit; font-size: 13px; border: 0; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: color-mix(in srgb, #4fb3e0 28%, var(--surface)); color: var(--ink); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
