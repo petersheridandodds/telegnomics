@@ -292,6 +292,26 @@ body[data-view="advanced"] .basic-only { display: none; }
 @media (max-width: 899px) {
   .column-main, .column-side { display: contents; }
 }
+/* character lists keep the page order below the third-column width */
+.list-group { display: contents; }
+
+/* very wide screens: character lists get a third column */
+@media (min-width: 1360px) {
+  .page:has(.column-side.split) {
+    max-width: 1660px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+  .column-side.split {
+    grid-column: span 2;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+  .column-side.split .list-group { display: grid; gap: 30px; align-content: start; }
+  .column-side.split .other-lists { order: 1; }
+  .column-side.split .people-lists { order: 2; }
+}
 @media (max-width: 380px) {
   .pole { font-size: 20px; }
   .part { font-size: 20px; }

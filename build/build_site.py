@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "030"
+BUILD_VERSION = "031"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -425,6 +425,9 @@ def order_toggle():
 # title, and a column of ranked lists (beside it on a wide screen, below it on
 # a phone).
 
+PEOPLE_MARK = " people-list"
+
+
 def card_layout(card):
     lines = ['<div class="column-main">', '<section class="identity">']
     lines.append('<div class="eyebrow">' + card["eyebrow"] + "</div>")
@@ -438,15 +441,28 @@ def card_layout(card):
     lines.append("</section>")
     lines.append(card["panel"])
     lines.append("</div>")
-    lines.append('<div class="column-side">')
-    lines.extend(card["lists"])
-    lines.append("</div>")
+    people = [section for section in card["lists"] if PEOPLE_MARK in section]
+    others = [section for section in card["lists"] if PEOPLE_MARK not in section]
+    if people and others:
+        groups = [("list-group people-lists", people), ("list-group other-lists", others)]
+        if card["lists"].index(people[0]) > card["lists"].index(others[0]):
+            groups.reverse()
+        lines.append('<div class="column-side split">')
+        for css_class, sections in groups:
+            lines.append('<div class="{}">'.format(css_class))
+            lines.extend(sections)
+            lines.append("</div>")
+        lines.append("</div>")
+    else:
+        lines.append('<div class="column-side">')
+        lines.extend(card["lists"])
+        lines.append("</div>")
     return "\n".join(lines)
 
 
-def list_section(heading, rows, note="", advanced_note="", css_class="", more_rows=None, more_label=""):
+def list_section(heading, rows, note="", advanced_note="", css_class="", more_rows=None, more_label="", people=False):
     """A ranked list panel. rows is a list, or a dict of component and alignment lists."""
-    classes = "panel listpanel" + (" " + css_class if css_class else "")
+    classes = "panel listpanel" + (" " + css_class if css_class else "") + (PEOPLE_MARK if people else "")
     parts = ['<section class="{}">'.format(classes)]
     if isinstance(rows, dict):
         parts.append('<div class="panelhead"><h2>{}</h2>{}</div>'.format(heading, order_toggle()))
@@ -580,7 +596,7 @@ def character_page(index, context):
         "panel": profile_panel(computed["character_components"][index], computed["character_energies"][index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker),
         "lists": [
             list_section("Defining traits", trait_rows, advanced_note="Balance of each trait pair from 0 to 100, with its standard error and number of ratings."),
-            list_section("Most similar characters", similar_rows, advanced_note="Similarity percentile: the share of all character pairs that are farther apart."),
+            list_section("Most similar characters", similar_rows, advanced_note="Similarity percentile: the share of all character pairs that are farther apart.", people=True),
         ],
     }
     return {
@@ -629,7 +645,7 @@ def trait_page(trait_index, context):
                 error = 200 * data["stds"][trait_index, character] / np.sqrt(count)
                 extra = '<span class="extra adv"> ±{} · n {}</span>'.format(number(error), int(count))
             rows.append(character_row(people[character], balance, number(balance), linker, position, extra))
-        lists.append(list_section("Most {} characters".format(escape(pole_name)), rows, advanced_note="Balance from 0 to 100, with its standard error and number of ratings."))
+        lists.append(list_section("Most {} characters".format(escape(pole_name)), rows, advanced_note="Balance from 0 to 100, with its standard error and number of ratings.", people=True))
     distances = computed["trait_distances"][trait_index]
     similar = [other for other in np.argsort(distances, kind="stable") if other != trait_index][:TOP_COUNT]
     rows = []
@@ -714,12 +730,12 @@ def archetype_page(code, context):
         ranked = dominant_members[np.argsort(-computed["dominant_component"][dominant_members], kind="stable")]
         values = computed["dominant_component"]
         more = character_rows(ranked[TOP_COUNT:], values, people, linker, start=TOP_COUNT + 1) if len(ranked) > TOP_COUNT else None
-        lists.append(list_section("Its characters", character_rows(ranked[:TOP_COUNT], values, people, linker), advanced_note="Ranked by the component of their archetype tier.", more_rows=more, more_label="All {} characters".format(len(ranked))))
+        lists.append(list_section("Its characters", character_rows(ranked[:TOP_COUNT], values, people, linker), advanced_note="Ranked by the component of their archetype tier.", more_rows=more, more_label="All {} characters".format(len(ranked)), people=True))
     closest = {
         "component": character_rows(np.argsort(-character_component, kind="stable")[:TOP_COUNT], character_component, people, linker),
         "alignment": character_rows(np.argsort(-character_alignment, kind="stable")[:TOP_COUNT], 100 * character_alignment, people, linker),
     }
-    lists.append(list_section("Closest characters", closest, note='<span class="by-component">Component size: how far each character goes in this direction.</span><span class="by-alignment">Alignment: how closely each character points in this direction, whatever their size.</span>'))
+    lists.append(list_section("Closest characters", closest, note='<span class="by-component">Component size: how far each character goes in this direction.</span><span class="by-alignment">Alignment: how closely each character points in this direction, whatever their size.</span>', people=True))
     trait_order = np.argsort(-np.abs(trait_alignment), kind="stable")[:TOP_COUNT]
     top = max(1e-9, abs(trait_alignment[trait_order[0]]))
     rows = [trait_row_oriented(traits[trait], trait_alignment[trait] > 0, linker, 100 * abs(trait_alignment[trait]) / top, number(100 * abs(trait_alignment[trait])), position) for position, trait in enumerate(trait_order, start=1)]
@@ -727,11 +743,11 @@ def archetype_page(code, context):
     if len(secondary_members):
         ranked = secondary_members[np.argsort(-character_component[secondary_members], kind="stable")]
         more = character_rows(ranked[TOP_COUNT:], character_component, people, linker, start=TOP_COUNT + 1) if len(ranked) > TOP_COUNT else None
-        lists.append(list_section("As a sub-archetype", character_rows(ranked[:TOP_COUNT], character_component, people, linker), more_rows=more, more_label="All {} characters".format(len(ranked))))
+        lists.append(list_section("As a sub-archetype", character_rows(ranked[:TOP_COUNT], character_component, people, linker), more_rows=more, more_label="All {} characters".format(len(ranked)), people=True))
     if size <= 3 and len(v1_members):
         ranked = v1_members[np.argsort(-computed["v1_ratios"][v1_members], kind="stable")]
         bars = 100 * np.minimum(computed["v1_ratios"], 50) / 50
-        lists.append(list_section("Version 1 class members", [], note="Ranked by archetype ratio (method 500).", css_class="adv", more_rows=character_rows(ranked, bars, people, linker, display=computed["v1_ratios"]), more_label="All {} characters".format(len(ranked))))
+        lists.append(list_section("Version 1 class members", [], note="Ranked by archetype ratio (method 500).", css_class="adv", more_rows=character_rows(ranked, bars, people, linker, display=computed["v1_ratios"]), more_label="All {} characters".format(len(ranked)), people=True))
 
     card = {
         "eyebrow": eyebrow,
@@ -854,7 +870,7 @@ def dimension_page(index, context):
             "alignment": character_rows(np.argsort(-alignments, kind="stable")[:TOP_COUNT], alignments, people, linker),
         }
         heading = "Characters toward {}".format(escape(pole["name"])) if named else "Characters at the {} end".format(side)
-        lists.append(list_section(heading, rows))
+        lists.append(list_section(heading, rows, people=True))
     values = computed["trait_components"][:, column]
     order = np.argsort(-np.abs(values), kind="stable")[:TOP_COUNT]
     top = max(1e-9, abs(values[order[0]]))
@@ -961,7 +977,7 @@ def builder_page(context):
         '<datalist id="builder-trait-options">' + trait_options + "</datalist>"
         '<ul class="trait-controls" id="builder-traits"></ul></section>'
     )
-    closest_section = '<section class="panel listpanel"><h2>Closest characters</h2><p class="sub adv">Similarity percentile: the share of all character pairs that are farther apart.</p><ol class="rows" id="builder-closest"></ol></section>'
+    closest_section = '<section class="panel listpanel people-list"><h2>Closest characters</h2><p class="sub adv">Similarity percentile: the share of all character pairs that are farther apart.</p><ol class="rows" id="builder-closest"></ol></section>'
     eyebrow = '<span class="kindlabel">Build a character</span><span class="eyebrow-note">prototype</span>'
     title = '<input type="text" id="builder-name" class="name-input" placeholder="Your character" aria-label="Character name" autocomplete="off">'
     tools = (
