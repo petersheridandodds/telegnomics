@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "034"
+BUILD_VERSION = "035"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -68,6 +68,14 @@ def slugify(text):
     kept = re.sub(r"\s+", "-", kept.strip())
     kept = re.sub(r"-+", "-", kept)
     return kept
+
+
+def or_words(words):
+    """Descriptor words of one pole, joined with slashes (any of them, not all).
+
+    A word break opportunity follows each slash so long lists wrap on phones.
+    """
+    return "/<wbr>".join(escape(word) for word in words)
 
 
 def escape(text):
@@ -392,7 +400,7 @@ def profile_panel(components, energies, dimensions, linker, limits, population, 
             lines.append('<a class="pairtitle" href="{}">Essential dimension {}</a>'.format(escape(address_negative), index))
         lines.append('<div class="track"><span class="bar"></span><span class="value">{}</span></div>'.format(number(abs(component))))
         lines.append('<div class="track energy adv"><span class="bar"></span><span class="value">{}%</span></div>'.format(number(energy)))
-        lines.append('<div class="words"><a class="left{}" href="{}">{}</a><a class="right{}" href="{}">{}</a></div>'.format(on_left, escape(address_negative), escape(" · ".join(negative["words"])), on_right, escape(address_positive), escape(" · ".join(positive["words"]))))
+        lines.append('<div class="words"><a class="left{}" href="{}">{}</a><a class="right{}" href="{}">{}</a></div>'.format(on_left, escape(address_negative), or_words(negative["words"]), on_right, escape(address_positive), or_words(positive["words"])))
         lines.append("</div>")
     lines.append("</div>")
     lines.append("</section>")
@@ -723,7 +731,7 @@ def archetype_page(code, context):
     word_lines = []
     for (dimension, digit), name in zip(ordered, names):
         words = context["dimensions"][dimension]["positive" if digit == 1 else "negative"]["words"]
-        word_lines.append('<span class="a-{}"><span class="swatch"></span><b>{}</b>: {}</span>'.format(css_name(name), escape(name), escape(" · ".join(words))))
+        word_lines.append('<span class="a-{}"><span class="swatch"></span><b>{}</b>: {}</span>'.format(css_name(name), escape(name), or_words(words)))
     archetype.append('<div class="tierlist">' + "".join(word_lines) + "</div>")
     facts = ["<b>{}</b> characters have it as their archetype".format(len(dominant_members))]
     if len(secondary_members):
@@ -869,7 +877,7 @@ def dimension_page(index, context):
             pill = '<span class="part a-{}">{}</span>'.format(css_name(pole["name"]), escape(pole["name"]))
         else:
             pill = '<span class="part dx">{}</span>'.format(side)
-        archetype.append('<div class="tier endline"><span class="parts">{}</span><span class="words-inline">{}</span></div>'.format(pill, escape(" · ".join(pole["words"]))))
+        archetype.append('<div class="tier endline"><span class="parts">{}</span><span class="words-inline">{}</span></div>'.format(pill, or_words(pole["words"])))
     if dimension.get("automatic"):
         archetype.append('<div class="near">Words taken from its strongest trait pairs.</div>')
     facts = ["Share of variance <b>{}%</b>".format("{:.3g}".format(share)), "Dimensions 1 to {} together <b>{}%</b>".format(index, number(cumulative))]
@@ -1015,8 +1023,8 @@ def builder_page(context):
                 left=escape(left_name),
                 right=escape(right_name),
                 label=escape(label),
-                nw=escape(" · ".join(negative["words"])),
-                pw=escape(" · ".join(positive["words"])),
+                nw=or_words(negative["words"]),
+                pw=or_words(positive["words"]),
                 lock=LOCK_ICON,
                 band=typical_band(context, index),
             )
@@ -1158,7 +1166,7 @@ def dimensions_index(context):
         if index <= 6:
             text = "{} ⇔ {}".format(dimension["negative"]["name"], dimension["positive"]["name"])
         else:
-            text = "{} ⇔ {}".format(" · ".join(dimension["negative"]["words"]), " · ".join(dimension["positive"]["words"]))
+            text = "{} ⇔ {}".format("/".join(dimension["negative"]["words"]), "/".join(dimension["positive"]["words"]))
         search = "{} {}".format(index, text).lower()
         lines.append('<li data-search="{}"><a href="{}"><span><b>{}.</b> {}</span><span class="meta">{}%</span></a></li>'.format(escape(search), escape(linker.page("dimensions", "{:03d}".format(index))), index, escape(text), "{:.3g}".format(100 * computed["variance"][index - 1])))
     lines.append("</ul></section></div>")
