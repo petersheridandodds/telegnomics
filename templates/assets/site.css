@@ -683,12 +683,12 @@ details.more .rows { margin-top: 6px; }
 
 /* ---------------------------------------------------------------------------
    stories */
-:root { --og-low: #fbf1c4; --og-mid: #f5b36c; --og-high: #e2574c; --og-dot: #ffffff; --og-dnd: #c7161d; }
+:root { --og-low: #fbf1c4; --og-mid: #f5b36c; --og-high: #e2574c; --og-dot: #ffffff; --og-dnd: #c7161d; --og-cone-a: #fbf6e6; --og-cone-b: #f2e9cf; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --og-low: #3b3121; --og-mid: #9a5a2b; --og-high: #e2574c; --og-dot: #f4efe6; }
+  :root:not([data-theme="light"]) { --og-low: #3b3121; --og-mid: #9a5a2b; --og-high: #e2574c; --og-dot: #f4efe6; --og-cone-a: #1c1c3d; --og-cone-b: #24244a; }
 }
-:root[data-theme="dark"] { --og-low: #3b3121; --og-mid: #9a5a2b; --og-high: #e2574c; --og-dot: #f4efe6; }
-:root[data-upside-down] { --og-low: #1b1b1b; --og-mid: #4b4b4b; --og-high: #b8b8b8; --og-dot: #000000; --ground: #000000; --surface: #0d0d0d; --ink: #ececec; --muted: #9a9a9a; --rule: #333333; --tint: rgba(255, 255, 255, 0.08); --link: #d0d0d0; }
+:root[data-theme="dark"] { --og-low: #3b3121; --og-mid: #9a5a2b; --og-high: #e2574c; --og-dot: #f4efe6; --og-cone-a: #1c1c3d; --og-cone-b: #24244a; }
+:root[data-upside-down] { --og-cone-a: #070707; --og-cone-b: #121212; --og-low: #1b1b1b; --og-mid: #4b4b4b; --og-high: #b8b8b8; --og-dot: #000000; --ground: #000000; --surface: #0d0d0d; --ink: #ececec; --muted: #9a9a9a; --rule: #333333; --tint: rgba(255, 255, 255, 0.08); --link: #d0d0d0; }
 
 .storiespage { grid-template-columns: minmax(0, 1fr); max-width: 1400px; }
 .story-head { display: grid; gap: 6px; }
@@ -801,3 +801,7 @@ details.more .rows { margin-top: 6px; }
 .og-ring-label.dnd .og-band { stroke: color-mix(in srgb, var(--ink) 16%, var(--surface)); }
 a.og-ring-label:hover .og-band { filter: saturate(1.6) brightness(0.95); }
 a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
+
+.og-cone.cardinal { fill: var(--og-cone-a); }
+.og-cone.intercardinal { fill: var(--og-cone-b); }
+.og-density { image-rendering: auto; }

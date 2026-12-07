@@ -27,8 +27,6 @@
 
   var dimensionCount = data.dimensions;
   var characterCount = data.count;
-  var range = 90;
-  var binSize = 10;
   var upsideDown = "upside-down";
   var dndPlane = "3-2";
 
@@ -306,11 +304,11 @@
       cornerEntry(corners.tr, 315),
     ];
     if (spec.dnd) {
-      caption.textContent = "The Upside Down: dimension 3 across as lawful ⇔ chaotic, dimension 2 flipped and up as evil ⇔ good. Shaded squares show where all " + characterCount.toLocaleString() + " characters fall; each number is a character’s distance from the centre.";
+      caption.textContent = "The Upside Down: dimension 3 across as lawful ⇔ chaotic, dimension 2 flipped and up as evil ⇔ good. The shading shows where all " + characterCount.toLocaleString() + " characters fall, smoothed; the alternating wedges are the eight directions of the compass; each number is a character’s distance from the centre.";
     } else {
       var across = data.poles[spec.x][0] + " ⇔ " + data.poles[spec.x][1];
       var up = data.poles[spec.y][0] + " ⇔ " + data.poles[spec.y][1];
-      var text = "Dimension " + (spec.x + 1) + " across (" + across + "), dimension " + (spec.y + 1) + " up (" + up + "). Shaded squares show where all " + characterCount.toLocaleString() + " characters fall; each number is a character’s distance from the centre.";
+      var text = "Dimension " + (spec.x + 1) + " across (" + across + "), dimension " + (spec.y + 1) + " up (" + up + "). The shading shows where all " + characterCount.toLocaleString() + " characters fall, smoothed; the alternating wedges are the eight directions of the compass; each number is a character’s distance from the centre.";
       if (currentPlane === dndPlane) {
         text += " This is the D&D plane: ▼ in the selector goes down.";
       }
@@ -394,42 +392,21 @@
     }
     make("circle", { cx: half, cy: half, r: reach.toFixed(1), class: "og-bound" }, svg);
 
-    // histogram of all characters
-    var bins = Math.round(2 * range / binSize);
-    var counts = new Uint16Array(bins * bins);
-    var largest = 0;
-    for (var character = 0; character < characterCount; character += 1) {
-      var column = Math.floor((component(character, spec.x) + range) / binSize);
-      var row = Math.floor((component(character, spec.y) + range) / binSize);
-      if (column < 0 || row < 0 || column >= bins || row >= bins) {
-        continue;
-      }
-      var slot = row * bins + column;
-      counts[slot] += 1;
-      largest = Math.max(largest, counts[slot]);
+    // the eight cones of the compass, alternating two shades
+    var cones = make("g", { class: "og-cones" }, svg);
+    for (var cone = 0; cone < 8; cone += 1) {
+      var middleAngle = cone * 45;
+      var startPoint = polar(half, reach, middleAngle - 22.5);
+      var endPoint = polar(half, reach, middleAngle + 22.5);
+      make("path", {
+        d: "M" + half + "," + half + " L" + startPoint[0].toFixed(2) + "," + startPoint[1].toFixed(2) + " A" + reach.toFixed(2) + "," + reach.toFixed(2) + " 0 0 1 " + endPoint[0].toFixed(2) + "," + endPoint[1].toFixed(2) + " Z",
+        class: "og-cone " + (cone % 2 ? "intercardinal" : "cardinal"),
+      }, cones);
     }
-    var stops = [cssColour("--og-low"), cssColour("--og-mid"), cssColour("--og-high")].map(parseColour);
-    var histogram = make("g", { class: "og-histogram" }, svg);
-    var cell = reach * binSize / fullScale;
-    for (var rowIndex = 0; rowIndex < bins; rowIndex += 1) {
-      for (var columnIndex = 0; columnIndex < bins; columnIndex += 1) {
-        var count = counts[rowIndex * bins + columnIndex];
-        if (!count) {
-          continue;
-        }
-        var lowX = toX(-range + columnIndex * binSize);
-        var lowValueY = -range + rowIndex * binSize;
-        var topY = Math.min(toY(lowValueY), toY(lowValueY + binSize));
-        make("rect", {
-          x: lowX.toFixed(1),
-          y: topY.toFixed(1),
-          width: cell.toFixed(1),
-          height: cell.toFixed(1),
-          fill: ramp(stops, Math.sqrt(count / largest)),
-          class: "og-bin",
-        }, histogram).appendChild(make("title", {})).textContent = count + " character" + (count === 1 ? "" : "s");
-      }
-    }
+
+    // smoothed distribution of all characters
+    drawDensity(spec, half, reach, fullScale);
+
     make("line", { x1: half - 14, y1: half, x2: half + 14, y2: half, class: "og-cross" }, svg);
     make("line", { x1: half, y1: half - 14, x2: half, y2: half + 14, class: "og-cross" }, svg);
 
@@ -502,6 +479,113 @@
     if (hot >= 0) {
       setHot(hot);
     }
+  }
+
+  // ---- smoothed distribution ----
+
+  // All characters are binned on a fine grid over the plane, then blurred
+  // with a Gaussian (two passes, across and up). The result is drawn as an
+  // image under the points: colour rises with density, and the faint edges
+  // fade out so the cones show through.
+  var densityCache = {};
+  var densityGrid = 160;
+  var densitySigma = 5;
+
+  function densityFor(spec) {
+    var key = spec.x + "-" + spec.y;
+    if (densityCache[key]) {
+      return densityCache[key];
+    }
+    var size = densityGrid;
+    var cellWidth = 200 / size;
+    var grid = new Float32Array(size * size);
+    for (var character = 0; character < characterCount; character += 1) {
+      var column = Math.floor((component(character, spec.x) + 100) / cellWidth);
+      var row = Math.floor((component(character, spec.y) + 100) / cellWidth);
+      if (column >= 0 && row >= 0 && column < size && row < size) {
+        grid[row * size + column] += 1;
+      }
+    }
+    var sigma = densitySigma / cellWidth;
+    var radius = Math.ceil(3 * sigma);
+    var kernel = [];
+    var total = 0;
+    for (var offset = -radius; offset <= radius; offset += 1) {
+      var weight = Math.exp(-offset * offset / (2 * sigma * sigma));
+      kernel.push(weight);
+      total += weight;
+    }
+    kernel = kernel.map(function (weight) {
+      return weight / total;
+    });
+    function blur(source, across) {
+      var result = new Float32Array(size * size);
+      for (var rowIndex = 0; rowIndex < size; rowIndex += 1) {
+        for (var columnIndex = 0; columnIndex < size; columnIndex += 1) {
+          var sum = 0;
+          for (var step = -radius; step <= radius; step += 1) {
+            var r = across ? rowIndex : rowIndex + step;
+            var c = across ? columnIndex + step : columnIndex;
+            if (r >= 0 && c >= 0 && r < size && c < size) {
+              sum += source[r * size + c] * kernel[step + radius];
+            }
+          }
+          result[rowIndex * size + columnIndex] = sum;
+        }
+      }
+      return result;
+    }
+    var smooth = blur(blur(grid, true), false);
+    var largest = 0;
+    for (var index = 0; index < smooth.length; index += 1) {
+      largest = Math.max(largest, smooth[index]);
+    }
+    densityCache[key] = { values: smooth, largest: largest };
+    return densityCache[key];
+  }
+
+  function drawDensity(spec, half, reach, fullScale) {
+    var density = densityFor(spec);
+    var size = densityGrid;
+    var canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    var context = canvas.getContext("2d");
+    if (!context) {
+      return;
+    }
+    var image = context.createImageData(size, size);
+    var stops = [cssColour("--og-low"), cssColour("--og-mid"), cssColour("--og-high")].map(parseColour);
+    for (var row = 0; row < size; row += 1) {
+      // image rows run downward; plane rows run upward (or downward when flipped)
+      var planeRow = spec.ySign > 0 ? size - 1 - row : row;
+      for (var column = 0; column < size; column += 1) {
+        var value = density.values[planeRow * size + column] / density.largest;
+        var level = Math.sqrt(value);
+        var colour = ramp(stops, level).match(/\d+/g).map(Number);
+        var pixel = (row * size + column) * 4;
+        image.data[pixel] = colour[0];
+        image.data[pixel + 1] = colour[1];
+        image.data[pixel + 2] = colour[2];
+        image.data[pixel + 3] = Math.round(255 * Math.min(1, level / 0.22));
+      }
+    }
+    context.putImageData(image, 0, 0);
+    var extent = reach * 100 / fullScale;
+    var clipId = "og-clip-" + (ringCounter + 1);
+    var clip = make("clipPath", { id: clipId }, svg);
+    make("circle", { cx: half, cy: half, r: reach.toFixed(1) }, clip);
+    var picture = make("image", {
+      href: canvas.toDataURL("image/png"),
+      x: (half - extent).toFixed(1),
+      y: (half - extent).toFixed(1),
+      width: (2 * extent).toFixed(1),
+      height: (2 * extent).toFixed(1),
+      preserveAspectRatio: "none",
+      "clip-path": "url(#" + clipId + ")",
+      class: "og-density",
+    }, svg);
+    picture.appendChild(make("title", {})).textContent = "Where all " + characterCount.toLocaleString() + " characters fall, smoothed";
   }
 
   // ---- compass ring of axis labels ----

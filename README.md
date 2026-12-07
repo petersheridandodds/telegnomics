@@ -113,7 +113,9 @@ opened again. Opening checks that the trait list matches.
 `archetypome/stories/<story>/` lists a story's characters, ranked by relative
 size, beside an ousiogram. The ousiogram shows one plane of archetype space,
 chosen with the selector matrix (cell i–j: dimension i across, j up), over a
-2-d histogram of all base characters. Labels are horizontal and pushed apart;
+smoothed distribution of all base characters (a fine grid blurred with a
+Gaussian of width 5, computed in the browser) and the compass's eight cones in
+two alternating shades. Labels are horizontal and pushed apart;
 each label's number is the character's distance from the centre in the
 plane. Cell 3–2 is D&D: from there, the down button leads to the Upside Down,
 with dimension 2 flipped and the axes read as lawful/chaotic and good/evil.
