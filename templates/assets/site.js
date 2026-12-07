@@ -284,14 +284,37 @@ document.addEventListener("click", function (event) {
   apply();
 })();
 
-// Stories index: colour the grid cells as a checkerboard, whatever the
-// number of columns, counting only the stories still shown by the filter.
+// Stories index: sort by title, cast size, strongest character, or average
+// strength, either way round (kept in the address), and colour the grid as a
+// checkerboard, whatever the number of columns, counting only the stories
+// still shown by the filter.
 (function () {
   "use strict";
   var grid = document.getElementById("story-grid");
   if (!grid) {
     return;
   }
+  var select = document.getElementById("story-sort");
+  var reverse = document.getElementById("story-reverse");
+  var note = document.getElementById("sort-note");
+  var cells = Array.prototype.slice.call(grid.children);
+  var notes = {
+    title: "Alphabetical, ignoring a leading The or A. The number is the cast size.",
+    cast: "By the number of characters. The number is the cast size.",
+    lead: "By the overall strength of each story's strongest character, shown.",
+    mean: "By the average overall strength of each story's characters, shown.",
+  };
+  var reversed = false;
+  try {
+    var parameters = new URL(window.location.href).searchParams;
+    if (select && notes[parameters.get("sort")]) {
+      select.value = parameters.get("sort");
+    }
+    reversed = parameters.get("reverse") === "1";
+  } catch (error) {
+    // keep the defaults
+  }
+
   function paint() {
     var columns = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
     var position = 0;
@@ -305,10 +328,65 @@ document.addEventListener("click", function (event) {
       position += 1;
     });
   }
+
+  function value(cell, key) {
+    return parseFloat(cell.getAttribute("data-" + key));
+  }
+
+  function apply() {
+    if (!select) {
+      paint();
+      return;
+    }
+    var key = select.value;
+    cells.sort(function (first, second) {
+      var result;
+      if (key === "title") {
+        result = first.getAttribute("data-title").localeCompare(second.getAttribute("data-title"));
+      } else {
+        result = value(second, key) - value(first, key) || first.getAttribute("data-title").localeCompare(second.getAttribute("data-title"));
+      }
+      return reversed ? -result : result;
+    });
+    cells.forEach(function (cell) {
+      var shown = key === "lead" || key === "mean" ? Math.round(value(cell, key)) : value(cell, "cast");
+      cell.querySelector(".count").textContent = shown;
+      grid.appendChild(cell);
+    });
+    reverse.setAttribute("aria-pressed", reversed ? "true" : "false");
+    if (note) {
+      note.textContent = notes[key] + (reversed ? " Reversed." : "");
+    }
+    try {
+      var address = new URL(window.location.href);
+      if (key === "title") {
+        address.searchParams.delete("sort");
+      } else {
+        address.searchParams.set("sort", key);
+      }
+      if (reversed) {
+        address.searchParams.set("reverse", "1");
+      } else {
+        address.searchParams.delete("reverse");
+      }
+      window.history.replaceState(null, "", address.toString());
+    } catch (error) {
+      // the address cannot always be rewritten; the order still changes
+    }
+    paint();
+  }
+
+  if (select) {
+    select.addEventListener("change", apply);
+    reverse.addEventListener("click", function () {
+      reversed = !reversed;
+      apply();
+    });
+  }
   window.addEventListener("resize", paint);
   var filter = document.getElementById("filter");
   if (filter) {
     filter.addEventListener("input", paint);
   }
-  paint();
+  apply();
 })();

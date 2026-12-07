@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "063"
+BUILD_VERSION = "064"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1182,7 +1182,12 @@ def characters_index(context):
         person = people[index]
         dominant = int(computed["dominant"][index])
         label_text = assignment.ordered_label(dominant, computed["cosines"][index]) if dominant else "Non-archetype"
-        label_html = inline_label(dominant, computed["cosines"][index]) if dominant else '<span class="inline-parts">Non-archetype</span>'
+        if dominant:
+            members = code_members(dominant)
+            ordered = sorted(members.items(), key=lambda item: computed["cosines"][index][item[0]] ** 2)
+            label_html = '<span class="parts small">' + joined_pills([assignment.pole_name(dimension, digit) for dimension, digit in ordered]) + "</span>"
+        else:
+            label_html = '<span class="parts small"><span class="part none">Non-archetype</span></span>'
         size = 100 * computed["character_relative"][index]
         archetype_strength = computed["dominant_component"][index] if dominant else 0.0
         search = " ".join([person["name"], person["story"], label_text]).lower()
@@ -1435,21 +1440,51 @@ D20_ICON = (
 
 
 def stories_index(context):
-    """All stories, as a grid of cells in a checkerboard."""
+    """All stories, as a grid of cells in a checkerboard, sortable in the browser."""
     computed = context["computed"]
-    people = context["people"]
     linker = context["linker"]
     stories = context["stories"]
     lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Stories</h1><p>{} stories. Each has a page with its characters ranked and placed on an ousiogram.</p></section>'.format(len(stories))]
-    lines.append(filter_bar("Find a story"))
+    lines.append(
+        '<div class="filterbar sortbar">'
+        '<input type="search" id="filter" placeholder="Find a story" aria-label="Find a story" autocomplete="off">'
+        '<label class="sort-label">Order <select id="story-sort">'
+        '<option value="title">Alphabetical</option>'
+        '<option value="cast">Cast size</option>'
+        '<option value="lead">Strongest character</option>'
+        '<option value="mean">Average strength</option>'
+        "</select></label>"
+        '<button type="button" class="smallbutton" id="story-reverse" aria-pressed="false">Reverse</button>'
+        '<span id="filter-count"></span></div>'
+    )
+    lines.append('<p class="sub sort-note" id="sort-note"></p>')
     lines.append('<ul class="story-grid" id="story-grid">')
-    for story_slug in sorted(stories, key=lambda slug: stories[slug]["name"].lower().removeprefix("the ").removeprefix("a ")):
+    for story_slug in sorted(stories, key=lambda slug: title_key(stories[slug]["name"])):
         story = stories[story_slug]
-        count = len(story["members"])
-        lines.append('<li data-search="{}"><a href="{}"><span class="sheet-title">{}</span><span class="count">{}</span></a></li>'.format(
-            escape(story["name"].lower()), escape(linker.page("stories", story_slug)), escape(story["name"]), count))
+        sizes = [100 * computed["character_relative"][index] for index in story["members"]]
+        lines.append(
+            '<li data-search="{search}" data-title="{title_key}" data-cast="{cast}" data-lead="{lead:.3f}" data-mean="{mean:.3f}">'
+            '<a href="{href}"><span class="sheet-title">{name}</span><span class="count">{cast}</span></a></li>'.format(
+                search=escape(story["name"].lower()),
+                title_key=escape(title_key(story["name"])),
+                cast=len(sizes),
+                lead=max(sizes),
+                mean=sum(sizes) / len(sizes),
+                href=escape(linker.page("stories", story_slug)),
+                name=escape(story["name"]),
+            )
+        )
     lines.append("</ul>")
     return {"title": "Stories", "description": "All stories in the archetypome.", "content": "\n".join(lines), "footer_links": []}
+
+
+def title_key(title):
+    """Sort key for a title, ignoring a leading article, as a library would."""
+    lowered = title.lower()
+    for article in ("the ", "a ", "an "):
+        if lowered.startswith(article):
+            return lowered[len(article):]
+    return lowered
 
 def home_page(context):
     linker = context["linker"]

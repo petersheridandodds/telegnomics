@@ -878,3 +878,7 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .character-list .who { grid-column: 2; grid-row: 1; }
 .character-list .meta { grid-column: 2; grid-row: 2; }
 .character-list .strength { grid-column: 3; grid-row: 1 / 3; }
+/* characters index: wider on big screens, so more columns fit */
+.page:has(.character-list), .page:has(.story-grid) { max-width: 1660px; }
+.character-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.character-list .meta { margin-top: 3px; }
