@@ -1,0 +1,606 @@
+// Ousiogram for a story page.
+//
+// The plot shows one plane of archetype space: two of the six archetype
+// dimensions, one across and one up. The shaded squares are a 2-d histogram
+// of all base characters on that plane; the story's characters are the
+// points, labelled horizontally and pushed apart so names do not overlap.
+// Each label's number is the character's distance from the centre in the
+// plane (the length of its two components together).
+//
+// Planes are chosen with the selector matrix: cell "i–j" puts dimension i
+// across and dimension j up. Cell 3–2 is D&D: dimension 3 across, dimension 2
+// up. From there, the down button goes to the Upside Down, where dimension 2
+// is flipped and the axes read as D&D's alignment chart: lawful and chaotic
+// across, evil and good up.
+//
+// The plane is kept in the address (?plane=1-2, ?plane=upside-down) so a view
+// can be shared.
+
+(function () {
+  "use strict";
+
+  var data = window.OUSIOGRAM_DATA;
+  var story = window.STORY;
+  if (!data || !story) {
+    return;
+  }
+
+  var dimensionCount = data.dimensions;
+  var characterCount = data.count;
+  var range = 90;
+  var binSize = 10;
+  var upsideDown = "upside-down";
+  var dndPlane = "3-2";
+
+  // ---- data ----
+
+  function decodeComponents(text, scale) {
+    var binary = atob(text);
+    var bytes = new Uint8Array(binary.length);
+    for (var index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    var view = new DataView(bytes.buffer);
+    var values = new Float32Array(binary.length / 2);
+    for (var position = 0; position < values.length; position += 1) {
+      values[position] = view.getInt16(position * 2, true) / scale;
+    }
+    return values;
+  }
+
+  var components = decodeComponents(data.components, data.scale);
+
+  function component(character, dimension) {
+    return components[character * dimensionCount + dimension];
+  }
+
+  var plural = {
+    "Fool": "fools",
+    "Hero": "heroes",
+    "Angel": "angels",
+    "Demon": "demons",
+    "Traditionalist": "traditionalists",
+    "Adventurer": "adventurers",
+    "Lone Wolf": "lone wolves",
+    "Diva": "divas",
+    "Outcast": "outcasts",
+    "Sophisticate": "sophisticates",
+    "Brute": "brutes",
+    "Geek": "geeks",
+  };
+
+  function cssName(name) {
+    return name.toLowerCase().replace(/ /g, "-");
+  }
+
+  function archetypeAddress(slug) {
+    return story.archetypePrefix + slug + "/" + story.pageSuffix;
+  }
+
+  // ---- planes ----
+
+  function validPlane(text) {
+    if (text === upsideDown) {
+      return true;
+    }
+    var match = /^([1-6])-([1-6])$/.exec(text || "");
+    return Boolean(match) && match[1] !== match[2];
+  }
+
+  // A pole: dimension index (0-based) and side (+1 positive, -1 negative).
+  function pole(dimension, side) {
+    var name = data.poles[dimension][side > 0 ? 1 : 0];
+    return { dimension: dimension, side: side, name: name };
+  }
+
+  function planeSpec(plane) {
+    if (plane === upsideDown) {
+      return {
+        x: 2,
+        y: 1,
+        ySign: -1,
+        dnd: true,
+        labels: {
+          left: "lawful",
+          right: "chaotic",
+          top: "good",
+          bottom: "evil",
+          tl: "lawful good",
+          tr: "chaotic good",
+          bl: "lawful evil",
+          br: "chaotic evil",
+        },
+      };
+    }
+    var parts = plane.split("-");
+    return { x: parseInt(parts[0], 10) - 1, y: parseInt(parts[1], 10) - 1, ySign: 1, dnd: false };
+  }
+
+  // The class of two poles, named with the higher dimension first, the
+  // second in the plural: "demon-heroes".
+  function cornerLabel(first, second) {
+    var higher = first.dimension > second.dimension ? first : second;
+    var lower = higher === first ? second : first;
+    return {
+      text: higher.name.toLowerCase() + "-" + plural[lower.name],
+      slug: (higher.name + "-" + lower.name).replace(/ /g, "-"),
+      poles: [higher, lower],
+    };
+  }
+
+  // ---- elements ----
+
+  var root = document.getElementById("ousiogram");
+  var svg = document.getElementById("og-svg");
+  var caption = document.getElementById("og-caption");
+  var easter = document.getElementById("og-easter");
+  var selector = document.getElementById("plane-selector");
+  var castItems = Array.prototype.slice.call(document.querySelectorAll(".cast [data-member]"));
+  var svgNamespace = "http://www.w3.org/2000/svg";
+
+  function make(tag, attributes, parent) {
+    var element = document.createElementNS(svgNamespace, tag);
+    Object.keys(attributes || {}).forEach(function (key) {
+      element.setAttribute(key, attributes[key]);
+    });
+    if (parent) {
+      parent.appendChild(element);
+    }
+    return element;
+  }
+
+  function escapeText(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // ---- state ----
+
+  var currentPlane = "1-2";
+  var savedTheme = null;
+
+  function readPlane() {
+    try {
+      var parameter = new URL(window.location.href).searchParams.get("plane");
+      if (validPlane(parameter)) {
+        return parameter;
+      }
+    } catch (error) {
+      // fall through to the default plane
+    }
+    return "1-2";
+  }
+
+  function writePlane() {
+    try {
+      var address = new URL(window.location.href);
+      if (currentPlane === "1-2") {
+        address.searchParams.delete("plane");
+      } else {
+        address.searchParams.set("plane", currentPlane);
+      }
+      window.history.replaceState(null, "", address.toString());
+    } catch (error) {
+      // addresses cannot always be rewritten (some local files); the view still changes
+    }
+  }
+
+  function enterUpsideDown(entering) {
+    var html = document.documentElement;
+    if (entering && !html.hasAttribute("data-upside-down")) {
+      savedTheme = html.getAttribute("data-theme");
+      html.setAttribute("data-upside-down", "");
+      html.setAttribute("data-theme", "dark");
+    } else if (!entering && html.hasAttribute("data-upside-down")) {
+      html.removeAttribute("data-upside-down");
+      if (savedTheme === null) {
+        html.removeAttribute("data-theme");
+      } else {
+        html.setAttribute("data-theme", savedTheme);
+      }
+    }
+  }
+
+  // ---- selector matrix ----
+
+  var downTriangle = '<svg viewBox="0 0 20 20" aria-hidden="true"><polygon points="3,5 17,5 10,16"></polygon></svg>';
+  var upTriangle = '<svg viewBox="0 0 20 20" aria-hidden="true"><polygon points="3,15 17,15 10,4"></polygon></svg>';
+
+  function drawSelector() {
+    var cells = [];
+    for (var row = 1; row <= dimensionCount; row += 1) {
+      for (var column = 1; column <= dimensionCount; column += 1) {
+        if (row === column) {
+          cells.push('<span class="plane-cell empty"></span>');
+          continue;
+        }
+        var plane = row + "-" + column;
+        if (plane === dndPlane) {
+          if (currentPlane === dndPlane) {
+            cells.push('<button type="button" class="plane-cell dnd here" data-plane="' + upsideDown + '" title="Go down" aria-label="Go down into the Upside Down">' + downTriangle + "</button>");
+          } else if (currentPlane === upsideDown) {
+            cells.push('<button type="button" class="plane-cell dnd upside" data-plane="' + dndPlane + '" title="Back up" aria-label="Come back up">' + upTriangle + "</button>");
+          } else {
+            cells.push('<button type="button" class="plane-cell dnd" data-plane="' + dndPlane + '" title="Dimension 3 across, dimension 2 up">D&amp;D</button>');
+          }
+          continue;
+        }
+        cells.push('<button type="button" class="plane-cell' + (plane === currentPlane ? " on" : "") + '" data-plane="' + plane + '" aria-pressed="' + (plane === currentPlane ? "true" : "false") + '" title="Dimension ' + row + " across, dimension " + column + ' up">' + row + "–" + column + "</button>");
+      }
+    }
+    selector.innerHTML = cells.join("");
+  }
+
+  selector.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-plane]");
+    if (!button) {
+      return;
+    }
+    setPlane(button.getAttribute("data-plane"));
+  });
+
+  // ---- pole and corner labels ----
+
+  function poleLabel(item, extraClass) {
+    if (typeof item === "string") {
+      return '<span class="og-label dnd-label ' + extraClass + '">' + item + "</span>";
+    }
+    return '<a class="og-label a-' + cssName(item.name) + " " + extraClass + '" href="' + archetypeAddress(item.name.replace(/ /g, "-")) + '">' + plural[item.name] + "</a>";
+  }
+
+  function cornerHtml(item) {
+    if (typeof item === "string") {
+      return '<span class="og-corner-label dnd-label">' + item + "</span>";
+    }
+    var dots = item.poles.map(function (member) {
+      return '<span class="a-' + cssName(member.name) + '"><span class="swatch"></span></span>';
+    }).join("");
+    return '<a class="og-corner-label" href="' + archetypeAddress(item.slug) + '">' + dots + item.text + "</a>";
+  }
+
+  function drawLabels(spec) {
+    var left;
+    var right;
+    var top;
+    var bottom;
+    var corners;
+    if (spec.dnd) {
+      left = spec.labels.left;
+      right = spec.labels.right;
+      top = spec.labels.top;
+      bottom = spec.labels.bottom;
+      corners = { tl: spec.labels.tl, tr: spec.labels.tr, bl: spec.labels.bl, br: spec.labels.br };
+    } else {
+      left = pole(spec.x, -1);
+      right = pole(spec.x, 1);
+      top = pole(spec.y, spec.ySign);
+      bottom = pole(spec.y, -spec.ySign);
+      corners = {
+        tl: cornerLabel(left, top),
+        tr: cornerLabel(right, top),
+        bl: cornerLabel(left, bottom),
+        br: cornerLabel(right, bottom),
+      };
+    }
+    root.querySelector(".og-pole.left").innerHTML = poleLabel(left, "vertical");
+    root.querySelector(".og-pole.right").innerHTML = poleLabel(right, "vertical");
+    root.querySelector(".og-pole.top").innerHTML = poleLabel(top, "");
+    root.querySelector(".og-pole.bottom").innerHTML = poleLabel(bottom, "");
+    ["tl", "tr", "bl", "br"].forEach(function (corner) {
+      root.querySelector(".og-corner." + corner).innerHTML = cornerHtml(corners[corner]);
+    });
+    if (spec.dnd) {
+      caption.textContent = "The Upside Down: dimension 3 across as lawful ⇔ chaotic, dimension 2 flipped and up as evil ⇔ good. Shaded squares show where all " + characterCount.toLocaleString() + " characters fall; each number is a character’s distance from the centre.";
+    } else {
+      var across = data.poles[spec.x][0] + " ⇔ " + data.poles[spec.x][1];
+      var up = data.poles[spec.y][0] + " ⇔ " + data.poles[spec.y][1];
+      var text = "Dimension " + (spec.x + 1) + " across (" + across + "), dimension " + (spec.y + 1) + " up (" + up + "). Shaded squares show where all " + characterCount.toLocaleString() + " characters fall; each number is a character’s distance from the centre.";
+      if (currentPlane === dndPlane) {
+        text += " This is the D&D plane: ▼ in the selector goes down.";
+      }
+      caption.textContent = text;
+    }
+    if (labelsByRank()) {
+      caption.textContent += " Points are labelled by their rank in the list.";
+    }
+    easter.hidden = !spec.dnd;
+  }
+
+  // ---- the plot ----
+
+  function cssColour(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function parseColour(text) {
+    var hex = text.replace("#", "");
+    if (hex.length === 3) {
+      hex = hex.split("").map(function (digit) {
+        return digit + digit;
+      }).join("");
+    }
+    return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+  }
+
+  function ramp(stops, fraction) {
+    var scaled = Math.max(0, Math.min(1, fraction)) * (stops.length - 1);
+    var low = Math.min(Math.floor(scaled), stops.length - 2);
+    var mix = scaled - low;
+    var colour = [0, 1, 2].map(function (channel) {
+      return Math.round(stops[low][channel] + (stops[low + 1][channel] - stops[low][channel]) * mix);
+    });
+    return "rgb(" + colour.join(",") + ")";
+  }
+
+  function textWidth(element) {
+    try {
+      return element.getComputedTextLength();
+    } catch (error) {
+      return element.textContent.length * 7;
+    }
+  }
+
+  var hot = -1;
+
+  // On a narrow screen a big cast is labelled by list rank, not by name.
+  function labelsByRank() {
+    return svg.parentNode.getBoundingClientRect().width < 440 && story.members.length > 12;
+  }
+
+  function drawPlot(spec) {
+    var size = Math.round(svg.parentNode.getBoundingClientRect().width);
+    if (size < 50) {
+      return;
+    }
+    var narrow = size < 440;
+    var fontSize = narrow ? 11 : 13;
+    var byRank = labelsByRank();
+    svg.setAttribute("viewBox", "0 0 " + size + " " + size);
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.innerHTML = "";
+    var half = size / 2;
+    var reach = half - 6;
+    function toX(value) {
+      return half + value / range * reach;
+    }
+    function toY(value) {
+      return half - spec.ySign * value / range * reach;
+    }
+
+    // histogram of all characters
+    var bins = Math.round(2 * range / binSize);
+    var counts = new Uint16Array(bins * bins);
+    var largest = 0;
+    for (var character = 0; character < characterCount; character += 1) {
+      var column = Math.floor((component(character, spec.x) + range) / binSize);
+      var row = Math.floor((component(character, spec.y) + range) / binSize);
+      if (column < 0 || row < 0 || column >= bins || row >= bins) {
+        continue;
+      }
+      var slot = row * bins + column;
+      counts[slot] += 1;
+      largest = Math.max(largest, counts[slot]);
+    }
+    var stops = [cssColour("--og-low"), cssColour("--og-mid"), cssColour("--og-high")].map(parseColour);
+    var histogram = make("g", { class: "og-histogram" }, svg);
+    var cell = reach * binSize / range;
+    for (var rowIndex = 0; rowIndex < bins; rowIndex += 1) {
+      for (var columnIndex = 0; columnIndex < bins; columnIndex += 1) {
+        var count = counts[rowIndex * bins + columnIndex];
+        if (!count) {
+          continue;
+        }
+        var lowX = toX(-range + columnIndex * binSize);
+        var lowValueY = -range + rowIndex * binSize;
+        var topY = Math.min(toY(lowValueY), toY(lowValueY + binSize));
+        make("rect", {
+          x: lowX.toFixed(1),
+          y: topY.toFixed(1),
+          width: cell.toFixed(1),
+          height: cell.toFixed(1),
+          fill: ramp(stops, Math.sqrt(count / largest)),
+          class: "og-bin",
+        }, histogram).appendChild(make("title", {})).textContent = count + " character" + (count === 1 ? "" : "s");
+      }
+    }
+    make("line", { x1: half - 14, y1: half, x2: half + 14, y2: half, class: "og-cross" }, svg);
+    make("line", { x1: half, y1: half - 14, x2: half, y2: half + 14, class: "og-cross" }, svg);
+
+    // the story's characters
+    var layer = make("g", { class: "og-members" }, svg);
+    var members = story.members.map(function (member, position) {
+      var across = component(member.index, spec.x);
+      var up = component(member.index, spec.y);
+      var group = make("g", { class: "og-member", "data-member": position }, layer);
+      var link = make("a", { href: member.href }, group);
+      var line = make("line", { class: "og-leader" }, link);
+      var box = make("rect", { class: "og-box", rx: 3 }, link);
+      var label = make("text", { class: "og-name", "font-size": fontSize }, link);
+      var distance = Math.round(Math.sqrt(across * across + up * up));
+      if (byRank) {
+        label.textContent = String(position + 1);
+        label.appendChild(make("title", {})).textContent = member.name + ", " + distance;
+      } else {
+        label.innerHTML = escapeText(member.name) + ' <tspan class="og-distance" font-size="' + (fontSize - 2) + '">' + distance + "</tspan>";
+      }
+      var width = textWidth(label) + (byRank ? 6 : 8);
+      var height = fontSize + 6;
+      return {
+        group: group,
+        line: line,
+        box: box,
+        label: label,
+        href: member.href,
+        px: toX(across),
+        py: toY(up),
+        width: width,
+        height: height,
+        cx: 0,
+        cy: 0,
+        wantX: 0,
+        wantY: 0,
+      };
+    });
+
+    placeLabels(members, size);
+
+    members.forEach(function (member) {
+      var left = member.cx - member.width / 2;
+      var top = member.cy - member.height / 2;
+      member.box.setAttribute("x", left.toFixed(1));
+      member.box.setAttribute("y", top.toFixed(1));
+      member.box.setAttribute("width", member.width.toFixed(1));
+      member.box.setAttribute("height", member.height.toFixed(1));
+      member.label.setAttribute("x", (left + 4).toFixed(1));
+      member.label.setAttribute("y", (member.cy + fontSize * 0.36).toFixed(1));
+      var nearX = Math.max(left, Math.min(member.px, left + member.width));
+      var nearY = Math.max(top, Math.min(member.py, top + member.height));
+      var gap = Math.hypot(nearX - member.px, nearY - member.py);
+      if (gap > 3) {
+        member.line.setAttribute("x1", member.px.toFixed(1));
+        member.line.setAttribute("y1", member.py.toFixed(1));
+        member.line.setAttribute("x2", nearX.toFixed(1));
+        member.line.setAttribute("y2", nearY.toFixed(1));
+      } else {
+        member.line.remove();
+      }
+    });
+    // dots sit above every label so none is hidden
+    var dots = make("g", { class: "og-dots" }, svg);
+    members.forEach(function (member, position) {
+      var link = make("a", { href: member.href }, dots);
+      make("circle", { class: "og-dot", "data-member": position, cx: member.px.toFixed(1), cy: member.py.toFixed(1), r: narrow ? 4 : 5 }, link);
+    });
+    if (hot >= 0) {
+      setHot(hot);
+    }
+  }
+
+  // Labels start beside their points, on the side away from the centre, then
+  // push apart from each other and from every point, with a spring back
+  // toward where they started. A few hundred small steps are plenty for 30.
+  function placeLabels(members, size) {
+    var half = size / 2;
+    members.forEach(function (member, position) {
+      var dx = member.px - half;
+      var dy = member.py - half;
+      var side = Math.abs(dx) < 2 ? (position % 2 ? 1 : -1) : Math.sign(dx);
+      member.wantX = member.px + side * (member.width / 2 + 9);
+      member.wantY = member.py + (Math.abs(dy) < 2 ? 0 : Math.sign(dy) * 2);
+      member.cx = member.wantX;
+      member.cy = member.wantY;
+    });
+    var padding = 2;
+    var radius = 7;
+    for (var step = 0; step < 400; step += 1) {
+      for (var first = 0; first < members.length; first += 1) {
+        var a = members[first];
+        for (var second = first + 1; second < members.length; second += 1) {
+          var b = members[second];
+          var overlapX = (a.width + b.width) / 2 + padding - Math.abs(a.cx - b.cx);
+          var overlapY = (a.height + b.height) / 2 + padding - Math.abs(a.cy - b.cy);
+          if (overlapX > 0 && overlapY > 0) {
+            if (overlapY < overlapX * 1.6) {
+              var pushY = overlapY / 2 + 0.1;
+              var downward = a.cy < b.cy || (a.cy === b.cy && first < second) ? -1 : 1;
+              a.cy += downward * pushY;
+              b.cy -= downward * pushY;
+            } else {
+              var pushX = overlapX / 2 + 0.1;
+              var leftward = a.cx < b.cx ? -1 : 1;
+              a.cx += leftward * pushX;
+              b.cx -= leftward * pushX;
+            }
+          }
+        }
+        members.forEach(function (other) {
+          var clearX = a.width / 2 + radius - Math.abs(a.cx - other.px);
+          var clearY = a.height / 2 + radius - Math.abs(a.cy - other.py);
+          if (clearX > 0 && clearY > 0) {
+            if (clearY < clearX) {
+              a.cy += (a.cy < other.py ? -1 : 1) * clearY * 0.5;
+            } else {
+              a.cx += (a.cx < other.px ? -1 : 1) * clearX * 0.5;
+            }
+          }
+        });
+        a.cx += (a.wantX - a.cx) * 0.03;
+        a.cy += (a.wantY - a.cy) * 0.03;
+        a.cx = Math.max(a.width / 2 + 1, Math.min(size - a.width / 2 - 1, a.cx));
+        a.cy = Math.max(a.height / 2 + 1, Math.min(size - a.height / 2 - 1, a.cy));
+      }
+    }
+  }
+
+  // ---- linking the list and the plot ----
+
+  function setHot(position) {
+    hot = position;
+    svg.querySelectorAll(".og-member, .og-dot").forEach(function (element) {
+      element.classList.toggle("hot", String(element.getAttribute("data-member")) === String(position));
+      element.classList.toggle("dim", position >= 0 && String(element.getAttribute("data-member")) !== String(position));
+    });
+    var group = svg.querySelector('.og-member[data-member="' + position + '"]');
+    if (group) {
+      group.parentNode.appendChild(group);
+    }
+    castItems.forEach(function (item) {
+      item.classList.toggle("hot", item.getAttribute("data-member") === String(position));
+    });
+  }
+
+  castItems.forEach(function (item) {
+    item.addEventListener("mouseenter", function () {
+      setHot(parseInt(item.getAttribute("data-member"), 10));
+    });
+    item.addEventListener("mouseleave", function () {
+      setHot(-1);
+    });
+    item.addEventListener("focusin", function () {
+      setHot(parseInt(item.getAttribute("data-member"), 10));
+    });
+    item.addEventListener("focusout", function () {
+      setHot(-1);
+    });
+  });
+  svg.addEventListener("mouseover", function (event) {
+    var target = event.target.closest("[data-member]");
+    if (target) {
+      setHot(parseInt(target.getAttribute("data-member"), 10));
+    }
+  });
+  svg.addEventListener("mouseleave", function () {
+    setHot(-1);
+  });
+
+  // ---- drawing ----
+
+  function draw() {
+    var spec = planeSpec(currentPlane);
+    enterUpsideDown(spec.dnd);
+    root.classList.toggle("upside", spec.dnd);
+    drawSelector();
+    drawLabels(spec);
+    drawPlot(spec);
+  }
+
+  function setPlane(plane) {
+    if (!validPlane(plane)) {
+      return;
+    }
+    currentPlane = plane;
+    writePlane();
+    draw();
+  }
+
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    if (resizeTimer) {
+      clearTimeout(resizeTimer);
+    }
+    resizeTimer = setTimeout(draw, 150);
+  });
+
+  currentPlane = readPlane();
+  draw();
+})();

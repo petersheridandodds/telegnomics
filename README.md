@@ -108,6 +108,19 @@ archetype, components 1 to 11, and all 464 ratings, one row each) or as JSON
 (`format: telegnomics-character`, version 1), and a downloaded JSON file can be
 opened again. Opening checks that the trait list matches.
 
+## Stories
+
+`archetypome/stories/<story>/` lists a story's characters, ranked by relative
+size, beside an ousiogram. The ousiogram shows one plane of archetype space,
+chosen with the selector matrix (cell i–j: dimension i across, j up), over a
+2-d histogram of all base characters. Labels are horizontal and pushed apart;
+each label's number is the character's distance from the centre in the
+plane. Cell 3–2 is D&D: from there, the down button leads to the Upside Down,
+with dimension 2 flipped and the axes read as lawful/chaotic and good/evil.
+The plane is kept in the address (`?plane=1-2`, `?plane=upside-down`). The
+page loads `assets/ousiogram-data.js` (all characters' first six components)
+and `assets/ousiogram.js`.
+
 ## Notes
 
 - Fonts (Fraunces and Schibsted Grotesk, both open licence) load from Google

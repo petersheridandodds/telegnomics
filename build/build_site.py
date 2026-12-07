@@ -23,6 +23,7 @@ end in index.html, so the site also works opened from a folder (as in a Zenodo
 snapshot); without it they end in a slash, for a web server.
 """
 import argparse
+import base64
 import csv
 import datetime
 import html
@@ -38,7 +39,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "042"
+BUILD_VERSION = "050"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -49,6 +50,7 @@ KIND_LABELS = {
     "archetypes": "archetype",
     "traits": "trait",
     "dimensions": "dimension",
+    "stories": "story",
 }
 
 
@@ -557,8 +559,7 @@ def character_page(index, context):
     dominant = int(computed["dominant"][index])
     secondary = int(computed["secondary"][index])
 
-    story_card = CARD_BASE + person["story_slug"] + "-" + context["suffix"] + ".pdf"
-    eyebrow = '<span class="kindlabel">Character</span><a class="story" href="{}">{}</a>'.format(escape(story_card), escape(person["story"]))
+    eyebrow = '<span class="kindlabel">Character</span><a class="story" href="{}">{}</a>'.format(escape(linker.page("stories", person["story_slug"])), escape(person["story"]))
     eyebrow += '<a class="eyebrow-action" href="{}?from={}">Build from this character</a>'.format(escape(linker.page("build-a-character")), escape(person["slug"]))
 
     archetype = ['<span class="kind">Archetype</span>']
@@ -959,7 +960,6 @@ def dimension_page(index, context):
 
 def builder_data(context):
     """Everything the builder needs in the browser, as one script."""
-    import base64
     computed = context["computed"]
     data = context["data"]
     basis = computed["basis"].astype(np.float32)
@@ -1124,7 +1124,8 @@ def characters_index(context):
     lines.append(filter_bar("Find a character, story, or archetype"))
     lines.append('<div class="groups">')
     for story in sorted(by_story, key=lambda text: text.lower()):
-        lines.append('<section class="group" data-group><h2>{}<span class="count">{}</span></h2><ul class="entries">'.format(escape(story), len(by_story[story])))
+        story_slug = people[by_story[story][0]]["story_slug"]
+        lines.append('<section class="group" data-group><h2><a href="{}">{}</a><span class="count">{}</span></h2><ul class="entries">'.format(escape(linker.page("stories", story_slug)), escape(story), len(by_story[story])))
         for index in sorted(by_story[story], key=lambda position: people[position]["name"].lower()):
             person = people[index]
             dominant = int(computed["dominant"][index])
@@ -1206,12 +1207,131 @@ def dimensions_index(context):
     return {"title": "Essential dimensions", "description": "All essential dimensions of character space.", "content": "\n".join(lines), "footer_links": []}
 
 
+# ---------------------------------------------------------------------------
+# Stories
+
+OUSIOGRAM_SCALE = 10
+
+
+def ousiogram_data(context):
+    """All characters' first six components, shared by every story page's ousiogram."""
+    components = context["computed"]["character_components"][:, :6]
+    packed = np.round(components * OUSIOGRAM_SCALE).astype("<i2")
+    payload = {
+        "scale": OUSIOGRAM_SCALE,
+        "count": int(components.shape[0]),
+        "dimensions": 6,
+        "components": base64.b64encode(packed.tobytes()).decode("ascii"),
+        "poles": [[dimension["negative"]["name"], dimension["positive"]["name"]] for dimension in context["dimensions"][:6]],
+    }
+    return "window.OUSIOGRAM_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n"
+
+
+def story_page(story_slug, context):
+    computed = context["computed"]
+    people = context["people"]
+    linker = context["linker"]
+    story = context["stories"][story_slug]
+    members = sorted(story["members"], key=lambda index: -computed["character_relative"][index])
+    count = len(members)
+
+    eyebrow = '<span class="kindlabel">Story</span><span class="eyebrow-note">{} character{}</span><a class="eyebrow-action" href="{}">All stories</a>'.format(count, "" if count == 1 else "s", escape(linker.page("stories")))
+    lines = ['<section class="story-head"><div class="eyebrow">{}</div><h1 class="story-title">{}</h1></section>'.format(eyebrow, escape(story["name"]))]
+    lines.append('<div class="story-layout">')
+
+    lines.append('<section class="panel story-cast"><h2>Characters</h2><p class="sub">Ranked by relative size, how far each character sits from the centre of character space, where 100 is the largest of the {:,}.</p><ol class="cast">'.format(computed["character_count"]))
+    script_members = []
+    for position, index in enumerate(members):
+        person = people[index]
+        dominant = int(computed["dominant"][index])
+        relative = 100 * computed["character_relative"][index]
+        archetype_html = archetype_parts(dominant, computed["cosines"][index], linker, " small") if dominant else '<span class="parts small"><span class="part none">Non-archetype</span></span>'
+        lines.append(
+            '<li data-member="{k}"><span class="cast-rank">{rank}</span>'
+            '<a class="cast-name" href="{href}">{name}</a><span class="cast-size">{size}</span>'
+            '<div class="cast-archetype">{archetype}</div></li>'.format(
+                k=position,
+                rank=position + 1,
+                href=escape(linker.page("characters", person["slug"])),
+                name=escape(person["name"]),
+                size=number(relative, 0),
+                archetype=archetype_html,
+            )
+        )
+        script_members.append({
+            "index": int(index),
+            "name": person["name"],
+            "href": linker.page("characters", person["slug"]),
+        })
+    lines.append("</ol></section>")
+
+    lines.append(
+        '<section class="panel story-ousiogram"><h2>Ousiogram</h2>'
+        '<p class="sub" id="og-caption"></p>'
+        '<div class="ousiogram" id="ousiogram">'
+        '<div class="og-row"><div class="og-corner tl"></div><div class="og-pole top"></div><div class="og-corner tr"></div></div>'
+        '<div class="og-middle"><div class="og-pole left"></div><div class="og-plot"><svg id="og-svg" role="img" aria-label="Ousiogram"></svg></div><div class="og-pole right"></div></div>'
+        '<div class="og-row"><div class="og-corner bl"></div><div class="og-pole bottom"></div><div class="og-corner br"></div></div>'
+        "</div>"
+        '<div class="og-easter" id="og-easter" hidden>{d20}<p>D&amp;D’s alignment chart is in the Upside Down of the Archetypome</p></div>'
+        '<div class="plane-chooser"><span class="plane-title">Planes</span><div class="plane-selector" id="plane-selector" role="group" aria-label="Choose a plane"></div></div>'
+        "</section>".format(d20=D20_ICON)
+    )
+    lines.append("</div>")
+
+    story_data = {
+        "members": script_members,
+        "archetypePrefix": linker.prefix + "archetypome/archetypes/",
+        "pageSuffix": "index.html" if context["offline"] else "",
+    }
+    lines.append("<script>window.STORY = " + json.dumps(story_data, separators=(",", ":")).replace("</", "<\\/") + ";</script>")
+    return {
+        "title": story["name"],
+        "description": "The {} characters of {} in the archetypome, with their ousiogram.".format(count, story["name"]),
+        "content": "\n".join(lines),
+        "footer_links": [],
+        "scripts": ["ousiogram-data.js", "ousiogram.js"],
+    }
+
+
+D20_ICON = (
+    '<svg class="d20" viewBox="0 0 100 100" aria-hidden="true">'
+    '<polygon points="50,4 90,27 90,73 50,96 10,73 10,27" class="d20-face"></polygon>'
+    '<polygon points="50,24 78,70 22,70" class="d20-front"></polygon>'
+    '<path d="M50,4 L50,24 M22,70 L10,73 M78,70 L90,73" class="d20-edge"></path>'
+    '<line x1="10" y1="27" x2="50" y2="24" class="d20-edge"></line><line x1="90" y1="27" x2="50" y2="24" class="d20-edge"></line>'
+    '<line x1="10" y1="27" x2="22" y2="70" class="d20-edge"></line><line x1="90" y1="27" x2="78" y2="70" class="d20-edge"></line>'
+    '<line x1="22" y1="70" x2="50" y2="96" class="d20-edge"></line><line x1="78" y1="70" x2="50" y2="96" class="d20-edge"></line>'
+    "</svg>"
+)
+
+
+def stories_index(context):
+    computed = context["computed"]
+    people = context["people"]
+    linker = context["linker"]
+    stories = context["stories"]
+    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Stories</h1><p>{} stories, each with its characters ranked and placed on an ousiogram.</p></section>'.format(len(stories))]
+    lines.append(filter_bar("Find a story or character"))
+    lines.append('<div class="groups"><section class="group" data-group><ul class="entries">')
+    for story_slug in sorted(stories, key=lambda slug: stories[slug]["name"].lower()):
+        story = stories[story_slug]
+        members = story["members"]
+        biggest = max(members, key=lambda index: computed["character_relative"][index])
+        search = " ".join([story["name"]] + [people[index]["name"] for index in members]).lower()
+        lines.append('<li data-search="{}"><a href="{}"><span>{}</span><span class="meta">{} character{} · led by {}</span></a></li>'.format(
+            escape(search), escape(linker.page("stories", story_slug)), escape(story["name"]), len(members), "" if len(members) == 1 else "s", escape(people[biggest]["name"])))
+    lines.append("</ul></section></div>")
+    return {"title": "Stories", "description": "All stories in the archetypome.", "content": "\n".join(lines), "footer_links": []}
+
+
 def home_page(context):
     linker = context["linker"]
     computed = context["computed"]
     lines = ['<section class="intro"><h1>The Archetypome</h1><p>Where {} fictional characters sit in a space of archetypes, measured from how volunteers rated them on {} trait pairs. Six dimensions emerge: Fool ⇔ Hero, Angel ⇔ Demon, and Traditionalist ⇔ Adventurer, then Lone Wolf ⇔ Diva, Outcast ⇔ Sophisticate, and Brute ⇔ Geek.</p></section>'.format(computed["character_count"], computed["trait_count"])]
     cards = [
         ("characters", "Characters", "{} characters, each with an archetype profile.".format(computed["character_count"])),
+        ("stories", "Stories", "{} stories, each with its characters on an ousiogram.".format(context["story_count"])),
         ("archetypes", "Archetypes", "The twelve archetypes and their combinations."),
         ("traits", "Traits", "{} trait pairs and the characters at each end.".format(computed["trait_count"])),
         ("dimensions", "Dimensions", "The essential dimensions of character space."),
@@ -1271,6 +1391,7 @@ def render(page, kind, depth, context, shell, stylesheet, script, catalog):
         "page_class": kind + "page" if kind else "indexpage",
         "url_home": linker.home(),
         "url_characters": linker.page("characters"),
+        "url_stories": linker.page("stories"),
         "url_archetypes": linker.page("archetypes"),
         "url_traits": linker.page("traits"),
         "url_dimensions": linker.page("dimensions"),
@@ -1305,6 +1426,17 @@ def all_dimensions(configured, computed, trait_people, word_count=3):
                 positive_words.append(trait_people[trait]["left"])
         result.append({"index": index, "automatic": True, "negative": {"name": "", "words": negative_words}, "positive": {"name": "", "words": positive_words}})
     return result
+
+
+def stories_of(people):
+    """Stories keyed by slug, with their member characters in data order."""
+    stories = {}
+    for index, person in enumerate(people):
+        entry = stories.setdefault(person["story_slug"], {"name": person["story"], "members": []})
+        if entry["name"] != person["story"]:
+            raise ValueError("story slug {} is shared by {} and {}".format(person["story_slug"], entry["name"], person["story"]))
+        entry["members"].append(index)
+    return stories
 
 
 def main():
@@ -1351,6 +1483,7 @@ def main():
         "traits": [trait["slug"] for trait in trait_people],
         "archetypes": [archetype_slug(code) for code in archetype_codes],
         "dimensions": ["{:03d}".format(index) for index in range(1, dimension_count + 1)],
+        "stories": sorted(set(person["story_slug"] for person in people)),
     }
     catalog = "window.TELEGNOMICS_CATALOG = " + json.dumps(catalog_data, separators=(",", ":")) + ";\n"
 
@@ -1365,6 +1498,7 @@ def main():
         "archetype_names": archetype_names,
         "archetype_codes": archetype_codes,
         "story_count": len(set(person["story"] for person in people)),
+        "stories": stories_of(people),
         "offline": arguments.offline,
         "standalone": arguments.standalone,
         "version_line": "Telegnomics build {}, {}. Archetypes by the tiered method (in development); version 1 by method 500.".format(BUILD_VERSION, datetime.date.today().isoformat()),
@@ -1395,6 +1529,8 @@ def main():
     write_text(os.path.join(out, "assets", "catalog.js"), catalog)
     write_text(os.path.join(out, "assets", "builder-data.js"), builder_data(context))
     write_text(os.path.join(out, "assets", "builder.js"), read_text("templates", "assets", "builder.js"))
+    write_text(os.path.join(out, "assets", "ousiogram-data.js"), ousiogram_data(context))
+    write_text(os.path.join(out, "assets", "ousiogram.js"), read_text("templates", "assets", "ousiogram.js"))
 
     def emit(path_parts, kind, depth, page):
         nonlocal written
@@ -1408,6 +1544,9 @@ def main():
     emit(["archetypome", "archetypes", "index.html"], "archetypes", 2, lambda: archetypes_index(context))
     emit(["archetypome", "dimensions", "index.html"], "dimensions", 2, lambda: dimensions_index(context))
     emit(["archetypome", "build-a-character", "index.html"], "builder", 2, lambda: builder_page(context))
+    emit(["archetypome", "stories", "index.html"], "stories", 2, lambda: stories_index(context))
+    for story_slug in context["stories"]:
+        emit(["archetypome", "stories", story_slug, "index.html"], "stories", 3, lambda story_slug=story_slug: story_page(story_slug, context))
     for index, person in enumerate(people):
         emit(["archetypome", "characters", person["slug"], "index.html"], "characters", 3, lambda index=index: character_page(index, context))
     for index, trait in enumerate(trait_people):
