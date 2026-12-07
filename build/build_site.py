@@ -39,7 +39,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "052"
+BUILD_VERSION = "054"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -1273,11 +1273,7 @@ def story_page(story_slug, context):
     lines.append(
         '<section class="panel story-ousiogram"><h2>Ousiogram</h2>'
         '<p class="sub" id="og-caption"></p>'
-        '<div class="ousiogram" id="ousiogram">'
-        '<div class="og-row"><div class="og-corner tl"></div><div class="og-pole top"></div><div class="og-corner tr"></div></div>'
-        '<div class="og-middle"><div class="og-pole left"></div><div class="og-plot"><svg id="og-svg" role="img" aria-label="Ousiogram"></svg></div><div class="og-pole right"></div></div>'
-        '<div class="og-row"><div class="og-corner bl"></div><div class="og-pole bottom"></div><div class="og-corner br"></div></div>'
-        "</div>"
+        '<div class="ousiogram" id="ousiogram"><div class="og-plot"><svg id="og-svg" role="img" aria-label="Ousiogram"></svg></div></div>'
         '<div class="og-easter" id="og-easter" hidden>{d20}<p>D&amp;D’s alignment chart is in the Upside Down of the Archetypome</p></div>'
         '<div class="plane-chooser"><span class="plane-title">Planes</span><div class="plane-selector" id="plane-selector" role="group" aria-label="Choose a plane"></div></div>'
         "</section>".format(d20=D20_ICON)

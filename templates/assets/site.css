@@ -792,3 +792,12 @@ details.more .rows { margin-top: 6px; }
 }
 .group h2 a { color: inherit; text-decoration: none; }
 .group h2 a:hover { color: var(--link); }
+
+/* ousiogram compass ring: axis labels curve around the plot */
+.og-bound { fill: none; stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 4; }
+.og-band { fill: none; stroke-linecap: round; }
+.og-ring-text { font-family: var(--display); font-weight: 700; fill: var(--ink); }
+.og-ring-label.corner .og-ring-text { font-weight: 600; }
+.og-ring-label.dnd .og-band { stroke: color-mix(in srgb, var(--ink) 16%, var(--surface)); }
+a.og-ring-label:hover .og-band { filter: saturate(1.6) brightness(0.95); }
+a.og-ring-label:hover .og-ring-text { text-decoration: underline; }

@@ -240,23 +240,6 @@
 
   // ---- pole and corner labels ----
 
-  function poleLabel(item, extraClass) {
-    if (typeof item === "string") {
-      return '<span class="og-label dnd-label ' + extraClass + '">' + item + "</span>";
-    }
-    return '<a class="og-label a-' + cssName(item.name) + " " + extraClass + '" href="' + archetypeAddress(item.name.replace(/ /g, "-")) + '">' + plural[item.name] + "</a>";
-  }
-
-  function cornerHtml(item) {
-    if (typeof item === "string") {
-      return '<span class="og-corner-label dnd-label">' + item + "</span>";
-    }
-    var dots = item.poles.map(function (member) {
-      return '<span class="a-' + cssName(member.name) + '"><span class="swatch"></span></span>';
-    }).join("");
-    return '<a class="og-corner-label" href="' + archetypeAddress(item.slug) + '">' + dots + item.text + "</a>";
-  }
-
   function drawLabels(spec) {
     var left;
     var right;
@@ -281,13 +264,31 @@
         br: cornerLabel(right, bottom),
       };
     }
-    root.querySelector(".og-pole.left").innerHTML = poleLabel(left, "vertical");
-    root.querySelector(".og-pole.right").innerHTML = poleLabel(right, "vertical");
-    root.querySelector(".og-pole.top").innerHTML = poleLabel(top, "");
-    root.querySelector(".og-pole.bottom").innerHTML = poleLabel(bottom, "");
-    ["tl", "tr", "bl", "br"].forEach(function (corner) {
-      root.querySelector(".og-corner." + corner).innerHTML = cornerHtml(corners[corner]);
-    });
+    // Compass ring: screen angles, clockwise from the right (0 right, 90 down,
+    // 180 left, 270 up). Corner bands blend from the colour of the pole at the
+    // start of the arc to the pole at its end, in the direction text is read.
+    function poleEntry(item, angle) {
+      if (typeof item === "string") {
+        return { angle: angle, text: item, href: null, colours: [], kind: "cardinal" };
+      }
+      return { angle: angle, text: plural[item.name], href: archetypeAddress(item.name.replace(/ /g, "-")), colours: [item.name], kind: "cardinal" };
+    }
+    function cornerEntry(item, angle, startPole, endPole) {
+      if (typeof item === "string") {
+        return { angle: angle, text: item, href: null, colours: [], kind: "corner" };
+      }
+      return { angle: angle, text: item.text, href: archetypeAddress(item.slug), colours: [startPole.name, endPole.name], kind: "corner" };
+    }
+    ringLabels = [
+      poleEntry(right, 0),
+      cornerEntry(corners.br, 45, bottom, right),
+      poleEntry(bottom, 90),
+      cornerEntry(corners.bl, 135, left, bottom),
+      poleEntry(left, 180),
+      cornerEntry(corners.tl, 225, left, top),
+      poleEntry(top, 270),
+      cornerEntry(corners.tr, 315, top, right),
+    ];
     if (spec.dnd) {
       caption.textContent = "The Upside Down: dimension 3 across as lawful ⇔ chaotic, dimension 2 flipped and up as evil ⇔ good. Shaded squares show where all " + characterCount.toLocaleString() + " characters fall; each number is a character’s distance from the centre.";
     } else {
@@ -340,6 +341,7 @@
   }
 
   var hot = -1;
+  var ringLabels = [];
 
   // On a narrow screen a big cast is labelled by list rank, not by name.
   function labelsByRank() {
@@ -359,13 +361,20 @@
     svg.setAttribute("height", size);
     svg.innerHTML = "";
     var half = size / 2;
-    var reach = half - 6;
+    var cardinalFont = narrow ? 14 : 18;
+    var cornerFont = narrow ? 11 : 14;
+    var ringRadius = half - 1.15 * cardinalFont - 2;
+    // Components are at most 100 in any plane (a character's whole size), so
+    // radius 100 fills the circle inside the ring.
+    var reach = ringRadius - 8;
+    var fullScale = 100;
     function toX(value) {
-      return half + value / range * reach;
+      return half + value / fullScale * reach;
     }
     function toY(value) {
-      return half - spec.ySign * value / range * reach;
+      return half - spec.ySign * value / fullScale * reach;
     }
+    make("circle", { cx: half, cy: half, r: reach.toFixed(1), class: "og-bound" }, svg);
 
     // histogram of all characters
     var bins = Math.round(2 * range / binSize);
@@ -383,7 +392,7 @@
     }
     var stops = [cssColour("--og-low"), cssColour("--og-mid"), cssColour("--og-high")].map(parseColour);
     var histogram = make("g", { class: "og-histogram" }, svg);
-    var cell = reach * binSize / range;
+    var cell = reach * binSize / fullScale;
     for (var rowIndex = 0; rowIndex < bins; rowIndex += 1) {
       for (var columnIndex = 0; columnIndex < bins; columnIndex += 1) {
         var count = counts[rowIndex * bins + columnIndex];
@@ -442,7 +451,7 @@
       };
     });
 
-    placeLabels(members, size);
+    placeLabels(members, size, ringRadius - 2);
 
     members.forEach(function (member) {
       var left = member.cx - member.width / 2;
@@ -471,15 +480,112 @@
       var link = make("a", { href: member.href }, dots);
       make("circle", { class: "og-dot", "data-member": position, cx: member.px.toFixed(1), cy: member.py.toFixed(1), r: narrow ? 4 : 5 }, link);
     });
+    drawRing(half, ringRadius, cardinalFont, cornerFont);
     if (hot >= 0) {
       setHot(hot);
     }
   }
 
+  // ---- compass ring of axis labels ----
+
+  function polar(centre, radius, degrees) {
+    var radians = degrees * Math.PI / 180;
+    return [centre + radius * Math.cos(radians), centre + radius * Math.sin(radians)];
+  }
+
+  // Text reads left to right: clockwise along the upper half and the sides,
+  // anticlockwise along the bottom (where the baseline sits further out so
+  // the letters stay outside the circle).
+  function readsClockwise(angle) {
+    return !(angle > 20 && angle < 160);
+  }
+
+  function arcPath(centre, radius, from, to, clockwise) {
+    var start = polar(centre, radius, from);
+    var end = polar(centre, radius, to);
+    var sweep = clockwise ? 1 : 0;
+    var span = Math.abs(to - from);
+    var large = span > 180 ? 1 : 0;
+    return "M" + start[0].toFixed(2) + "," + start[1].toFixed(2) + " A" + radius.toFixed(2) + "," + radius.toFixed(2) + " 0 " + large + " " + sweep + " " + end[0].toFixed(2) + "," + end[1].toFixed(2);
+  }
+
+  var ringCounter = 0;
+
+  function drawRing(centre, ringRadius, cardinalFont, cornerFont) {
+    var ring = make("g", { class: "og-ring" }, svg);
+    var defs = make("defs", {}, ring);
+    var prefix = "og-ring-" + (ringCounter += 1) + "-";
+    var cornerScale = 1;
+    var placed = [];
+    for (var attempt = 0; attempt < 10; attempt += 1) {
+      while (ring.childNodes.length > 1) {
+        ring.removeChild(ring.lastChild);
+      }
+      while (defs.firstChild) {
+        defs.removeChild(defs.firstChild);
+      }
+      placed = ringLabels.map(function (label, position) {
+        var font = label.kind === "corner" ? cornerFont * cornerScale : cardinalFont;
+        var clockwise = readsClockwise(label.angle);
+        var baseline = clockwise ? ringRadius : ringRadius + 0.72 * font;
+        var from = clockwise ? label.angle - 80 : label.angle + 80;
+        var to = clockwise ? label.angle + 80 : label.angle - 80;
+        var id = prefix + position;
+        make("path", { id: id, d: arcPath(centre, baseline, from, to, clockwise) }, defs);
+        var group = make(label.href ? "a" : "g", label.href ? { href: label.href, class: "og-ring-label " + label.kind } : { class: "og-ring-label dnd " + label.kind }, ring);
+        var band = make("path", { class: "og-band" }, group);
+        var words = make("text", { class: "og-ring-text", "font-size": font.toFixed(1) }, group);
+        var along = make("textPath", { href: "#" + id, startOffset: "50%", "text-anchor": "middle" }, words);
+        along.textContent = label.text;
+        var length = 0;
+        try {
+          length = words.getComputedTextLength();
+        } catch (error) {
+          length = label.text.length * font * 0.55;
+        }
+        var middle = ringRadius + 0.3 * font;
+        var halfSpan = (length / 2 + font * 0.3) / middle * 180 / Math.PI;
+        // the band's rounded ends reach half its width further
+        var reach = (length / 2 + font * 0.3 + font * 0.73) / middle * 180 / Math.PI;
+        return { label: label, group: group, band: band, font: font, middle: middle, halfSpan: halfSpan, reach: reach, clockwise: clockwise };
+      });
+      // corner labels shrink if they would run into their neighbours
+      var crowded = false;
+      for (var index = 0; index < placed.length; index += 1) {
+        var next = placed[(index + 1) % placed.length];
+        if (placed[index].reach + next.reach + 2 > 45) {
+          crowded = true;
+        }
+      }
+      if (!crowded) {
+        break;
+      }
+      cornerScale *= 0.9;
+    }
+    placed.forEach(function (item, position) {
+      var label = item.label;
+      var from = item.clockwise ? label.angle - item.halfSpan : label.angle + item.halfSpan;
+      var to = item.clockwise ? label.angle + item.halfSpan : label.angle - item.halfSpan;
+      item.band.setAttribute("d", arcPath(centre, item.middle, from, to, item.clockwise));
+      item.band.setAttribute("stroke-width", (item.font * 1.45).toFixed(1));
+      if (label.colours.length === 1) {
+        item.band.setAttribute("style", "stroke: color-mix(in srgb, var(--" + cssName(label.colours[0]) + ") 34%, var(--surface)); --band-edge: var(--" + cssName(label.colours[0]) + ")");
+      } else if (label.colours.length === 2) {
+        var start = polar(centre, item.middle, from);
+        var end = polar(centre, item.middle, to);
+        var gradientId = prefix + "gradient-" + position;
+        var gradient = make("linearGradient", { id: gradientId, gradientUnits: "userSpaceOnUse", x1: start[0].toFixed(1), y1: start[1].toFixed(1), x2: end[0].toFixed(1), y2: end[1].toFixed(1) }, defs);
+        make("stop", { offset: "0.3", style: "stop-color: color-mix(in srgb, var(--" + cssName(label.colours[0]) + ") 30%, var(--surface))" }, gradient);
+        make("stop", { offset: "0.7", style: "stop-color: color-mix(in srgb, var(--" + cssName(label.colours[1]) + ") 30%, var(--surface))" }, gradient);
+        item.band.setAttribute("style", "stroke: url(#" + gradientId + ")");
+      }
+    });
+  }
+
   // Labels start beside their points, on the side away from the centre, then
   // push apart from each other and from every point, with a spring back
   // toward where they started. A few hundred small steps are plenty for 30.
-  function placeLabels(members, size) {
+  function placeLabels(members, size, limit) {
     var half = size / 2;
     members.forEach(function (member, position) {
       var dx = member.px - half;
@@ -526,8 +632,19 @@
         });
         a.cx += (a.wantX - a.cx) * 0.03;
         a.cy += (a.wantY - a.cy) * 0.03;
-        a.cx = Math.max(a.width / 2 + 1, Math.min(size - a.width / 2 - 1, a.cx));
-        a.cy = Math.max(a.height / 2 + 1, Math.min(size - a.height / 2 - 1, a.cy));
+        // keep every label inside the compass ring
+        var offsetX = a.cx - half;
+        var offsetY = a.cy - half;
+        var farthest = Math.hypot(Math.abs(offsetX) + a.width / 2, Math.abs(offsetY) + a.height / 2);
+        var tries = 0;
+        while (farthest > limit && tries < 40) {
+          offsetX *= 0.96;
+          offsetY *= 0.96;
+          farthest = Math.hypot(Math.abs(offsetX) + a.width / 2, Math.abs(offsetY) + a.height / 2);
+          tries += 1;
+        }
+        a.cx = half + offsetX;
+        a.cy = half + offsetY;
       }
     }
   }
