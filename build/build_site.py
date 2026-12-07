@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "060"
+BUILD_VERSION = "061"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1141,7 +1141,7 @@ def characters_index(context):
     for story in sorted(by_story, key=lambda text: text.lower()):
         story_slug = people[by_story[story][0]]["story_slug"]
         lines.append('<section class="group" data-group><h2><a href="{}">{}</a><span class="count">{}</span></h2><ul class="entries">'.format(escape(linker.page("stories", story_slug)), escape(story), len(by_story[story])))
-        for index in sorted(by_story[story], key=lambda position: people[position]["name"].lower()):
+        for index in sorted(by_story[story], key=lambda position: -computed["character_relative"][position]):
             person = people[index]
             dominant = int(computed["dominant"][index])
             label_text = assignment.ordered_label(dominant, computed["cosines"][index]) if dominant else "Non-archetype"
@@ -1384,23 +1384,29 @@ D20_ICON = (
 
 
 def stories_index(context):
+    """All stories as a sheet: one row per story, its characters ranked by size, cells in a checkerboard."""
     computed = context["computed"]
     people = context["people"]
     linker = context["linker"]
     stories = context["stories"]
-    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Stories</h1><p>{} stories, each with its characters ranked and placed on an ousiogram.</p></section>'.format(len(stories))]
+    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Stories</h1><p>{} stories, each with its characters ranked by relative size. Each story has a page with its characters on an ousiogram.</p></section>'.format(len(stories))]
     lines.append(filter_bar("Find a story or character"))
-    lines.append('<div class="groups"><section class="group" data-group><ul class="entries">')
+    lines.append('<div class="sheet" role="list">')
     for story_slug in sorted(stories, key=lambda slug: stories[slug]["name"].lower()):
         story = stories[story_slug]
-        members = story["members"]
-        biggest = max(members, key=lambda index: computed["character_relative"][index])
+        members = sorted(story["members"], key=lambda index: -computed["character_relative"][index])
         search = " ".join([story["name"]] + [people[index]["name"] for index in members]).lower()
-        lines.append('<li data-search="{}"><a href="{}"><span>{}</span><span class="meta">{} character{} · led by {}</span></a></li>'.format(
-            escape(search), escape(linker.page("stories", story_slug)), escape(story["name"]), len(members), "" if len(members) == 1 else "s", escape(people[biggest]["name"])))
-    lines.append("</ul></section></div>")
+        cast = "".join(
+            '<a href="{}">{}<span class="size">{}</span></a>'.format(escape(linker.page("characters", people[index]["slug"])), escape(people[index]["name"]), number(100 * computed["character_relative"][index], 0))
+            for index in members
+        )
+        lines.append(
+            '<div class="sheet-row" role="listitem" data-search="{}">'
+            '<a class="sheet-story" href="{}"><span class="sheet-title">{}</span><span class="count">{}</span></a>'
+            '<div class="sheet-cast">{}</div></div>'.format(escape(search), escape(linker.page("stories", story_slug)), escape(story["name"]), len(members), cast)
+        )
+    lines.append("</div>")
     return {"title": "Stories", "description": "All stories in the archetypome.", "content": "\n".join(lines), "footer_links": []}
-
 
 def home_page(context):
     linker = context["linker"]

@@ -819,3 +819,29 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .outside-links a { padding: 3px 10px 4px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink); text-decoration: none; }
 .outside-links a:hover { box-shadow: inset 0 0 0 1.5px var(--link); color: var(--link); }
 .outside-links .ne { font-size: 0.8em; margin-left: 2px; color: var(--muted); }
+
+/* stories index: a sheet, one row per story, cells in a checkerboard */
+:root { --sheet-a: #fdfbd6; --sheet-b: #f6eab0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --sheet-a: #1d1d3c; --sheet-b: #282850; }
+}
+:root[data-theme="dark"] { --sheet-a: #1d1d3c; --sheet-b: #282850; }
+.sheet { display: grid; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.sheet-row { display: grid; grid-template-columns: minmax(170px, 0.85fr) minmax(0, 3fr); }
+.sheet-row[hidden] { display: none; }
+.sheet-story { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 14px; color: var(--ink); text-decoration: none; }
+.sheet-title { font-family: var(--display); font-size: 20px; font-weight: 700; line-height: 1.15; }
+.sheet-story:hover .sheet-title { color: var(--link); }
+.sheet-story .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sheet-cast { display: flex; flex-wrap: wrap; align-content: center; gap: 4px 16px; padding: 10px 14px; font-size: 14px; }
+.sheet-cast a { color: var(--ink); text-decoration: none; }
+.sheet-cast a:hover { color: var(--link); text-decoration: underline; }
+.sheet-cast .size { margin-left: 5px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sheet-row:nth-child(odd of .sheet-row:not([hidden])) .sheet-story,
+.sheet-row:nth-child(even of .sheet-row:not([hidden])) .sheet-cast { background: var(--sheet-a); }
+.sheet-row:nth-child(even of .sheet-row:not([hidden])) .sheet-story,
+.sheet-row:nth-child(odd of .sheet-row:not([hidden])) .sheet-cast { background: var(--sheet-b); }
+@media (max-width: 699px) {
+  .sheet-row { grid-template-columns: minmax(0, 1fr); }
+  .sheet-title { font-size: 18px; }
+}
