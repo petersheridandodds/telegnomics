@@ -273,21 +273,30 @@
       }
       return { angle: angle, text: plural[item.name], href: archetypeAddress(item.name.replace(/ /g, "-")), colours: [item.name], kind: "cardinal" };
     }
-    function cornerEntry(item, angle, startPole, endPole) {
+    // Intercardinal labels are stacked in two lines, first word on top:
+    // "demon-" over "heroes", "lawful" over "good".
+    function cornerEntry(item, angle) {
       if (typeof item === "string") {
-        return { angle: angle, text: item, href: null, colours: [], kind: "corner" };
+        var parts = item.split(" ");
+        return { angle: angle, lines: [parts[0], parts.slice(1).join(" ")], href: null, colours: [], kind: "corner" };
       }
-      return { angle: angle, text: item.text, href: archetypeAddress(item.slug), colours: [startPole.name, endPole.name], kind: "corner" };
+      return {
+        angle: angle,
+        lines: [item.poles[0].name.toLowerCase() + "-", plural[item.poles[1].name]],
+        href: archetypeAddress(item.slug),
+        colours: [item.poles[0].name, item.poles[1].name],
+        kind: "corner",
+      };
     }
     ringLabels = [
       poleEntry(right, 0),
-      cornerEntry(corners.br, 45, bottom, right),
+      cornerEntry(corners.br, 45),
       poleEntry(bottom, 90),
-      cornerEntry(corners.bl, 135, left, bottom),
+      cornerEntry(corners.bl, 135),
       poleEntry(left, 180),
-      cornerEntry(corners.tl, 225, left, top),
+      cornerEntry(corners.tl, 225),
       poleEntry(top, 270),
-      cornerEntry(corners.tr, 315, top, right),
+      cornerEntry(corners.tr, 315),
     ];
     if (spec.dnd) {
       caption.textContent = "The Upside Down: dimension 3 across as lawful ⇔ chaotic, dimension 2 flipped and up as evil ⇔ good. Shaded squares show where all " + characterCount.toLocaleString() + " characters fall; each number is a character’s distance from the centre.";
@@ -362,11 +371,13 @@
     svg.innerHTML = "";
     var half = size / 2;
     var cardinalFont = narrow ? 14 : 18;
-    var cornerFont = narrow ? 11 : 14;
-    var ringRadius = half - 1.15 * cardinalFont - 2;
+    var cornerFont = narrow ? 10.5 : 15;
+    var bandHalf = Math.max(0.725 * cardinalFont, 1.3 * cornerFont);
+    var ringMiddle = half - bandHalf - 2;
+    var ringRadius = ringMiddle - bandHalf;
     // Components are at most 100 in any plane (a character's whole size), so
     // radius 100 fills the circle inside the ring.
-    var reach = ringRadius - 8;
+    var reach = ringRadius - 6;
     var fullScale = 100;
     function toX(value) {
       return half + value / fullScale * reach;
@@ -451,7 +462,7 @@
       };
     });
 
-    placeLabels(members, size, ringRadius - 2);
+    placeLabels(members, size, ringRadius - 1);
 
     members.forEach(function (member) {
       var left = member.cx - member.width / 2;
@@ -480,7 +491,7 @@
       var link = make("a", { href: member.href }, dots);
       make("circle", { class: "og-dot", "data-member": position, cx: member.px.toFixed(1), cy: member.py.toFixed(1), r: narrow ? 4 : 5 }, link);
     });
-    drawRing(half, ringRadius, cardinalFont, cornerFont);
+    drawRing(half, ringMiddle, cardinalFont, cornerFont);
     if (hot >= 0) {
       setHot(hot);
     }
@@ -511,12 +522,31 @@
 
   var ringCounter = 0;
 
-  function drawRing(centre, ringRadius, cardinalFont, cornerFont) {
+  // Each label sits on a curved band. Cardinal labels are one line; the
+  // band is one colour. Intercardinal labels are two lines; the band's outer
+  // half takes the colour of the outer line's archetype, the inner half the
+  // inner line's, blending across the middle.
+  function drawRing(centre, middle, cardinalFont, cornerFont) {
     var ring = make("g", { class: "og-ring" }, svg);
     var defs = make("defs", {}, ring);
     var prefix = "og-ring-" + (ringCounter += 1) + "-";
     var cornerScale = 1;
     var placed = [];
+
+    function textOnArc(group, content, radius, angle, clockwise, font, id) {
+      var from = clockwise ? angle - 80 : angle + 80;
+      var to = clockwise ? angle + 80 : angle - 80;
+      make("path", { id: id, d: arcPath(centre, radius, from, to, clockwise) }, defs);
+      var words = make("text", { class: "og-ring-text", "font-size": font.toFixed(1) }, group);
+      var along = make("textPath", { href: "#" + id, startOffset: "50%", "text-anchor": "middle" }, words);
+      along.textContent = content;
+      try {
+        return words.getComputedTextLength();
+      } catch (error) {
+        return content.length * font * 0.55;
+      }
+    }
+
     for (var attempt = 0; attempt < 10; attempt += 1) {
       while (ring.childNodes.length > 1) {
         ring.removeChild(ring.lastChild);
@@ -525,31 +555,35 @@
         defs.removeChild(defs.firstChild);
       }
       placed = ringLabels.map(function (label, position) {
-        var font = label.kind === "corner" ? cornerFont * cornerScale : cardinalFont;
         var clockwise = readsClockwise(label.angle);
-        var baseline = clockwise ? ringRadius : ringRadius + 0.72 * font;
-        var from = clockwise ? label.angle - 80 : label.angle + 80;
-        var to = clockwise ? label.angle + 80 : label.angle - 80;
-        var id = prefix + position;
-        make("path", { id: id, d: arcPath(centre, baseline, from, to, clockwise) }, defs);
         var group = make(label.href ? "a" : "g", label.href ? { href: label.href, class: "og-ring-label " + label.kind } : { class: "og-ring-label dnd " + label.kind }, ring);
         var band = make("path", { class: "og-band" }, group);
-        var words = make("text", { class: "og-ring-text", "font-size": font.toFixed(1) }, group);
-        var along = make("textPath", { href: "#" + id, startOffset: "50%", "text-anchor": "middle" }, words);
-        along.textContent = label.text;
-        var length = 0;
-        try {
-          length = words.getComputedTextLength();
-        } catch (error) {
-          length = label.text.length * font * 0.55;
+        var font;
+        var length;
+        var width;
+        var outerWord = 0;
+        if (label.kind === "corner") {
+          font = cornerFont * cornerScale;
+          // Upright text reads top line first. Along the top and sides the top
+          // line is the outer one; along the bottom it is the inner one.
+          var outerRadius = clockwise ? middle + 0.12 * font : middle + 1.0 * font;
+          var innerRadius = clockwise ? middle - 1.0 * font : middle - 0.12 * font;
+          outerWord = clockwise ? 0 : 1;
+          var first = textOnArc(group, label.lines[0], clockwise ? outerRadius : innerRadius, label.angle, clockwise, font, prefix + position + "-a");
+          var second = textOnArc(group, label.lines[1], clockwise ? innerRadius : outerRadius, label.angle, clockwise, font, prefix + position + "-b");
+          length = Math.max(first, second);
+          width = 2.55 * font;
+        } else {
+          font = cardinalFont;
+          var baseline = clockwise ? middle - 0.3 * font : middle + 0.42 * font;
+          length = textOnArc(group, label.text, baseline, label.angle, clockwise, font, prefix + position);
+          width = 1.45 * font;
         }
-        var middle = ringRadius + 0.3 * font;
         var halfSpan = (length / 2 + font * 0.3) / middle * 180 / Math.PI;
         // the band's rounded ends reach half its width further
-        var reach = (length / 2 + font * 0.3 + font * 0.73) / middle * 180 / Math.PI;
-        return { label: label, group: group, band: band, font: font, middle: middle, halfSpan: halfSpan, reach: reach, clockwise: clockwise };
+        var reach = (length / 2 + font * 0.3 + width / 2) / middle * 180 / Math.PI;
+        return { label: label, group: group, band: band, font: font, width: width, halfSpan: halfSpan, reach: reach, clockwise: clockwise, outerWord: outerWord };
       });
-      // corner labels shrink if they would run into their neighbours
       var crowded = false;
       for (var index = 0; index < placed.length; index += 1) {
         var next = placed[(index + 1) % placed.length];
@@ -560,23 +594,26 @@
       if (!crowded) {
         break;
       }
-      cornerScale *= 0.9;
+      cornerScale *= 0.92;
     }
+
     placed.forEach(function (item, position) {
       var label = item.label;
       var from = item.clockwise ? label.angle - item.halfSpan : label.angle + item.halfSpan;
       var to = item.clockwise ? label.angle + item.halfSpan : label.angle - item.halfSpan;
-      item.band.setAttribute("d", arcPath(centre, item.middle, from, to, item.clockwise));
-      item.band.setAttribute("stroke-width", (item.font * 1.45).toFixed(1));
+      var bandRadius = label.kind === "corner" ? middle - 0.06 * item.font : middle;
+      item.band.setAttribute("d", arcPath(centre, bandRadius, from, to, item.clockwise));
+      item.band.setAttribute("stroke-width", item.width.toFixed(1));
       if (label.colours.length === 1) {
-        item.band.setAttribute("style", "stroke: color-mix(in srgb, var(--" + cssName(label.colours[0]) + ") 34%, var(--surface)); --band-edge: var(--" + cssName(label.colours[0]) + ")");
+        item.band.setAttribute("style", "stroke: color-mix(in srgb, var(--" + cssName(label.colours[0]) + ") 34%, var(--surface))");
       } else if (label.colours.length === 2) {
-        var start = polar(centre, item.middle, from);
-        var end = polar(centre, item.middle, to);
+        var outerColour = label.colours[item.outerWord];
+        var innerColour = label.colours[1 - item.outerWord];
+        var outer = bandRadius + item.width / 2;
         var gradientId = prefix + "gradient-" + position;
-        var gradient = make("linearGradient", { id: gradientId, gradientUnits: "userSpaceOnUse", x1: start[0].toFixed(1), y1: start[1].toFixed(1), x2: end[0].toFixed(1), y2: end[1].toFixed(1) }, defs);
-        make("stop", { offset: "0.3", style: "stop-color: color-mix(in srgb, var(--" + cssName(label.colours[0]) + ") 30%, var(--surface))" }, gradient);
-        make("stop", { offset: "0.7", style: "stop-color: color-mix(in srgb, var(--" + cssName(label.colours[1]) + ") 30%, var(--surface))" }, gradient);
+        var gradient = make("radialGradient", { id: gradientId, gradientUnits: "userSpaceOnUse", cx: centre, cy: centre, r: outer.toFixed(1) }, defs);
+        make("stop", { offset: ((bandRadius - 0.25 * item.font) / outer).toFixed(4), style: "stop-color: color-mix(in srgb, var(--" + cssName(innerColour) + ") 32%, var(--surface))" }, gradient);
+        make("stop", { offset: ((bandRadius + 0.25 * item.font) / outer).toFixed(4), style: "stop-color: color-mix(in srgb, var(--" + cssName(outerColour) + ") 32%, var(--surface))" }, gradient);
         item.band.setAttribute("style", "stroke: url(#" + gradientId + ")");
       }
     });
