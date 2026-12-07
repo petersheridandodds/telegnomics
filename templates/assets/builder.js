@@ -30,6 +30,7 @@
   var limit = 0.5;
   var controlCount = data.controls;
   var softBound = data.softBound;
+  var sizeCap = data.sizeCap;
   var visibleTraitCount = 14;
 
   function decodeFloat32(text) {
@@ -227,6 +228,48 @@
     }
   }
 
+  // ---- overall size cap ----
+
+  function relativeSize() {
+    var total = 0;
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      total += ratings[trait] * ratings[trait];
+    }
+    return 100 * Math.sqrt(total) / maximumSize;
+  }
+
+  // Apply a move toward a requested value. If it would make the character
+  // larger than the cap (and larger than it already is), go only as far as
+  // the cap allows, found by bisection. Returns the value actually used.
+  function limitedMove(apply, from, to) {
+    var saved = Float64Array.from(ratings);
+    var sizeBefore = relativeSize();
+    var allowed = function () {
+      var size = relativeSize();
+      return size <= sizeCap || size <= sizeBefore + 1e-9;
+    };
+    apply(to);
+    if (allowed()) {
+      return to;
+    }
+    var low = 0;
+    var high = 1;
+    for (var step = 0; step < 14; step += 1) {
+      var middle = (low + high) / 2;
+      ratings.set(saved);
+      apply(from + (to - from) * middle);
+      if (allowed()) {
+        low = middle;
+      } else {
+        high = middle;
+      }
+    }
+    var reached = from + (to - from) * low;
+    ratings.set(saved);
+    apply(reached);
+    return reached;
+  }
+
   // ---- archetype assignment (tiered method) ----
 
   function poleName(dimension, positive) {
@@ -379,7 +422,13 @@
       locked += lockedTraits[counter];
     }
     var relative = 100 * size / maximumSize;
-    factsLine.innerHTML = "<span>Relative size <b>" + relative.toFixed(0) + "%</b>" + (relative > 100 ? ' <span class="beyond">(bigger than any of the ' + characterCount.toLocaleString() + " characters)</span>" : "") + "</span><span>Locked: <b>" + lockedArchetypes.filter(Boolean).length + "</b> dimensions, <b>" + locked + "</b> traits</span>";
+    var sizeNote = "";
+    if (relative >= sizeCap - 0.5) {
+      sizeNote = ' <span class="beyond">(at the ' + sizeCap + "% limit)</span>";
+    } else if (relative > 100) {
+      sizeNote = ' <span class="beyond">(bigger than any of the ' + characterCount.toLocaleString() + " characters)</span>";
+    }
+    factsLine.innerHTML = "<span>Relative size <b>" + relative.toFixed(0) + "%</b>" + sizeNote + "</span><span>Locked: <b>" + lockedArchetypes.filter(Boolean).length + "</b> dimensions, <b>" + locked + "</b> traits</span>";
   }
 
   function traitLabel(trait) {
@@ -564,7 +613,14 @@
 
   archetypeSliders.forEach(function (slider, dimension) {
     slider.addEventListener("input", function () {
-      setArchetype(dimension, parseFloat(slider.value));
+      var from = toComponent(scores(ratings, controlCount)[dimension]);
+      var requested = parseFloat(slider.value);
+      var reached = limitedMove(function (value) {
+        setArchetype(dimension, value);
+      }, from, requested);
+      if (Math.abs(reached - requested) > 0.05) {
+        slider.value = reached.toFixed(1);
+      }
       update(false);
     });
     slider.addEventListener("change", function () {
@@ -591,7 +647,13 @@
       return;
     }
     var trait = parseInt(slider.id.replace("trait-", ""), 10);
-    setTrait(trait, parseFloat(slider.value) / 200);
+    var requested = parseFloat(slider.value);
+    var reached = limitedMove(function (value) {
+      setTrait(trait, value / 200);
+    }, 200 * ratings[trait], requested);
+    if (Math.abs(reached - requested) > 0.5) {
+      slider.value = reached.toFixed(0);
+    }
     update(false);
   });
 

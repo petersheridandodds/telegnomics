@@ -211,10 +211,30 @@ body[data-view="advanced"] .basic-only { display: none; }
   position: relative;
   height: 22px;
   border-radius: 6px;
-  background:
-    linear-gradient(var(--muted), var(--muted)) 50% 0 / 1px 100% no-repeat,
-    var(--tint);
+  background: linear-gradient(var(--muted), var(--muted)) 50% 0 / 1px 100% no-repeat;
 }
+/* the grey track reaches only as far as the largest observed value toward each end */
+.track:not(.energy)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--lo, 100) * 0.5%);
+  right: calc(50% - var(--hi, 100) * 0.5%);
+  border-radius: 6px;
+  background: var(--tint);
+}
+.track:not(.energy)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--muted);
+  pointer-events: none;
+}
+.limits-note { font-size: 12px; color: var(--muted); margin: -6px 0 8px; }
 .bar { position: absolute; top: 0; bottom: 0; background: var(--hue); animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .pair[data-side="left"] .bar { right: 50%; width: calc(var(--v) * 0.5%); border-radius: 6px 0 0 6px; transform-origin: right center; }
 .pair[data-side="right"] .bar { left: 50%; width: calc(var(--v) * 0.5%); border-radius: 0 6px 6px 0; transform-origin: left center; }

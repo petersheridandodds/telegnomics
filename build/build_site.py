@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "032"
+BUILD_VERSION = "033"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -154,6 +154,11 @@ def load(data_folder, derived_folder):
     return data
 
 
+def limits_of(components):
+    """Largest observed component toward each end of each dimension, as (left, right) magnitudes."""
+    return np.maximum(-components.min(axis=0), 0), np.maximum(components.max(axis=0), 0)
+
+
 def compute(data):
     ratings = data["ratings"]
     trait_count, character_count = ratings.shape
@@ -208,6 +213,8 @@ def compute(data):
         "basis": basis,
         "character_relative": character_relative,
         "character_components": 100 * cosines * character_relative[:, None],
+        "character_limits": limits_of(100 * cosines * character_relative[:, None]),
+        "trait_limits": limits_of(100 * trait_cosines * trait_relative[:, None]),
         "character_energies": 100 * cosines ** 2,
         "size_rank": rank_descending(character_relative),
         "trait_cosines": trait_cosines,
@@ -337,8 +344,12 @@ def inline_label(code, cosine_row=None):
     return '<span class="inline-parts">' + " ".join(pieces) + "</span>"
 
 
-def profile_panel(components, energies, dimensions, linker, legend=True, note=""):
-    """The six-pair profile, plus essential dimensions 7 onward in the advanced view."""
+def profile_panel(components, energies, dimensions, linker, limits, population, legend=True, note=""):
+    """The six-pair profile, plus essential dimensions 7 onward in the advanced view.
+
+    limits gives, for each dimension, the largest component observed toward each
+    end in the population; the grey track only reaches that far.
+    """
     lines = ['<section class="panel profile" aria-label="Archetype profile">']
     if note:
         lines.append('<p class="note">{}</p>'.format(note))
@@ -349,6 +360,7 @@ def profile_panel(components, energies, dimensions, linker, legend=True, note=""
         class_text = ' class="{}"'.format(css_class) if css_class else ""
         lines.append("<span{}{}>{}</span>".format(class_text, style_text, text))
     lines.append("</div>")
+    lines.append('<p class="limits-note">Grey tracks reach the largest values among the {}.</p>'.format(population))
     if legend:
         lines.append('<div class="legend adv"><span><i></i>Component, compared across the population</span><span><i class="faded"></i>Energy, share of this one\'s total</span></div>')
     lines.append('<div class="pairs">')
@@ -371,7 +383,9 @@ def profile_panel(components, energies, dimensions, linker, legend=True, note=""
             address_positive = address_negative
         on_left = " on" if side == "left" else ""
         on_right = " on" if side == "right" else ""
-        lines.append('<div class="{}" data-side="{}" style="--v:{};--e:{}">'.format(classes, side, number(min(abs(component), 100)), number(energy)))
+        left_limit = min(float(limits[0][index - 1]), 100.0)
+        right_limit = min(float(limits[1][index - 1]), 100.0)
+        lines.append('<div class="{}" data-side="{}" style="--v:{};--e:{};--lo:{:.1f};--hi:{:.1f}">'.format(classes, side, number(min(abs(component), 100)), number(energy), left_limit, right_limit))
         if named:
             lines.append('<div class="poles"><a class="pole left{}" href="{}">{}</a><a class="pole right{}" href="{}">{}</a></div>'.format(on_left, escape(address_negative), escape(negative["name"]), on_right, escape(address_positive), escape(positive["name"])))
         else:
@@ -593,7 +607,7 @@ def character_page(index, context):
         "title_html": escape(person["name"]),
         "archetype_html": "".join(archetype),
         "advanced": "".join(advanced),
-        "panel": profile_panel(computed["character_components"][index], computed["character_energies"][index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker),
+        "panel": profile_panel(computed["character_components"][index], computed["character_energies"][index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["character_limits"], "{:,} characters".format(computed["character_components"].shape[0])),
         "lists": [
             list_section("Defining traits", trait_rows, advanced_note="Balance of each trait pair from 0 to 100, with its standard error and number of ratings."),
             list_section("Most similar characters", similar_rows, advanced_note="Similarity percentile: the share of all character pairs that are farther apart.", people=True),
@@ -665,7 +679,7 @@ def trait_page(trait_index, context):
         "title_class": " title-poles",
         "archetype_html": "".join(archetype),
         "advanced": advanced,
-        "panel": profile_panel(computed["trait_components"][trait_index], computed["trait_energies"][trait_index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, note=note),
+        "panel": profile_panel(computed["trait_components"][trait_index], computed["trait_energies"][trait_index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["trait_limits"], "{} trait pairs".format(computed["trait_components"].shape[0]), note=note),
         "lists": lists,
     }
     return {
@@ -755,7 +769,7 @@ def archetype_page(code, context):
         "archetype_html": "".join(archetype),
         "facts": facts,
         "advanced": advanced,
-        "panel": profile_panel(computed["character_components"][group].mean(axis=0), computed["character_energies"][group].mean(axis=0), context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, note=note),
+        "panel": profile_panel(computed["character_components"][group].mean(axis=0), computed["character_energies"][group].mean(axis=0), context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["character_limits"], "{:,} characters".format(computed["character_components"].shape[0]), note=note),
         "lists": lists,
     }
     footer = []
@@ -927,6 +941,7 @@ def builder_data(context):
         "tierFactor": assignment.TIER_FACTOR,
         "controls": BUILDER_CONTROLS,
         "softBound": BUILDER_SOFT_BOUND,
+        "sizeCap": BUILDER_SIZE_CAP,
         "sideWords": [[dimension["negative"]["words"][0], dimension["positive"]["words"][0]] for dimension in context["dimensions"][:BUILDER_CONTROLS]],
         "poles": [[assignment.NEGATIVE[index], assignment.POSITIVE[index]] for index in range(6)],
         "traits": [{"left": trait["left"], "right": trait["right"], "slug": trait["slug"]} for trait in context["trait_people"]],
@@ -938,8 +953,9 @@ def builder_data(context):
     return "window.BUILDER_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n"
 
 
-# Archetype dimensions 1 to 6 plus essential dimensions 7 to 10 are builder controls.
-BUILDER_CONTROLS = 10
+# Archetype dimensions 1 to 6 plus essential dimensions 7 to 11 (complex
+# character traits, not archetypes) are builder controls.
+BUILDER_CONTROLS = 11
 
 # Traits move inside a soft bound: rating = BUILDER_SOFT_BOUND * tanh(z), so a
 # trait near the end of its range is harder to push further. 0.6 was chosen so
@@ -947,16 +963,19 @@ BUILDER_CONTROLS = 10
 # at balance 95 or more as real characters do (0.056% against 0.058%).
 BUILDER_SOFT_BOUND = 0.6
 
+# A built character's overall size (norm of its ratings) may go up to this
+# percentage of the largest base character's (Joffrey Baratheon's).
+BUILDER_SIZE_CAP = 120
+
 LOCK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>'
 
 
 def typical_band(context, index):
-    """Where 98% of the base characters lie on a dimension, drawn under its slider."""
+    """The observed range of the base characters on a dimension, drawn under its slider."""
     values = context["computed"]["character_components"][:, index]
-    low, high = np.percentile(values, [1, 99])
-    left = 50 + max(-100.0, low) / 2
-    right = 50 - min(100.0, high) / 2
-    return '<div class="typical" title="98% of the {} characters lie in this range"><span style="left:{:.1f}%;right:{:.1f}%"></span></div>'.format(len(values), left, right)
+    left = 50 + max(-100.0, float(values.min())) / 2
+    right = 50 - min(100.0, float(values.max())) / 2
+    return '<div class="typical" title="The {:,} characters lie in this range"><span style="left:{:.1f}%;right:{:.1f}%"></span></div>'.format(len(values), left, right)
 
 
 def builder_page(context):
@@ -967,7 +986,7 @@ def builder_page(context):
         positive = dimensions[index]["positive"]
         if index >= 6:
             if index == 6:
-                pairs.append('<p class="note builder-extra-head">Essential dimensions {} to {}: not archetypes, but they shape the traits and who your character is closest to.</p>'.format(7, BUILDER_CONTROLS))
+                pairs.append('<p class="note builder-extra-head">Essential dimensions {} to {} are not archetypes. They are complex character traits, each with its own semantic differential, and they shape the traits and who your character is closest to.</p>'.format(7, BUILDER_CONTROLS))
             pairs.append(
                 '<div class="pair builder-pair minor" id="archetype-pair-{i}" data-side="right" style="--negative:var(--dx);--positive:var(--dx)">'
                 '<div class="poles"><a class="pole left" href="{address}">Essential dimension {number}</a>'
@@ -1007,7 +1026,7 @@ def builder_page(context):
         )
     panel = (
         '<section class="panel profile builder-panel">'
-        '<p class="note">Rough in the character: slide each archetype dimension. The traits move as little as they can to follow, and a trait near the end of its range resists going further. The shaded band under each slider is where 98% of the 2,000 characters lie; beyond it, many traits go to their limits. Lock an archetype to hold it while you adjust traits.</p>'
+        '<p class="note">Rough in the character: slide each archetype dimension. The traits move as little as they can to follow, and a trait near the end of its range resists going further. The band under each slider spans the 2,000 characters, and overall size can go to 120% of the largest of them, Joffrey Baratheon. Lock an archetype to hold it while you adjust traits.</p>'
         '<div class="pairs">' + "".join(pairs) + "</div></section>"
     )
     character_options = "".join('<option value="{} ({})">'.format(escape(person["name"]), escape(person["story"])) for person in context["people"])
