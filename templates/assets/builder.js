@@ -368,10 +368,7 @@
   var archetypePairs = [];
   for (var index = 0; index < controlCount; index += 1) {
     archetypeSliders.push(document.getElementById("archetype-" + index));
-    archetypeOutputs.push([
-      document.getElementById("archetype-value-" + index + "-0"),
-      document.getElementById("archetype-value-" + index + "-1"),
-    ]);
+    archetypeOutputs.push(document.getElementById("archetype-value-" + index));
     archetypePairs.push(document.getElementById("archetype-pair-" + index));
   }
   var archetypeLine = document.getElementById("builder-archetype");
@@ -386,10 +383,11 @@
       if (document.activeElement !== archetypeSliders[dimension]) {
         archetypeSliders[dimension].value = component.toFixed(1);
       }
-      var side = component >= 0 ? 1 : 0;
       var neutral = Math.abs(component) < 0.05;
-      archetypeOutputs[dimension][side].textContent = neutral ? "" : " " + Math.abs(component).toFixed(1);
-      archetypeOutputs[dimension][1 - side].textContent = "";
+      var position = Math.max(-100, Math.min(100, parseFloat(archetypeSliders[dimension].value)));
+      archetypeOutputs[dimension].parentNode.style.setProperty("--p", ((position + 100) / 200).toFixed(4));
+      var size = Math.abs(component);
+      archetypeOutputs[dimension].textContent = neutral ? "" : size >= 99.95 ? size.toFixed(0) : size.toFixed(1);
       archetypePairs[dimension].setAttribute("data-side", neutral ? "neutral" : component > 0 ? "right" : "left");
     }
   }
@@ -516,8 +514,8 @@
         '<button type="button" class="lock" data-lock-trait="' + trait + '" aria-pressed="' + (lockedTraits[trait] ? "true" : "false") + '" aria-label="Lock ' + poles[0] + " to " + poles[1] + '" title="Lock">' + lockIcon + "</button>" +
         '<a class="lock trait-page" href="' + pageAddress("traits", item.slug) + '" title="Trait page" aria-label="Trait page for ' + poles[0] + " and " + poles[1] + '">↗</a>' +
         "</span>" + keyButton(poles[1], "right") + "</div>" +
-        '<div class="trait-slider-wrap">' +
-        '<input type="range" class="slider trait-slider" min="-100" max="100" step="1" value="' + shownValue(trait).toFixed(0) + '" id="trait-' + trait + '" aria-label="' + poles[0] + " to " + poles[1] + '">' +
+        '<div class="slider-wrap">' +
+        '<input type="range" class="slider trait-slider thumb-slider" min="-100" max="100" step="1" value="' + shownValue(trait).toFixed(0) + '" id="trait-' + trait + '" aria-label="' + poles[0] + " to " + poles[1] + '">' +
         '<output class="thumb-value" id="trait-value-' + trait + '" aria-hidden="true"></output></div></li>';
     }).join("");
     drawTraits();

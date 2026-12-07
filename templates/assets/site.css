@@ -624,10 +624,11 @@ details.more .rows { margin-top: 6px; }
 .trait-tools .trait-page:hover { color: var(--ink); }
 .trait-control.key { box-shadow: inset 3px 0 0 var(--ink); padding-left: 12px; }
 .trait-control.key .trait-pole.left::before { content: "★ "; font-size: 0.8em; }
-.trait-slider-wrap { position: relative; }
+.slider-wrap { position: relative; }
 .trait-slider { --track: linear-gradient(to right, var(--muted) 0%, color-mix(in srgb, var(--muted) 20%, var(--surface)) 49.5%, var(--muted) 49.5%, var(--muted) 50.5%, color-mix(in srgb, var(--muted) 20%, var(--surface)) 50.5%, var(--muted) 100%); height: 34px; }
-.trait-slider::-webkit-slider-thumb { box-sizing: border-box; width: 32px; height: 32px; margin-top: -11px; }
-.trait-slider::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; }
+.thumb-slider { height: 34px; }
+.thumb-slider::-webkit-slider-thumb { box-sizing: border-box; width: 32px; height: 32px; margin-top: -11px; }
+.thumb-slider::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; }
 .thumb-value {
   position: absolute;
   top: 50%;
@@ -654,3 +655,6 @@ details.more .rows { margin-top: 6px; }
 .saved-open { font: inherit; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 7px; cursor: pointer; color: var(--ink); flex: 1 1 auto; min-width: 0; }
 .saved-open:hover { background: var(--tint); }
 .saved-open .from { color: var(--muted); font-size: 12px; }
+
+.archetype-slider + .thumb-value { font-size: 10px; letter-spacing: -0.02em; }
+.builder-pair.locked .thumb-value { color: var(--surface); }

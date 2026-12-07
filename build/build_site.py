@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "040"
+BUILD_VERSION = "041"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -1032,10 +1032,11 @@ def builder_page(context):
         pairs.append(
             '<div class="pair builder-pair{minor}" id="archetype-pair-{i}" data-side="neutral" style="{colours}">'
             "{title}"
-            '<div class="poles{complex}"><span class="pole left">{left}<output class="pole-value" id="archetype-value-{i}-0"></output></span>'
+            '<div class="poles{complex}"><span class="pole left">{left}</span>'
             '<button type="button" class="lock" data-lock-archetype="{i}" aria-pressed="false" aria-label="Lock {label}">{lock}</button>'
-            '<span class="pole right">{right}<output class="pole-value" id="archetype-value-{i}-1"></output></span></div>'
-            '<input type="range" class="slider archetype-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="{label}">{band}'
+            '<span class="pole right">{right}</span></div>'
+            '<div class="slider-wrap"><input type="range" class="slider archetype-slider thumb-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="{label}">'
+            '<output class="thumb-value" id="archetype-value-{i}" aria-hidden="true"></output></div>{band}'
             "{words}"
             "</div>".format(
                 complex=" complex" if minor else "",
