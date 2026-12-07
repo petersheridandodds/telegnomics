@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "020"
+BUILD_VERSION = "030"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -205,6 +205,7 @@ def compute(data):
         "singular": singular,
         "variance": variance,
         "cosines": cosines,
+        "basis": basis,
         "character_relative": character_relative,
         "character_components": 100 * cosines * character_relative[:, None],
         "character_energies": 100 * cosines ** 2,
@@ -894,6 +895,103 @@ def dimension_page(index, context):
 
 
 # ---------------------------------------------------------------------------
+# Build-a-character page
+
+def builder_data(context):
+    """Everything the builder needs in the browser, as one script."""
+    import base64
+    computed = context["computed"]
+    data = context["data"]
+    basis = computed["basis"].astype(np.float32)
+    scaled = np.round(data["ratings"].T * 1000).astype(np.int16)
+    quantiles = np.quantile(computed["character_pairs"], np.linspace(0, 1, 1001))
+    payload = {
+        "dimensions": int(basis.shape[1]),
+        "maximumSize": float(np.linalg.norm(data["ratings"], axis=0).max()),
+        "tierFactor": assignment.TIER_FACTOR,
+        "poles": [[assignment.NEGATIVE[index], assignment.POSITIVE[index]] for index in range(6)],
+        "traits": [{"left": trait["left"], "right": trait["right"], "slug": trait["slug"]} for trait in context["trait_people"]],
+        "characters": [{"name": person["name"], "story": person["story"], "slug": person["slug"]} for person in context["people"]],
+        "pairQuantiles": [round(float(value), 5) for value in quantiles],
+        "basis": base64.b64encode(np.ascontiguousarray(basis).tobytes()).decode("ascii"),
+        "characterRatings": base64.b64encode(np.ascontiguousarray(scaled).tobytes()).decode("ascii"),
+    }
+    return "window.BUILDER_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n"
+
+
+LOCK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>'
+
+
+def builder_page(context):
+    dimensions = context["dimensions"]
+    pairs = []
+    for index in range(6):
+        negative = dimensions[index]["negative"]
+        positive = dimensions[index]["positive"]
+        pairs.append(
+            '<div class="pair builder-pair" id="archetype-pair-{i}" data-side="right" style="--negative:var(--{n});--positive:var(--{p})">'
+            '<div class="poles"><span class="pole left">{nn}</span>'
+            '<button type="button" class="lock" data-lock-archetype="{i}" aria-pressed="false" aria-label="Lock {nn} to {pn}">{lock}</button>'
+            '<span class="pole right">{pn}</span></div>'
+            '<input type="range" class="slider archetype-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="{nn} to {pn}">'
+            '<div class="words"><span class="left">{nw}</span><output id="archetype-value-{i}" class="slider-value">0</output><span class="right">{pw}</span></div>'
+            "</div>".format(
+                i=index,
+                n=css_name(negative["name"]),
+                p=css_name(positive["name"]),
+                nn=escape(negative["name"]),
+                pn=escape(positive["name"]),
+                nw=escape(" · ".join(negative["words"])),
+                pw=escape(" · ".join(positive["words"])),
+                lock=LOCK_ICON,
+            )
+        )
+    panel = (
+        '<section class="panel profile builder-panel">'
+        '<p class="note">Rough in the character: slide each archetype dimension. The traits move as little as they can to follow. Lock an archetype to hold it while you adjust traits.</p>'
+        '<div class="pairs">' + "".join(pairs) + "</div></section>"
+    )
+    character_options = "".join('<option value="{} ({})">'.format(escape(person["name"]), escape(person["story"])) for person in context["people"])
+    trait_options = "".join('<option value="{} ⇔ {}">'.format(escape(trait["left"]), escape(trait["right"])) for trait in context["trait_people"])
+    traits_section = (
+        '<section class="panel listpanel builder-traits-panel">'
+        '<div class="panelhead"><h2>Traits</h2><button type="button" class="smallbutton" id="builder-strongest">Show strongest</button></div>'
+        '<p class="sub">Slide any trait. Lock a trait to keep it where it is when you move the archetypes.</p>'
+        '<div class="filterbar"><input type="search" id="builder-trait-search" list="builder-trait-options" placeholder="Add a trait, e.g. playful" aria-label="Add a trait" autocomplete="off"></div>'
+        '<datalist id="builder-trait-options">' + trait_options + "</datalist>"
+        '<ul class="trait-controls" id="builder-traits"></ul></section>'
+    )
+    closest_section = '<section class="panel listpanel"><h2>Closest characters</h2><p class="sub adv">Similarity percentile: the share of all character pairs that are farther apart.</p><ol class="rows" id="builder-closest"></ol></section>'
+    eyebrow = '<span class="kindlabel">Build a character</span><span class="eyebrow-note">prototype</span>'
+    title = '<input type="text" id="builder-name" class="name-input" placeholder="Your character" aria-label="Character name" autocomplete="off">'
+    tools = (
+        '<div class="builder-tools">'
+        '<input type="search" id="builder-start" list="builder-character-options" placeholder="Start from a character" aria-label="Start from a character" autocomplete="off">'
+        '<datalist id="builder-character-options">' + character_options + "</datalist>"
+        '<button type="button" class="smallbutton" id="builder-clear">Start again</button>'
+        '<button type="button" class="smallbutton" id="builder-copy">Copy link</button>'
+        "</div>"
+    )
+    card = {
+        "eyebrow": eyebrow,
+        "title_html": title,
+        "title_class": " builder-title",
+        "archetype_html": '<div id="builder-archetype"><span class="kind">Archetype</span><span class="parts"><span class="part none">Not set yet</span></span></div>',
+        "facts": ['<span id="builder-facts" class="facts-inline"></span>'],
+        "advanced": '<div id="builder-advanced"></div>',
+        "panel": tools + panel,
+        "lists": [traits_section, closest_section],
+    }
+    return {
+        "title": "Build a character",
+        "description": "Rough in a fictional character with archetype sliders, then adjust its traits, and see where it lands among 2,000 characters.",
+        "content": card_layout(card),
+        "footer_links": [],
+        "scripts": ["builder-data.js", "builder.js"],
+    }
+
+
+# ---------------------------------------------------------------------------
 # Index pages
 
 def filter_bar(placeholder):
@@ -1002,6 +1100,7 @@ def home_page(context):
         ("archetypes", "Archetypes", "The twelve archetypes and their combinations."),
         ("traits", "Traits", "{} trait pairs and the characters at each end.".format(computed["trait_count"])),
         ("dimensions", "Dimensions", "The essential dimensions of character space."),
+        ("build-a-character", "Build a character", "Rough in a character with archetype sliders, then tune its traits."),
     ]
     lines.append('<div class="cards">')
     for kind, title, text in cards:
@@ -1041,6 +1140,8 @@ def render(page, kind, depth, context, shell, stylesheet, script, catalog):
     else:
         head_assets = '<link rel="stylesheet" href="{}">'.format(linker.asset("site.css"))
         body_assets = '<script src="{}"></script>\n<script src="{}"></script>'.format(linker.asset("catalog.js"), linker.asset("site.js"))
+        for name in built.get("scripts", []):
+            body_assets += '\n<script src="{}"></script>'.format(linker.asset(name))
         address_mode = "query"
     footer_links = "\n".join('    <a href="{}">{}</a>'.format(escape(address), escape(text)) for text, address in built["footer_links"])
     values = {
@@ -1058,6 +1159,7 @@ def render(page, kind, depth, context, shell, stylesheet, script, catalog):
         "url_archetypes": linker.page("archetypes"),
         "url_traits": linker.page("traits"),
         "url_dimensions": linker.page("dimensions"),
+        "url_builder": linker.page("build-a-character"),
         "content": built["content"],
         "footer_links": footer_links,
         "n_characters": str(context["computed"]["character_count"]),
@@ -1176,6 +1278,8 @@ def main():
     write_text(os.path.join(out, "assets", "site.css"), stylesheet)
     write_text(os.path.join(out, "assets", "site.js"), script)
     write_text(os.path.join(out, "assets", "catalog.js"), catalog)
+    write_text(os.path.join(out, "assets", "builder-data.js"), builder_data(context))
+    write_text(os.path.join(out, "assets", "builder.js"), read_text("templates", "assets", "builder.js"))
 
     def emit(path_parts, kind, depth, page):
         nonlocal written
@@ -1188,6 +1292,7 @@ def main():
     emit(["archetypome", "traits", "index.html"], "traits", 2, lambda: traits_index(context))
     emit(["archetypome", "archetypes", "index.html"], "archetypes", 2, lambda: archetypes_index(context))
     emit(["archetypome", "dimensions", "index.html"], "dimensions", 2, lambda: dimensions_index(context))
+    emit(["archetypome", "build-a-character", "index.html"], "builder", 2, lambda: builder_page(context))
     for index, person in enumerate(people):
         emit(["archetypome", "characters", person["slug"], "index.html"], "characters", 3, lambda index=index: character_page(index, context))
     for index, trait in enumerate(trait_people):

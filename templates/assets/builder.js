@@ -1,0 +1,705 @@
+// Build a character.
+//
+// The character is a vector of trait ratings, one per trait pair, each in
+// [-0.5, 0.5] (negative toward the left pole). Its archetype components come
+// from projecting that vector onto the fixed SVD dimensions of the base set.
+//
+// Moving an archetype slider changes the unlocked traits as little as
+// possible (least squares) so that all six archetype components reach their
+// targets: the moved one goes to its new value, the other five stay put.
+// Moving a trait changes that rating; if any archetypes are locked, the other
+// unlocked traits are adjusted as little as possible to hold them fixed.
+// Ratings are kept within their range by clipping and re-solving.
+(function () {
+  var data = window.BUILDER_DATA;
+  if (!data) {
+    return;
+  }
+  var body = document.body;
+  var root = body.getAttribute("data-root") || "";
+  var offline = body.getAttribute("data-offline") === "true";
+  var traitCount = data.traits.length;
+  var characterCount = data.characters.length;
+  var dimensionCount = data.dimensions;
+  var maximumSize = data.maximumSize;
+  var limit = 0.5;
+  var visibleTraitCount = 14;
+
+  function decodeFloat32(text) {
+    var bytes = Uint8Array.from(atob(text), function (character) {
+      return character.charCodeAt(0);
+    });
+    return new Float32Array(bytes.buffer);
+  }
+
+  function decodeInt16(text) {
+    var bytes = Uint8Array.from(atob(text), function (character) {
+      return character.charCodeAt(0);
+    });
+    return new Int16Array(bytes.buffer);
+  }
+
+  var basis = decodeFloat32(data.basis);
+  var characterRatings = decodeInt16(data.characterRatings);
+  var ratings = new Float64Array(traitCount);
+  var lockedTraits = new Uint8Array(traitCount);
+  var lockedArchetypes = [false, false, false, false, false, false];
+  var heldArchetypes = [0, 0, 0, 0, 0, 0];
+  var shownTraits = [];
+  var addedTraits = [];
+
+  // ---- linear algebra ----
+
+  function scores(vector, count) {
+    var result = new Float64Array(count);
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      var value = vector[trait];
+      if (value === 0) {
+        continue;
+      }
+      var row = trait * dimensionCount;
+      for (var dimension = 0; dimension < count; dimension += 1) {
+        result[dimension] += basis[row + dimension] * value;
+      }
+    }
+    return result;
+  }
+
+  function solveSmall(matrix, rightSide) {
+    var size = rightSide.length;
+    var augmented = [];
+    for (var row = 0; row < size; row += 1) {
+      augmented.push(matrix[row].slice());
+      augmented[row].push(rightSide[row]);
+    }
+    for (var column = 0; column < size; column += 1) {
+      var pivot = column;
+      for (var candidate = column + 1; candidate < size; candidate += 1) {
+        if (Math.abs(augmented[candidate][column]) > Math.abs(augmented[pivot][column])) {
+          pivot = candidate;
+        }
+      }
+      var swap = augmented[column];
+      augmented[column] = augmented[pivot];
+      augmented[pivot] = swap;
+      var lead = augmented[column][column];
+      if (Math.abs(lead) < 1e-12) {
+        lead = 1e-12;
+      }
+      for (var other = 0; other < size; other += 1) {
+        if (other === column) {
+          continue;
+        }
+        var factor = augmented[other][column] / lead;
+        for (var entry = column; entry <= size; entry += 1) {
+          augmented[other][entry] -= factor * augmented[column][entry];
+        }
+      }
+    }
+    var solution = [];
+    for (var index = 0; index < size; index += 1) {
+      var diagonal = augmented[index][index];
+      if (Math.abs(diagonal) < 1e-12) {
+        diagonal = 1e-12;
+      }
+      solution.push(augmented[index][size] / diagonal);
+    }
+    return solution;
+  }
+
+  // Move the free traits as little as possible so that the score on each
+  // listed dimension reaches the matching goal. Traits that hit the edge of
+  // their range are held there and the rest are solved again.
+  function adjust(dimensions, goalScores, excluded) {
+    var size = dimensions.length;
+    var blocked = new Uint8Array(traitCount);
+    for (var attempt = 0; attempt < 10; attempt += 1) {
+      var now = scores(ratings, 6);
+      var change = [];
+      var remaining = 0;
+      for (var counter = 0; counter < size; counter += 1) {
+        change.push(goalScores[counter] - now[dimensions[counter]]);
+        remaining += Math.abs(change[counter]);
+      }
+      if (remaining < 1e-9) {
+        return;
+      }
+      var free = [];
+      for (var trait = 0; trait < traitCount; trait += 1) {
+        if (!lockedTraits[trait] && !blocked[trait] && trait !== excluded) {
+          free.push(trait);
+        }
+      }
+      if (!free.length) {
+        return;
+      }
+      var gram = [];
+      for (var row = 0; row < size; row += 1) {
+        gram.push(new Array(size).fill(0));
+      }
+      for (var position = 0; position < free.length; position += 1) {
+        var base = free[position] * dimensionCount;
+        for (var first = 0; first < size; first += 1) {
+          var loading = basis[base + dimensions[first]];
+          for (var second = first; second < size; second += 1) {
+            gram[first][second] += loading * basis[base + dimensions[second]];
+          }
+        }
+      }
+      for (var lower = 0; lower < size; lower += 1) {
+        for (var upper = 0; upper < lower; upper += 1) {
+          gram[lower][upper] = gram[upper][lower];
+        }
+        gram[lower][lower] += 1e-9;
+      }
+      var weights = solveSmall(gram, change);
+      var clipped = false;
+      for (var item = 0; item < free.length; item += 1) {
+        var index = free[item];
+        var offset = index * dimensionCount;
+        var step = 0;
+        for (var dimension = 0; dimension < size; dimension += 1) {
+          step += basis[offset + dimensions[dimension]] * weights[dimension];
+        }
+        var proposed = ratings[index] + step;
+        if (proposed > limit || proposed < -limit) {
+          ratings[index] = proposed > limit ? limit : -limit;
+          blocked[index] = 1;
+          clipped = true;
+        } else {
+          ratings[index] = proposed;
+        }
+      }
+      if (!clipped) {
+        return;
+      }
+    }
+  }
+
+  function toScore(component) {
+    return component * maximumSize / 100;
+  }
+
+  function toComponent(score) {
+    return 100 * score / maximumSize;
+  }
+
+  function setArchetype(dimension, component) {
+    var now = scores(ratings, 6);
+    var goalScores = [];
+    for (var index = 0; index < 6; index += 1) {
+      var target = now[index];
+      if (index === dimension) {
+        target = toScore(component);
+      } else if (lockedArchetypes[index]) {
+        target = toScore(heldArchetypes[index]);
+      }
+      goalScores.push(target);
+    }
+    adjust([0, 1, 2, 3, 4, 5], goalScores, -1);
+    if (lockedArchetypes[dimension]) {
+      heldArchetypes[dimension] = component;
+    }
+  }
+
+  function setTrait(trait, value) {
+    ratings[trait] = Math.max(-limit, Math.min(limit, value));
+    var dimensions = [];
+    var goalScores = [];
+    for (var index = 0; index < 6; index += 1) {
+      if (lockedArchetypes[index]) {
+        dimensions.push(index);
+        goalScores.push(toScore(heldArchetypes[index]));
+      }
+    }
+    if (dimensions.length) {
+      adjust(dimensions, goalScores, trait);
+    }
+  }
+
+  // ---- archetype assignment (tiered method) ----
+
+  function poleName(dimension, positive) {
+    return positive ? data.poles[dimension][1] : data.poles[dimension][0];
+  }
+
+  function cssName(name) {
+    return name.toLowerCase().replace(/ /g, "-");
+  }
+
+  function slugFor(members) {
+    var sorted = members.slice().sort(function (first, second) {
+      return second.dimension - first.dimension;
+    });
+    return sorted.map(function (member) {
+      return poleName(member.dimension, member.positive).replace(/ /g, "-");
+    }).join("-");
+  }
+
+  function pageAddress(kind, slug) {
+    var address = root + "archetypome/" + kind + "/" + slug + "/";
+    if (offline) {
+      address += "index.html";
+    }
+    return address;
+  }
+
+  function tiers(allScores) {
+    var length = 0;
+    for (var index = 0; index < allScores.length; index += 1) {
+      length += allScores[index] * allScores[index];
+    }
+    length = Math.sqrt(length);
+    if (length < 1e-9) {
+      return { tiers: [], floor: 0 };
+    }
+    var cosines = [];
+    for (var dimension = 0; dimension < allScores.length; dimension += 1) {
+      cosines.push(allScores[dimension] / length);
+    }
+    var floor = 0;
+    for (var outside = 6; outside < cosines.length; outside += 1) {
+      floor = Math.max(floor, cosines[outside] * cosines[outside]);
+    }
+    var order = [0, 1, 2, 3, 4, 5].sort(function (first, second) {
+      return cosines[second] * cosines[second] - cosines[first] * cosines[first];
+    });
+    var groups = [[order[0]]];
+    var runningSum = cosines[order[0]] * cosines[order[0]];
+    var runningCount = 1;
+    for (var position = 1; position < 6; position += 1) {
+      var energy = cosines[order[position]] * cosines[order[position]];
+      if (energy >= runningSum / runningCount / data.tierFactor) {
+        groups[groups.length - 1].push(order[position]);
+        runningSum += energy;
+        runningCount += 1;
+      } else {
+        groups.push([order[position]]);
+        runningSum = energy;
+        runningCount = 1;
+      }
+    }
+    var result = [];
+    for (var group = 0; group < groups.length; group += 1) {
+      var magnitude = 0;
+      var members = [];
+      for (var member = 0; member < groups[group].length; member += 1) {
+        var which = groups[group][member];
+        magnitude += Math.abs(cosines[which]);
+        members.push({ dimension: which, positive: cosines[which] > 0, energy: cosines[which] * cosines[which] });
+      }
+      var tierEnergy = magnitude * magnitude / members.length;
+      members.sort(function (first, second) {
+        return first.energy - second.energy;
+      });
+      result.push({ members: members, energy: tierEnergy, aboveFloor: tierEnergy > floor });
+    }
+    return { tiers: result, floor: floor };
+  }
+
+  function pills(members, secondary) {
+    var parts = members.map(function (member) {
+      var name = poleName(member.dimension, member.positive);
+      return '<span class="part a-' + cssName(name) + '">' + name + "</span>";
+    }).join("");
+    return '<a class="parts" href="' + pageAddress("archetypes", slugFor(members)) + '">' + parts + "</a>";
+  }
+
+  // ---- drawing ----
+
+  var archetypeSliders = [];
+  var archetypeOutputs = [];
+  var archetypePairs = [];
+  for (var index = 0; index < 6; index += 1) {
+    archetypeSliders.push(document.getElementById("archetype-" + index));
+    archetypeOutputs.push(document.getElementById("archetype-value-" + index));
+    archetypePairs.push(document.getElementById("archetype-pair-" + index));
+  }
+  var archetypeLine = document.getElementById("builder-archetype");
+  var advancedLine = document.getElementById("builder-advanced");
+  var factsLine = document.getElementById("builder-facts");
+  var traitList = document.getElementById("builder-traits");
+  var closestList = document.getElementById("builder-closest");
+
+  function drawArchetypes(allScores) {
+    for (var dimension = 0; dimension < 6; dimension += 1) {
+      var component = toComponent(allScores[dimension]);
+      if (document.activeElement !== archetypeSliders[dimension]) {
+        archetypeSliders[dimension].value = component.toFixed(1);
+      }
+      var side = component >= 0 ? 1 : 0;
+      archetypeOutputs[dimension].textContent = poleName(dimension, side === 1) + " " + Math.abs(component).toFixed(1);
+      archetypePairs[dimension].setAttribute("data-side", component >= 0 ? "right" : "left");
+    }
+  }
+
+  function drawSummary(allScores) {
+    var result = tiers(allScores);
+    var html = '<span class="kind">Archetype</span>';
+    var shown = result.tiers.filter(function (tier) {
+      return tier.aboveFloor;
+    });
+    if (!result.tiers.length) {
+      html += '<span class="parts"><span class="part none">Not set yet</span></span>';
+    } else if (!shown.length) {
+      html += '<span class="parts"><span class="part none">Non-archetype</span></span>';
+    } else {
+      html += '<div class="tier">' + pills(shown[0].members) + "</div>";
+      if (shown.length > 1) {
+        html += '<div class="tier secondary"><span class="with">with the sub-archetype</span>' + pills(shown[1].members) + "</div>";
+      }
+    }
+    archetypeLine.innerHTML = html;
+    var lines = result.tiers.map(function (tier, position) {
+      var names = tier.members.map(function (member) {
+        return poleName(member.dimension, member.positive);
+      }).join("-");
+      return "<span>Tier " + (position + 1) + ": " + names + " energy <b>" + (100 * tier.energy).toFixed(1) + "%</b>" + (tier.aboveFloor ? "" : ", below the floor") + "</span>";
+    });
+    lines.push("<span>Floor (largest energy outside the six): " + (100 * result.floor).toFixed(1) + "%</span>");
+    advancedLine.innerHTML = '<div class="tierlist">' + lines.join("") + "</div>";
+    var size = 0;
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      size += ratings[trait] * ratings[trait];
+    }
+    size = Math.sqrt(size);
+    var locked = 0;
+    for (var counter = 0; counter < traitCount; counter += 1) {
+      locked += lockedTraits[counter];
+    }
+    factsLine.innerHTML = "<span>Relative size <b>" + (100 * size / maximumSize).toFixed(0) + "%</b></span><span>Locked: <b>" + lockedArchetypes.filter(Boolean).length + "</b> archetypes, <b>" + locked + "</b> traits</span>";
+  }
+
+  function traitLabel(trait) {
+    var value = ratings[trait];
+    var item = data.traits[trait];
+    if (Math.abs(value) < 0.0025) {
+      return "balanced";
+    }
+    return (200 * Math.abs(value)).toFixed(0) + " → " + (value > 0 ? item.right : item.left);
+  }
+
+  function chooseShownTraits() {
+    var order = [];
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      order.push(trait);
+    }
+    order.sort(function (first, second) {
+      return Math.abs(ratings[second]) - Math.abs(ratings[first]);
+    });
+    var chosen = [];
+    addedTraits.forEach(function (trait) {
+      if (chosen.indexOf(trait) < 0) {
+        chosen.push(trait);
+      }
+    });
+    for (var counter = 0; counter < traitCount; counter += 1) {
+      if (lockedTraits[counter] && chosen.indexOf(counter) < 0) {
+        chosen.push(counter);
+      }
+    }
+    for (var position = 0; position < order.length && chosen.length < visibleTraitCount + addedTraits.length; position += 1) {
+      if (chosen.indexOf(order[position]) < 0 && Math.abs(ratings[order[position]]) > 0.0025) {
+        chosen.push(order[position]);
+      }
+    }
+    shownTraits = chosen;
+    renderTraitList();
+  }
+
+  var lockIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>';
+
+  function renderTraitList() {
+    if (!shownTraits.length) {
+      traitList.innerHTML = '<li class="empty">Set the archetypes, start from a character, or find a trait below, and its traits appear here.</li>';
+      return;
+    }
+    traitList.innerHTML = shownTraits.map(function (trait) {
+      var item = data.traits[trait];
+      return '<li class="trait-control" data-trait="' + trait + '">' +
+        '<div class="trait-head"><a href="' + pageAddress("traits", item.slug) + '" class="trait-name">' + item.left + " ⇔ " + item.right + "</a>" +
+        '<button type="button" class="lock" data-lock-trait="' + trait + '" aria-pressed="' + (lockedTraits[trait] ? "true" : "false") + '" aria-label="Lock ' + item.left + " to " + item.right + '">' + lockIcon + "</button></div>" +
+        '<input type="range" class="slider trait-slider" min="-100" max="100" step="1" value="' + (200 * ratings[trait]).toFixed(0) + '" id="trait-' + trait + '" aria-label="' + item.left + " to " + item.right + '">' +
+        '<div class="trait-foot"><span>' + item.left + '</span><output id="trait-value-' + trait + '">' + traitLabel(trait) + "</output><span>" + item.right + "</span></div></li>";
+    }).join("");
+  }
+
+  function drawTraits() {
+    shownTraits.forEach(function (trait) {
+      var slider = document.getElementById("trait-" + trait);
+      if (slider && document.activeElement !== slider) {
+        slider.value = (200 * ratings[trait]).toFixed(0);
+      }
+      var output = document.getElementById("trait-value-" + trait);
+      if (output) {
+        output.textContent = traitLabel(trait);
+      }
+    });
+  }
+
+  function drawClosest() {
+    var distances = [];
+    for (var character = 0; character < characterCount; character += 1) {
+      var total = 0;
+      var offset = character * traitCount;
+      for (var trait = 0; trait < traitCount; trait += 1) {
+        var difference = ratings[trait] - characterRatings[offset + trait] / 1000;
+        total += difference * difference;
+      }
+      distances.push([Math.sqrt(total), character]);
+    }
+    distances.sort(function (first, second) {
+      return first[0] - second[0];
+    });
+    var quantiles = data.pairQuantiles;
+    var rows = distances.slice(0, 8).map(function (entry, position) {
+      var distance = entry[0];
+      var below = 0;
+      while (below < quantiles.length && quantiles[below] < distance) {
+        below += 1;
+      }
+      var percentile = 100 * (1 - below / (quantiles.length - 1));
+      percentile = Math.max(0, Math.min(100, percentile));
+      var person = data.characters[entry[1]];
+      return '<li><a class="row" href="' + pageAddress("characters", person.slug) + '" style="--v:' + percentile.toFixed(1) + '"><span class="fill"></span><span class="label"><span class="rank">' + (position + 1) + '.</span> <b>' + person.name + '</b> <span class="from">' + person.story + '</span></span><span class="num">' + percentile.toFixed(1) + "%</span></a></li>";
+    });
+    closestList.innerHTML = rows.join("");
+  }
+
+  var closestTimer = null;
+  function update(full) {
+    var allScores = scores(ratings, dimensionCount);
+    drawArchetypes(allScores);
+    drawSummary(allScores);
+    drawTraits();
+    if (closestTimer) {
+      clearTimeout(closestTimer);
+    }
+    closestTimer = setTimeout(drawClosest, full ? 0 : 120);
+  }
+
+  // ---- sharing ----
+
+  function encodeState() {
+    var bytes = new Int16Array(traitCount);
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      bytes[trait] = Math.max(-500, Math.min(500, Math.round(ratings[trait] * 1000)));
+    }
+    var text = "";
+    var raw = new Uint8Array(bytes.buffer);
+    for (var index = 0; index < raw.length; index += 1) {
+      text += String.fromCharCode(raw[index]);
+    }
+    return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeState(text) {
+    var padded = text.replace(/-/g, "+").replace(/_/g, "/");
+    while (padded.length % 4) {
+      padded += "=";
+    }
+    var bytes = decodeInt16(padded);
+    if (bytes.length !== traitCount) {
+      return false;
+    }
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      ratings[trait] = bytes[trait] / 1000;
+    }
+    return true;
+  }
+
+  function writeAddress() {
+    try {
+      var address = new URL(window.location.href);
+      address.searchParams.set("c", encodeState());
+      var name = document.getElementById("builder-name").value.trim();
+      if (name) {
+        address.searchParams.set("name", name);
+      } else {
+        address.searchParams.delete("name");
+      }
+      address.searchParams.delete("from");
+      window.history.replaceState(null, "", address.toString());
+      return address.toString();
+    } catch (error) {
+      return window.location.href;
+    }
+  }
+
+  function loadCharacter(index) {
+    var offset = index * traitCount;
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      ratings[trait] = characterRatings[offset + trait] / 1000;
+      lockedTraits[trait] = 0;
+    }
+    for (var dimension = 0; dimension < 6; dimension += 1) {
+      lockedArchetypes[dimension] = false;
+      setLockButton(document.querySelector('[data-lock-archetype="' + dimension + '"]'), false);
+    }
+    addedTraits = [];
+    chooseShownTraits();
+    update(true);
+  }
+
+  function setLockButton(button, pressed) {
+    if (button) {
+      button.setAttribute("aria-pressed", pressed ? "true" : "false");
+    }
+  }
+
+  // ---- events ----
+
+  archetypeSliders.forEach(function (slider, dimension) {
+    slider.addEventListener("input", function () {
+      setArchetype(dimension, parseFloat(slider.value));
+      update(false);
+    });
+    slider.addEventListener("change", function () {
+      chooseShownTraits();
+      update(true);
+      writeAddress();
+    });
+  });
+
+  document.querySelectorAll("[data-lock-archetype]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var dimension = parseInt(button.getAttribute("data-lock-archetype"), 10);
+      lockedArchetypes[dimension] = !lockedArchetypes[dimension];
+      heldArchetypes[dimension] = toComponent(scores(ratings, 6)[dimension]);
+      setLockButton(button, lockedArchetypes[dimension]);
+      archetypePairs[dimension].classList.toggle("locked", lockedArchetypes[dimension]);
+      update(true);
+    });
+  });
+
+  traitList.addEventListener("input", function (event) {
+    var slider = event.target;
+    if (!slider.classList.contains("trait-slider")) {
+      return;
+    }
+    var trait = parseInt(slider.id.replace("trait-", ""), 10);
+    setTrait(trait, parseFloat(slider.value) / 200);
+    update(false);
+  });
+
+  traitList.addEventListener("change", function (event) {
+    if (event.target.classList.contains("trait-slider")) {
+      update(true);
+      writeAddress();
+    }
+  });
+
+  traitList.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-lock-trait]");
+    if (!button) {
+      return;
+    }
+    var trait = parseInt(button.getAttribute("data-lock-trait"), 10);
+    lockedTraits[trait] = lockedTraits[trait] ? 0 : 1;
+    setLockButton(button, lockedTraits[trait] === 1);
+    update(true);
+  });
+
+  var traitSearch = document.getElementById("builder-trait-search");
+  traitSearch.addEventListener("change", function () {
+    var text = traitSearch.value.trim().toLowerCase();
+    var found = -1;
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      var item = data.traits[trait];
+      if ((item.left + " ⇔ " + item.right).toLowerCase() === text || item.left.toLowerCase() === text || item.right.toLowerCase() === text) {
+        found = trait;
+        break;
+      }
+    }
+    if (found >= 0) {
+      if (addedTraits.indexOf(found) < 0) {
+        addedTraits.unshift(found);
+      }
+      traitSearch.value = "";
+      chooseShownTraits();
+      update(true);
+    }
+  });
+
+  var characterSearch = document.getElementById("builder-start");
+  characterSearch.addEventListener("change", function () {
+    var text = characterSearch.value.trim().toLowerCase();
+    for (var character = 0; character < characterCount; character += 1) {
+      var person = data.characters[character];
+      if ((person.name + " (" + person.story + ")").toLowerCase() === text) {
+        loadCharacter(character);
+        document.getElementById("builder-name").value = person.name + " (variation)";
+        characterSearch.value = "";
+        writeAddress();
+        return;
+      }
+    }
+  });
+
+  document.getElementById("builder-clear").addEventListener("click", function () {
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      ratings[trait] = 0;
+      lockedTraits[trait] = 0;
+    }
+    for (var dimension = 0; dimension < 6; dimension += 1) {
+      lockedArchetypes[dimension] = false;
+      setLockButton(document.querySelector('[data-lock-archetype="' + dimension + '"]'), false);
+      archetypePairs[dimension].classList.remove("locked");
+    }
+    addedTraits = [];
+    document.getElementById("builder-name").value = "";
+    chooseShownTraits();
+    update(true);
+    writeAddress();
+  });
+
+  document.getElementById("builder-strongest").addEventListener("click", function () {
+    addedTraits = [];
+    chooseShownTraits();
+    update(true);
+  });
+
+  var copyButton = document.getElementById("builder-copy");
+  copyButton.addEventListener("click", function () {
+    var address = writeAddress();
+    var done = function () {
+      copyButton.textContent = "Link copied";
+      setTimeout(function () {
+        copyButton.textContent = "Copy link";
+      }, 1600);
+    };
+    try {
+      navigator.clipboard.writeText(address).then(done, function () {
+        copyButton.textContent = "Copy from the address bar";
+      });
+    } catch (error) {
+      copyButton.textContent = "Copy from the address bar";
+    }
+  });
+
+  document.getElementById("builder-name").addEventListener("change", writeAddress);
+
+  // ---- start ----
+
+  var parameters = new URLSearchParams(window.location.search);
+  var started = false;
+  if (parameters.get("c")) {
+    started = decodeState(parameters.get("c"));
+  }
+  if (!started && parameters.get("from")) {
+    var slug = parameters.get("from");
+    for (var character = 0; character < characterCount; character += 1) {
+      if (data.characters[character].slug === slug) {
+        loadCharacter(character);
+        document.getElementById("builder-name").value = data.characters[character].name + " (variation)";
+        started = true;
+        break;
+      }
+    }
+  }
+  if (parameters.get("name")) {
+    document.getElementById("builder-name").value = parameters.get("name");
+  }
+  chooseShownTraits();
+  update(true);
+})();

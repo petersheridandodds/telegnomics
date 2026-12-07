@@ -70,6 +70,7 @@ The PDF keeps the page's links. `--view basic` prints the basic view.
     archetypome/archetypes/<Archetype-Archetype>/     highest dimension first, as on the cards
     archetypome/traits/<left--right>/
     archetypome/dimensions/<001>/
+    archetypome/build-a-character/                    ?from=<Story-Character> starts from a character
 
 The view and list order are carried in the address: `?view=advanced`,
 `?order=alignment`. Without them, the reader's last choice is used.
@@ -83,6 +84,17 @@ The view and list order are carried in the address: `?view=advanced`,
   against that script's output.
 - "Also close to" comes from `analysis/robustness.py`: 1,000 resamples of each
   character's ratings from their standard errors.
+
+## Build a character
+
+`archetypome/build-a-character/` (prototype) treats a character as its 464
+trait ratings. Archetype sliders change the unlocked traits as little as
+possible (least squares, keeping ratings in range) to reach the new value
+while holding the other five archetypes. Trait sliders change one rating;
+locked archetypes are held by adjusting the other unlocked traits. The page
+loads `assets/builder-data.js` (the SVD basis and every character's ratings,
+about 4 MB; the server should compress it). A shared link carries the
+ratings in `?c=`.
 
 ## Notes
 
