@@ -354,9 +354,12 @@
   }
 
   function pills(members, secondary) {
-    var parts = members.map(function (member) {
-      var name = poleName(member.dimension, member.positive);
-      return '<span class="part a-' + cssName(name) + '">' + name + "</span>";
+    var names = members.map(function (member) {
+      return poleName(member.dimension, member.positive);
+    });
+    var parts = names.map(function (name, position) {
+      var blend = position + 1 < names.length ? ' style="--next: var(--' + cssName(names[position + 1]) + ')"' : "";
+      return '<span class="part a-' + cssName(name) + '"' + blend + ">" + name + "</span>";
     }).join("");
     return '<a class="parts" href="' + pageAddress("archetypes", slugFor(members)) + '">' + parts + "</a>";
   }

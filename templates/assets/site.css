@@ -155,23 +155,32 @@ body[data-view="advanced"] .basic-only { display: none; }
 .archetype { display: grid; gap: 6px; justify-items: start; margin-top: 4px; }
 .archetype .kind { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 /* An archetype label is one capsule: each archetype a coloured segment,
-   joined by hyphens, the colour changing between them with no dividing line. */
+   joined by hyphens. Over each hyphen the fill and the outline blend into the
+   next archetype's colour (--next, set on each segment but the last). The
+   outline is a transparent border showing a gradient behind it, so the
+   rounded ends stay clean. */
 .parts { display: inline-flex; flex-wrap: wrap; gap: 0; row-gap: 4px; }
 .part {
   --edge: 2px;
   --fill: 26%;
+  --next: var(--hue);
+  --blend: 0.5em;
   font-family: var(--display);
   font-weight: 600;
   font-size: 22px;
   line-height: 1.1;
-  padding: 6px 12px 7px;
+  padding: 4px 12px 5px;
+  border: var(--edge) solid transparent;
+  border-left-width: 0;
+  border-right-width: 0;
   border-radius: 0;
-  background: color-mix(in srgb, var(--hue) var(--fill), var(--surface));
-  box-shadow: inset 0 var(--edge) 0 var(--hue), inset 0 calc(-1 * var(--edge)) 0 var(--hue);
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--hue) var(--fill), var(--surface)) calc(100% - var(--blend)), color-mix(in srgb, var(--next) var(--fill), var(--surface))) padding-box,
+    linear-gradient(to right, var(--hue) calc(100% - var(--blend)), var(--next)) border-box;
 }
-.part:first-child { border-radius: 999px 0 0 999px; box-shadow: inset var(--edge) 0 0 var(--hue), inset 0 var(--edge) 0 var(--hue), inset 0 calc(-1 * var(--edge)) 0 var(--hue); }
-.part:last-child { border-radius: 0 999px 999px 0; box-shadow: inset calc(-1 * var(--edge)) 0 0 var(--hue), inset 0 var(--edge) 0 var(--hue), inset 0 calc(-1 * var(--edge)) 0 var(--hue); }
-.part:only-child { border-radius: 999px; box-shadow: inset 0 0 0 var(--edge) var(--hue); }
+.part:first-child { border-left-width: var(--edge); border-radius: 999px 0 0 999px; }
+.part:last-child { border-right-width: var(--edge); border-radius: 0 999px 999px 0; }
+.part:only-child { border-radius: 999px; }
 .part:not(:last-child) { padding-right: 1px; }
 .part:not(:first-child) { padding-left: 1px; }
 .part:not(:last-child)::after { content: "-"; }
@@ -316,7 +325,7 @@ body[data-view="advanced"] .basic-only { display: none; }
   .axis span.quarter { display: block; }
   .profile { padding: 20px 22px 24px; }
   .pole { font-size: 25px; }
-  .part { font-size: 26px; padding-top: 7px; padding-bottom: 8px; }
+  .part { font-size: 26px; padding-top: 5px; padding-bottom: 6px; }
   .part:first-child { padding-left: 15px; }
   .part:last-child { padding-right: 15px; }
   .row { font-size: 14px; min-height: 34px; padding: 7px 10px; }
@@ -365,7 +374,7 @@ body[data-view="advanced"] .basic-only { display: none; }
 .title-poles .vs { color: var(--muted); font-weight: 500; padding: 0 0.15em; }
 .tier { display: grid; gap: 6px; justify-items: start; }
 .tier .with { font-size: 14px; color: var(--muted); }
-.tier.secondary .part { font-size: 16px; padding-top: 4px; padding-bottom: 5px; --edge: 1.5px; --fill: 14%; }
+.tier.secondary .part { font-size: 16px; padding-top: 2.5px; padding-bottom: 3.5px; --edge: 1.5px; --fill: 14%; }
 .tier.secondary .part:first-child { padding-left: 10px; }
 .tier.secondary .part:last-child { padding-right: 10px; }
 .tier.below .part { opacity: 0.55; }
@@ -698,7 +707,7 @@ details.more .rows { margin-top: 6px; }
 .cast-name { font-weight: 600; }
 .cast-size { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .cast-archetype { grid-column: 2 / -1; }
-.parts.small .part { font-size: 13px; padding-top: 2px; padding-bottom: 3px; }
+.parts.small .part { font-size: 13px; padding-top: 0; padding-bottom: 1px; }
 .parts.small .part:first-child { padding-left: 8px; }
 .parts.small .part:last-child { padding-right: 8px; }
 

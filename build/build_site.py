@@ -39,7 +39,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "051"
+BUILD_VERSION = "052"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -332,12 +332,17 @@ def archetype_parts(code, cosine_row, linker, extra_class=""):
     """Coloured pills for a class, weakest first, linked to the class page."""
     members = code_members(code)
     ordered = sorted(members.items(), key=lambda item: cosine_row[item[0]] ** 2)
-    lines = ['<a class="parts{}" href="{}">'.format(extra_class, escape(linker.page("archetypes", archetype_slug(code))))]
-    for dimension, digit in ordered:
-        name = assignment.pole_name(dimension, digit)
-        lines.append('<span class="part a-{}">{}</span>'.format(css_name(name), escape(name)))
-    lines.append("</a>")
-    return "".join(lines)
+    names = [assignment.pole_name(dimension, digit) for dimension, digit in ordered]
+    return '<a class="parts{}" href="{}">{}</a>'.format(extra_class, escape(linker.page("archetypes", archetype_slug(code))), joined_pills(names))
+
+
+def joined_pills(names):
+    """Segments of one archetype capsule; each but the last carries the next colour for the blend."""
+    pieces = []
+    for position, name in enumerate(names):
+        blend = ' style="--next: var(--{})"'.format(css_name(names[position + 1])) if position + 1 < len(names) else ""
+        pieces.append('<span class="part a-{}"{}>{}</span>'.format(css_name(name), blend, escape(name)))
+    return "".join(pieces)
 
 
 def inline_label(code, cosine_row=None):
@@ -748,7 +753,7 @@ def archetype_page(code, context):
     if alias:
         eyebrow += '<span class="eyebrow-note">the {}</span>'.format(escape(alias))
     archetype = ['<span class="kind">Made of</span>']
-    pills = "".join('<span class="part a-{}">{}</span>'.format(css_name(name), escape(name)) for name in names)
+    pills = joined_pills(names)
     archetype.append('<div class="tier"><span class="parts">' + pills + "</span></div>")
     word_lines = []
     for (dimension, digit), name in zip(ordered, names):
