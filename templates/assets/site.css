@@ -507,3 +507,10 @@ details.more .rows { margin-top: 6px; }
 .facts-inline span { white-space: nowrap; }
 #builder-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .name-input { font-size: clamp(26px, 7vw, 56px); text-overflow: ellipsis; }
+.builder-extra-head { margin: 10px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
+.builder-pair.minor .pole { font-family: inherit; font-size: 14px; color: var(--muted); font-weight: 600; }
+.builder-pair.minor .pole.left { text-decoration: none; }
+.builder-pair.minor .pole.left:hover { color: var(--ink); }
+.typical { position: relative; height: 4px; margin: -2px 10px 0; }
+.typical span { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.facts .beyond { color: var(--ink); font-weight: 600; }

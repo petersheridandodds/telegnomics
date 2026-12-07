@@ -4,12 +4,17 @@
 // [-0.5, 0.5] (negative toward the left pole). Its archetype components come
 // from projecting that vector onto the fixed SVD dimensions of the base set.
 //
-// Moving an archetype slider changes the unlocked traits as little as
-// possible (least squares) so that all six archetype components reach their
-// targets: the moved one goes to its new value, the other five stay put.
-// Moving a trait changes that rating; if any archetypes are locked, the other
-// unlocked traits are adjusted as little as possible to hold them fixed.
-// Ratings are kept within their range by clipping and re-solving.
+// The controls are the six archetype dimensions and essential dimensions 7
+// to 10. Moving one changes the unlocked traits as little as possible so that
+// every control reaches its target: the moved one goes to its new value, the
+// others stay put. Moving a trait changes that rating; if any controls are
+// locked, the other unlocked traits are adjusted to hold them fixed.
+//
+// The traits move inside a soft bound: each rating is softBound * tanh(z),
+// and the solver makes the smallest change in z (Gauss-Newton steps). A trait
+// near the end of its range is therefore hard to push further, and the change
+// spreads to traits with room to move. Ratings stay within [-0.5, 0.5]; a
+// trait that reaches an end is held there and the rest are solved again.
 (function () {
   var data = window.BUILDER_DATA;
   if (!data) {
@@ -23,6 +28,8 @@
   var dimensionCount = data.dimensions;
   var maximumSize = data.maximumSize;
   var limit = 0.5;
+  var controlCount = data.controls;
+  var softBound = data.softBound;
   var visibleTraitCount = 14;
 
   function decodeFloat32(text) {
@@ -43,8 +50,8 @@
   var characterRatings = decodeInt16(data.characterRatings);
   var ratings = new Float64Array(traitCount);
   var lockedTraits = new Uint8Array(traitCount);
-  var lockedArchetypes = [false, false, false, false, false, false];
-  var heldArchetypes = [0, 0, 0, 0, 0, 0];
+  var lockedArchetypes = new Array(controlCount).fill(false);
+  var heldArchetypes = new Array(controlCount).fill(0);
   var shownTraits = [];
   var addedTraits = [];
 
@@ -107,27 +114,30 @@
     return solution;
   }
 
-  // Move the free traits as little as possible so that the score on each
-  // listed dimension reaches the matching goal. Traits that hit the edge of
-  // their range are held there and the rest are solved again.
+  // Move the free traits as little as possible, in the soft-bound z space, so
+  // that the score on each listed dimension reaches the matching goal.
+  // Traits that reach the edge of their range are held there.
   function adjust(dimensions, goalScores, excluded) {
     var size = dimensions.length;
     var blocked = new Uint8Array(traitCount);
-    for (var attempt = 0; attempt < 10; attempt += 1) {
-      var now = scores(ratings, 6);
+    for (var attempt = 0; attempt < 25; attempt += 1) {
+      var now = scores(ratings, controlCount);
       var change = [];
-      var remaining = 0;
+      var largest = 0;
       for (var counter = 0; counter < size; counter += 1) {
         change.push(goalScores[counter] - now[dimensions[counter]]);
-        remaining += Math.abs(change[counter]);
+        largest = Math.max(largest, Math.abs(change[counter]));
       }
-      if (remaining < 1e-9) {
+      if (largest < 1e-6) {
         return;
       }
       var free = [];
+      var slopes = [];
       for (var trait = 0; trait < traitCount; trait += 1) {
         if (!lockedTraits[trait] && !blocked[trait] && trait !== excluded) {
+          var scaled = ratings[trait] / softBound;
           free.push(trait);
+          slopes.push(softBound * (1 - scaled * scaled));
         }
       }
       if (!free.length) {
@@ -139,8 +149,9 @@
       }
       for (var position = 0; position < free.length; position += 1) {
         var base = free[position] * dimensionCount;
+        var squared = slopes[position] * slopes[position];
         for (var first = 0; first < size; first += 1) {
-          var loading = basis[base + dimensions[first]];
+          var loading = basis[base + dimensions[first]] * squared;
           for (var second = first; second < size; second += 1) {
             gram[first][second] += loading * basis[base + dimensions[second]];
           }
@@ -150,28 +161,25 @@
         for (var upper = 0; upper < lower; upper += 1) {
           gram[lower][upper] = gram[upper][lower];
         }
-        gram[lower][lower] += 1e-9;
+        gram[lower][lower] += 1e-12;
       }
       var weights = solveSmall(gram, change);
-      var clipped = false;
       for (var item = 0; item < free.length; item += 1) {
         var index = free[item];
         var offset = index * dimensionCount;
-        var step = 0;
+        var zStep = 0;
         for (var dimension = 0; dimension < size; dimension += 1) {
-          step += basis[offset + dimensions[dimension]] * weights[dimension];
+          zStep += basis[offset + dimensions[dimension]] * weights[dimension];
         }
-        var proposed = ratings[index] + step;
-        if (proposed > limit || proposed < -limit) {
-          ratings[index] = proposed > limit ? limit : -limit;
+        zStep *= slopes[item];
+        var zNow = Math.atanh(Math.max(-0.999999, Math.min(0.999999, ratings[index] / softBound)));
+        var proposed = softBound * Math.tanh(zNow + zStep);
+        if (proposed >= limit || proposed <= -limit) {
+          ratings[index] = proposed > 0 ? limit : -limit;
           blocked[index] = 1;
-          clipped = true;
         } else {
           ratings[index] = proposed;
         }
-      }
-      if (!clipped) {
-        return;
       }
     }
   }
@@ -185,9 +193,11 @@
   }
 
   function setArchetype(dimension, component) {
-    var now = scores(ratings, 6);
+    var now = scores(ratings, controlCount);
     var goalScores = [];
-    for (var index = 0; index < 6; index += 1) {
+    var dimensions = [];
+    for (var index = 0; index < controlCount; index += 1) {
+      dimensions.push(index);
       var target = now[index];
       if (index === dimension) {
         target = toScore(component);
@@ -196,7 +206,7 @@
       }
       goalScores.push(target);
     }
-    adjust([0, 1, 2, 3, 4, 5], goalScores, -1);
+    adjust(dimensions, goalScores, -1);
     if (lockedArchetypes[dimension]) {
       heldArchetypes[dimension] = component;
     }
@@ -206,7 +216,7 @@
     ratings[trait] = Math.max(-limit, Math.min(limit, value));
     var dimensions = [];
     var goalScores = [];
-    for (var index = 0; index < 6; index += 1) {
+    for (var index = 0; index < controlCount; index += 1) {
       if (lockedArchetypes[index]) {
         dimensions.push(index);
         goalScores.push(toScore(heldArchetypes[index]));
@@ -310,7 +320,7 @@
   var archetypeSliders = [];
   var archetypeOutputs = [];
   var archetypePairs = [];
-  for (var index = 0; index < 6; index += 1) {
+  for (var index = 0; index < controlCount; index += 1) {
     archetypeSliders.push(document.getElementById("archetype-" + index));
     archetypeOutputs.push(document.getElementById("archetype-value-" + index));
     archetypePairs.push(document.getElementById("archetype-pair-" + index));
@@ -322,13 +332,14 @@
   var closestList = document.getElementById("builder-closest");
 
   function drawArchetypes(allScores) {
-    for (var dimension = 0; dimension < 6; dimension += 1) {
+    for (var dimension = 0; dimension < controlCount; dimension += 1) {
       var component = toComponent(allScores[dimension]);
       if (document.activeElement !== archetypeSliders[dimension]) {
         archetypeSliders[dimension].value = component.toFixed(1);
       }
       var side = component >= 0 ? 1 : 0;
-      archetypeOutputs[dimension].textContent = poleName(dimension, side === 1) + " " + Math.abs(component).toFixed(1);
+      var sideName = dimension < 6 ? poleName(dimension, side === 1) : "toward " + data.sideWords[dimension][side];
+      archetypeOutputs[dimension].textContent = sideName + " " + Math.abs(component).toFixed(1);
       archetypePairs[dimension].setAttribute("data-side", component >= 0 ? "right" : "left");
     }
   }
@@ -367,7 +378,8 @@
     for (var counter = 0; counter < traitCount; counter += 1) {
       locked += lockedTraits[counter];
     }
-    factsLine.innerHTML = "<span>Relative size <b>" + (100 * size / maximumSize).toFixed(0) + "%</b></span><span>Locked: <b>" + lockedArchetypes.filter(Boolean).length + "</b> archetypes, <b>" + locked + "</b> traits</span>";
+    var relative = 100 * size / maximumSize;
+    factsLine.innerHTML = "<span>Relative size <b>" + relative.toFixed(0) + "%</b>" + (relative > 100 ? ' <span class="beyond">(bigger than any of the ' + characterCount.toLocaleString() + " characters)</span>" : "") + "</span><span>Locked: <b>" + lockedArchetypes.filter(Boolean).length + "</b> dimensions, <b>" + locked + "</b> traits</span>";
   }
 
   function traitLabel(trait) {
@@ -532,9 +544,10 @@
       ratings[trait] = characterRatings[offset + trait] / 1000;
       lockedTraits[trait] = 0;
     }
-    for (var dimension = 0; dimension < 6; dimension += 1) {
+    for (var dimension = 0; dimension < controlCount; dimension += 1) {
       lockedArchetypes[dimension] = false;
       setLockButton(document.querySelector('[data-lock-archetype="' + dimension + '"]'), false);
+      archetypePairs[dimension].classList.remove("locked");
     }
     addedTraits = [];
     chooseShownTraits();
@@ -565,7 +578,7 @@
     button.addEventListener("click", function () {
       var dimension = parseInt(button.getAttribute("data-lock-archetype"), 10);
       lockedArchetypes[dimension] = !lockedArchetypes[dimension];
-      heldArchetypes[dimension] = toComponent(scores(ratings, 6)[dimension]);
+      heldArchetypes[dimension] = toComponent(scores(ratings, controlCount)[dimension]);
       setLockButton(button, lockedArchetypes[dimension]);
       archetypePairs[dimension].classList.toggle("locked", lockedArchetypes[dimension]);
       update(true);
@@ -641,7 +654,7 @@
       ratings[trait] = 0;
       lockedTraits[trait] = 0;
     }
-    for (var dimension = 0; dimension < 6; dimension += 1) {
+    for (var dimension = 0; dimension < controlCount; dimension += 1) {
       lockedArchetypes[dimension] = false;
       setLockButton(document.querySelector('[data-lock-archetype="' + dimension + '"]'), false);
       archetypePairs[dimension].classList.remove("locked");

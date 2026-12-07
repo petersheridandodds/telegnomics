@@ -88,13 +88,19 @@ The view and list order are carried in the address: `?view=advanced`,
 ## Build a character
 
 `archetypome/build-a-character/` (prototype) treats a character as its 464
-trait ratings. Archetype sliders change the unlocked traits as little as
-possible (least squares, keeping ratings in range) to reach the new value
-while holding the other five archetypes. Trait sliders change one rating;
-locked archetypes are held by adjusting the other unlocked traits. The page
-loads `assets/builder-data.js` (the SVD basis and every character's ratings,
-about 4 MB; the server should compress it). A shared link carries the
-ratings in `?c=`.
+trait ratings. The controls are the six archetype dimensions and essential
+dimensions 7 to 10 (`BUILDER_CONTROLS`). Moving a control changes the unlocked
+traits as little as possible to reach the new value while holding the other
+controls. Traits move inside a soft bound, rating = 0.6 tanh(z)
+(`BUILDER_SOFT_BOUND`), with the smallest change in z, so traits near an end
+resist and the change spreads. The bound 0.6 makes characters rebuilt from
+their first ten components have as many traits at balance 95 or more as real
+characters (0.056% against 0.058%; a plain clipped least-squares fit gives
+0.82%). Trait sliders change one rating; locked controls are held by adjusting
+the other unlocked traits. A band under each slider shows where 98% of the
+characters lie. The page loads `assets/builder-data.js` (the SVD basis and
+every character's ratings, about 4 MB; the server should compress it). A
+shared link carries the ratings in `?c=`.
 
 ## Notes
 

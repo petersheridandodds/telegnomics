@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "031"
+BUILD_VERSION = "032"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -925,6 +925,9 @@ def builder_data(context):
         "dimensions": int(basis.shape[1]),
         "maximumSize": float(np.linalg.norm(data["ratings"], axis=0).max()),
         "tierFactor": assignment.TIER_FACTOR,
+        "controls": BUILDER_CONTROLS,
+        "softBound": BUILDER_SOFT_BOUND,
+        "sideWords": [[dimension["negative"]["words"][0], dimension["positive"]["words"][0]] for dimension in context["dimensions"][:BUILDER_CONTROLS]],
         "poles": [[assignment.NEGATIVE[index], assignment.POSITIVE[index]] for index in range(6)],
         "traits": [{"left": trait["left"], "right": trait["right"], "slug": trait["slug"]} for trait in context["trait_people"]],
         "characters": [{"name": person["name"], "story": person["story"], "slug": person["slug"]} for person in context["people"]],
@@ -935,21 +938,60 @@ def builder_data(context):
     return "window.BUILDER_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n"
 
 
+# Archetype dimensions 1 to 6 plus essential dimensions 7 to 10 are builder controls.
+BUILDER_CONTROLS = 10
+
+# Traits move inside a soft bound: rating = BUILDER_SOFT_BOUND * tanh(z), so a
+# trait near the end of its range is harder to push further. 0.6 was chosen so
+# that characters rebuilt from their first ten components have as many traits
+# at balance 95 or more as real characters do (0.056% against 0.058%).
+BUILDER_SOFT_BOUND = 0.6
+
 LOCK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>'
+
+
+def typical_band(context, index):
+    """Where 98% of the base characters lie on a dimension, drawn under its slider."""
+    values = context["computed"]["character_components"][:, index]
+    low, high = np.percentile(values, [1, 99])
+    left = 50 + max(-100.0, low) / 2
+    right = 50 - min(100.0, high) / 2
+    return '<div class="typical" title="98% of the {} characters lie in this range"><span style="left:{:.1f}%;right:{:.1f}%"></span></div>'.format(len(values), left, right)
 
 
 def builder_page(context):
     dimensions = context["dimensions"]
     pairs = []
-    for index in range(6):
+    for index in range(BUILDER_CONTROLS):
         negative = dimensions[index]["negative"]
         positive = dimensions[index]["positive"]
+        if index >= 6:
+            if index == 6:
+                pairs.append('<p class="note builder-extra-head">Essential dimensions {} to {}: not archetypes, but they shape the traits and who your character is closest to.</p>'.format(7, BUILDER_CONTROLS))
+            pairs.append(
+                '<div class="pair builder-pair minor" id="archetype-pair-{i}" data-side="right" style="--negative:var(--dx);--positive:var(--dx)">'
+                '<div class="poles"><a class="pole left" href="{address}">Essential dimension {number}</a>'
+                '<button type="button" class="lock" data-lock-archetype="{i}" aria-pressed="false" aria-label="Lock essential dimension {number}">{lock}</button>'
+                '<span class="pole right"></span></div>'
+                '<input type="range" class="slider archetype-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="Essential dimension {number}">{band}'
+                '<div class="words"><span class="left">{nw}</span><output id="archetype-value-{i}" class="slider-value">0</output><span class="right">{pw}</span></div>'
+                "</div>".format(
+                    i=index,
+                    number=index + 1,
+                    address=escape(Linker(2, context["offline"]).page("dimensions", "{:03d}".format(index + 1))),
+                    nw=escape(" · ".join(negative["words"])),
+                    pw=escape(" · ".join(positive["words"])),
+                    lock=LOCK_ICON,
+                    band=typical_band(context, index),
+                )
+            )
+            continue
         pairs.append(
             '<div class="pair builder-pair" id="archetype-pair-{i}" data-side="right" style="--negative:var(--{n});--positive:var(--{p})">'
             '<div class="poles"><span class="pole left">{nn}</span>'
             '<button type="button" class="lock" data-lock-archetype="{i}" aria-pressed="false" aria-label="Lock {nn} to {pn}">{lock}</button>'
             '<span class="pole right">{pn}</span></div>'
-            '<input type="range" class="slider archetype-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="{nn} to {pn}">'
+            '<input type="range" class="slider archetype-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="{nn} to {pn}">{band}'
             '<div class="words"><span class="left">{nw}</span><output id="archetype-value-{i}" class="slider-value">0</output><span class="right">{pw}</span></div>'
             "</div>".format(
                 i=index,
@@ -960,11 +1002,12 @@ def builder_page(context):
                 nw=escape(" · ".join(negative["words"])),
                 pw=escape(" · ".join(positive["words"])),
                 lock=LOCK_ICON,
+                band=typical_band(context, index),
             )
         )
     panel = (
         '<section class="panel profile builder-panel">'
-        '<p class="note">Rough in the character: slide each archetype dimension. The traits move as little as they can to follow. Lock an archetype to hold it while you adjust traits.</p>'
+        '<p class="note">Rough in the character: slide each archetype dimension. The traits move as little as they can to follow, and a trait near the end of its range resists going further. The shaded band under each slider is where 98% of the 2,000 characters lie; beyond it, many traits go to their limits. Lock an archetype to hold it while you adjust traits.</p>'
         '<div class="pairs">' + "".join(pairs) + "</div></section>"
     )
     character_options = "".join('<option value="{} ({})">'.format(escape(person["name"]), escape(person["story"])) for person in context["people"])
