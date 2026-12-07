@@ -365,7 +365,10 @@
   var archetypePairs = [];
   for (var index = 0; index < controlCount; index += 1) {
     archetypeSliders.push(document.getElementById("archetype-" + index));
-    archetypeOutputs.push(document.getElementById("archetype-value-" + index));
+    archetypeOutputs.push([
+      document.getElementById("archetype-value-" + index + "-0"),
+      document.getElementById("archetype-value-" + index + "-1"),
+    ]);
     archetypePairs.push(document.getElementById("archetype-pair-" + index));
   }
   var archetypeLine = document.getElementById("builder-archetype");
@@ -381,9 +384,10 @@
         archetypeSliders[dimension].value = component.toFixed(1);
       }
       var side = component >= 0 ? 1 : 0;
-      var sideName = dimension < 6 ? poleName(dimension, side === 1) : "toward " + data.sideWords[dimension][side];
-      archetypeOutputs[dimension].textContent = sideName + " " + Math.abs(component).toFixed(1);
-      archetypePairs[dimension].setAttribute("data-side", component >= 0 ? "right" : "left");
+      var neutral = Math.abs(component) < 0.05;
+      archetypeOutputs[dimension][side].textContent = neutral ? "" : " " + Math.abs(component).toFixed(1);
+      archetypeOutputs[dimension][1 - side].textContent = "";
+      archetypePairs[dimension].setAttribute("data-side", neutral ? "neutral" : component > 0 ? "right" : "left");
     }
   }
 
@@ -696,19 +700,119 @@
     }
   });
 
+  // ---- start from a character: search by name or story ----
+
+  function folded(value) {
+    return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  var searchableCharacters = data.characters.map(function (person, index) {
+    return {
+      index: index,
+      name: folded(person.name),
+      story: folded(person.story),
+    };
+  });
   var characterSearch = document.getElementById("builder-start");
-  characterSearch.addEventListener("change", function () {
-    var text = characterSearch.value.trim().toLowerCase();
-    for (var character = 0; character < characterCount; character += 1) {
-      var person = data.characters[character];
-      if ((person.name + " (" + person.story + ")").toLowerCase() === text) {
-        loadCharacter(character);
-        document.getElementById("builder-name").value = person.name + " (variation)";
-        characterSearch.value = "";
-        writeAddress();
-        return;
-      }
+  var characterResults = document.getElementById("builder-start-results");
+  var resultCount = 12;
+  var activeResult = 0;
+  var currentResults = [];
+
+  function startFrom(character) {
+    var person = data.characters[character];
+    loadCharacter(character);
+    document.getElementById("builder-name").value = person.name + " (variation)";
+    characterSearch.value = "";
+    hideResults();
+    writeAddress();
+  }
+
+  function hideResults() {
+    characterResults.hidden = true;
+    characterResults.innerHTML = "";
+    currentResults = [];
+  }
+
+  function showResults() {
+    var text = folded(characterSearch.value.trim());
+    if (!text) {
+      hideResults();
+      return;
     }
+    var words = text.split(/\s+/);
+    var scored = [];
+    searchableCharacters.forEach(function (entry) {
+      var haystack = entry.name + " " + entry.story;
+      for (var position = 0; position < words.length; position += 1) {
+        if (haystack.indexOf(words[position]) < 0) {
+          return;
+        }
+      }
+      var rank = 3;
+      if (entry.name.indexOf(text) === 0) {
+        rank = 0;
+      } else if (entry.name.indexOf(text) >= 0) {
+        rank = 1;
+      } else if (entry.story.indexOf(text) >= 0) {
+        rank = 2;
+      }
+      scored.push([rank, entry.name, entry.index]);
+    });
+    scored.sort(function (first, second) {
+      return first[0] - second[0] || (first[1] < second[1] ? -1 : first[1] > second[1] ? 1 : 0);
+    });
+    currentResults = scored.slice(0, resultCount).map(function (item) {
+      return item[2];
+    });
+    activeResult = 0;
+    if (!currentResults.length) {
+      characterResults.innerHTML = '<li class="none">No character matches</li>';
+      characterResults.hidden = false;
+      return;
+    }
+    var more = scored.length > resultCount ? '<li class="none">' + (scored.length - resultCount) + " more; keep typing</li>" : "";
+    characterResults.innerHTML = currentResults.map(function (character, position) {
+      var person = data.characters[character];
+      return '<li role="option" data-character="' + character + '"' + (position === 0 ? ' class="active" aria-selected="true"' : "") + "><b>" + person.name + '</b> <span class="from">' + person.story + "</span></li>";
+    }).join("") + more;
+    characterResults.hidden = false;
+  }
+
+  function markActive() {
+    characterResults.querySelectorAll("[data-character]").forEach(function (item, position) {
+      item.classList.toggle("active", position === activeResult);
+      item.setAttribute("aria-selected", position === activeResult ? "true" : "false");
+    });
+  }
+
+  characterSearch.addEventListener("input", showResults);
+  characterSearch.addEventListener("focus", showResults);
+  characterSearch.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowDown" && currentResults.length) {
+      activeResult = Math.min(activeResult + 1, currentResults.length - 1);
+      markActive();
+      event.preventDefault();
+    } else if (event.key === "ArrowUp" && currentResults.length) {
+      activeResult = Math.max(activeResult - 1, 0);
+      markActive();
+      event.preventDefault();
+    } else if (event.key === "Enter" && currentResults.length) {
+      startFrom(currentResults[activeResult]);
+      event.preventDefault();
+    } else if (event.key === "Escape") {
+      hideResults();
+    }
+  });
+  characterResults.addEventListener("mousedown", function (event) {
+    var item = event.target.closest("[data-character]");
+    if (item) {
+      event.preventDefault();
+      startFrom(parseInt(item.getAttribute("data-character"), 10));
+    }
+  });
+  characterSearch.addEventListener("blur", function () {
+    setTimeout(hideResults, 150);
   });
 
   document.getElementById("builder-clear").addEventListener("click", function () {

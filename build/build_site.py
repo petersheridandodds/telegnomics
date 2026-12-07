@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "033"
+BUILD_VERSION = "034"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -530,6 +530,7 @@ def character_page(index, context):
 
     story_card = CARD_BASE + person["story_slug"] + "-" + context["suffix"] + ".pdf"
     eyebrow = '<span class="kindlabel">Character</span><a class="story" href="{}">{}</a>'.format(escape(story_card), escape(person["story"]))
+    eyebrow += '<a class="eyebrow-action" href="{}?from={}">Build from this character</a>'.format(escape(linker.page("build-a-character")), escape(person["slug"]))
 
     archetype = ['<span class="kind">Archetype</span>']
     if dominant == 0:
@@ -942,7 +943,6 @@ def builder_data(context):
         "controls": BUILDER_CONTROLS,
         "softBound": BUILDER_SOFT_BOUND,
         "sizeCap": BUILDER_SIZE_CAP,
-        "sideWords": [[dimension["negative"]["words"][0], dimension["positive"]["words"][0]] for dimension in context["dimensions"][:BUILDER_CONTROLS]],
         "poles": [[assignment.NEGATIVE[index], assignment.POSITIVE[index]] for index in range(6)],
         "traits": [{"left": trait["left"], "right": trait["right"], "slug": trait["slug"]} for trait in context["trait_people"]],
         "characters": [{"name": person["name"], "story": person["story"], "slug": person["slug"]} for person in context["people"]],
@@ -984,40 +984,37 @@ def builder_page(context):
     for index in range(BUILDER_CONTROLS):
         negative = dimensions[index]["negative"]
         positive = dimensions[index]["positive"]
-        if index >= 6:
-            if index == 6:
-                pairs.append('<p class="note builder-extra-head">Essential dimensions {} to {} are not archetypes. They are complex character traits, each with its own semantic differential, and they shape the traits and who your character is closest to.</p>'.format(7, BUILDER_CONTROLS))
-            pairs.append(
-                '<div class="pair builder-pair minor" id="archetype-pair-{i}" data-side="right" style="--negative:var(--dx);--positive:var(--dx)">'
-                '<div class="poles"><a class="pole left" href="{address}">Essential dimension {number}</a>'
-                '<button type="button" class="lock" data-lock-archetype="{i}" aria-pressed="false" aria-label="Lock essential dimension {number}">{lock}</button>'
-                '<span class="pole right"></span></div>'
-                '<input type="range" class="slider archetype-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="Essential dimension {number}">{band}'
-                '<div class="words"><span class="left">{nw}</span><output id="archetype-value-{i}" class="slider-value">0</output><span class="right">{pw}</span></div>'
-                "</div>".format(
-                    i=index,
-                    number=index + 1,
-                    address=escape(Linker(2, context["offline"]).page("dimensions", "{:03d}".format(index + 1))),
-                    nw=escape(" · ".join(negative["words"])),
-                    pw=escape(" · ".join(positive["words"])),
-                    lock=LOCK_ICON,
-                    band=typical_band(context, index),
-                )
-            )
-            continue
+        minor = index >= 6
+        if minor and index == 6:
+            pairs.append('<p class="note builder-extra-head">Essential dimensions {} to {} are not archetypes. They are complex character traits, each with its own semantic differential, and they shape the traits and who your character is closest to.</p>'.format(7, BUILDER_CONTROLS))
+        if minor:
+            left_name = negative["words"][0]
+            right_name = positive["words"][0]
+            title = '<a class="builder-pair-title" href="{}">Essential dimension {}</a>'.format(escape(Linker(2, context["offline"]).page("dimensions", "{:03d}".format(index + 1))), index + 1)
+            colours = "--negative:var(--dx);--positive:var(--dx)"
+            label = "essential dimension {}".format(index + 1)
+        else:
+            left_name = negative["name"]
+            right_name = positive["name"]
+            title = ""
+            colours = "--negative:var(--{});--positive:var(--{})".format(css_name(left_name), css_name(right_name))
+            label = "{} to {}".format(left_name, right_name)
         pairs.append(
-            '<div class="pair builder-pair" id="archetype-pair-{i}" data-side="right" style="--negative:var(--{n});--positive:var(--{p})">'
-            '<div class="poles"><span class="pole left">{nn}</span>'
-            '<button type="button" class="lock" data-lock-archetype="{i}" aria-pressed="false" aria-label="Lock {nn} to {pn}">{lock}</button>'
-            '<span class="pole right">{pn}</span></div>'
-            '<input type="range" class="slider archetype-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="{nn} to {pn}">{band}'
-            '<div class="words"><span class="left">{nw}</span><output id="archetype-value-{i}" class="slider-value">0</output><span class="right">{pw}</span></div>'
+            '<div class="pair builder-pair{minor}" id="archetype-pair-{i}" data-side="neutral" style="{colours}">'
+            "{title}"
+            '<div class="poles"><span class="pole left">{left}<output class="pole-value" id="archetype-value-{i}-0"></output></span>'
+            '<button type="button" class="lock" data-lock-archetype="{i}" aria-pressed="false" aria-label="Lock {label}">{lock}</button>'
+            '<span class="pole right">{right}<output class="pole-value" id="archetype-value-{i}-1"></output></span></div>'
+            '<input type="range" class="slider archetype-slider" id="archetype-{i}" min="-100" max="100" step="0.5" value="0" aria-label="{label}">{band}'
+            '<div class="words"><span class="left">{nw}</span><span class="right">{pw}</span></div>'
             "</div>".format(
+                minor=" minor" if minor else "",
                 i=index,
-                n=css_name(negative["name"]),
-                p=css_name(positive["name"]),
-                nn=escape(negative["name"]),
-                pn=escape(positive["name"]),
+                colours=colours,
+                title=title,
+                left=escape(left_name),
+                right=escape(right_name),
+                label=escape(label),
                 nw=escape(" · ".join(negative["words"])),
                 pw=escape(" · ".join(positive["words"])),
                 lock=LOCK_ICON,
@@ -1029,7 +1026,6 @@ def builder_page(context):
         '<p class="note">Rough in the character: slide each archetype dimension. The traits move as little as they can to follow, and a trait near the end of its range resists going further. The band under each slider spans the 2,000 characters, and overall size can go to 120% of the largest of them, Joffrey Baratheon. Lock an archetype to hold it while you adjust traits.</p>'
         '<div class="pairs">' + "".join(pairs) + "</div></section>"
     )
-    character_options = "".join('<option value="{} ({})">'.format(escape(person["name"]), escape(person["story"])) for person in context["people"])
     trait_options = "".join('<option value="{} ⇔ {}">'.format(escape(trait["left"]), escape(trait["right"])) for trait in context["trait_people"])
     traits_section = (
         '<section class="panel listpanel builder-traits-panel">'
@@ -1044,8 +1040,8 @@ def builder_page(context):
     title = '<input type="text" id="builder-name" class="name-input" placeholder="Your character" aria-label="Character name" autocomplete="off">'
     tools = (
         '<div class="builder-tools">'
-        '<input type="search" id="builder-start" list="builder-character-options" placeholder="Start from a character" aria-label="Start from a character" autocomplete="off">'
-        '<datalist id="builder-character-options">' + character_options + "</datalist>"
+        '<div class="start-search"><input type="search" id="builder-start" placeholder="Start from a character" aria-label="Start from a character or story" aria-controls="builder-start-results" autocomplete="off">'
+        '<ul class="search-results" id="builder-start-results" role="listbox" hidden></ul></div>'
         '<button type="button" class="smallbutton" id="builder-clear">Start again</button>'
         '<button type="button" class="smallbutton" id="builder-copy">Copy link</button>'
         "</div>"
