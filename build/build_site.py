@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "038"
+BUILD_VERSION = "039"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -968,6 +968,8 @@ def builder_data(context):
     payload = {
         "dimensions": int(basis.shape[1]),
         "maximumSize": float(np.linalg.norm(data["ratings"], axis=0).max()),
+        "base": "{} characters, {} traits".format(data["ratings"].shape[1], data["ratings"].shape[0]),
+        "build": BUILD_VERSION,
         "tierFactor": assignment.TIER_FACTOR,
         "controls": BUILDER_CONTROLS,
         "softBound": BUILDER_SOFT_BOUND,
@@ -1073,6 +1075,16 @@ def builder_page(context):
         '<button type="button" class="smallbutton" id="builder-clear">Start again</button>'
         '<button type="button" class="smallbutton" id="builder-copy">Copy link</button>'
         "</div>"
+        '<div class="builder-tools builder-keep">'
+        '<button type="button" class="smallbutton" id="builder-save">Save</button>'
+        '<button type="button" class="smallbutton" id="builder-csv">Download CSV</button>'
+        '<button type="button" class="smallbutton" id="builder-json">Download JSON</button>'
+        '<label class="smallbutton file-button">Open JSON<input type="file" id="builder-open" accept=".json,application/json" hidden></label>'
+        '<span class="keep-status" id="builder-status" role="status"></span>'
+        "</div>"
+        '<details class="saved-characters" id="builder-saved-box"><summary>Saved characters <span id="builder-saved-count"></span></summary>'
+        '<p class="sub">Saved in this browser only. Download a JSON file to keep a character elsewhere or move it to another device.</p>'
+        '<ul class="saved-list" id="builder-saved"></ul></details>'
     )
     card = {
         "eyebrow": eyebrow,

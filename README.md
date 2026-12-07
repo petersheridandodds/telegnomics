@@ -101,7 +101,12 @@ the other unlocked traits. A band under each slider spans the observed range
 of the characters, and a built character's overall size is capped at 120% of
 the largest base character, Joffrey Baratheon (`BUILDER_SIZE_CAP`). The page loads `assets/builder-data.js` (the SVD basis and
 every character's ratings, about 4 MB; the server should compress it). A
-shared link carries the ratings in `?c=`.
+shared link carries the ratings in `?c=`, plus key traits (`key=`) and
+flipped traits (`flip=`). Characters can be saved in the browser
+(localStorage key `telegnomics.builder.saved`), downloaded as CSV (name,
+archetype, components 1 to 11, and all 464 ratings, one row each) or as JSON
+(`format: telegnomics-character`, version 1), and a downloaded JSON file can be
+opened again. Opening checks that the trait list matches.
 
 ## Notes
 

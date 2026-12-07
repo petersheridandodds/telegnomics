@@ -1012,6 +1012,294 @@
 
   document.getElementById("builder-name").addEventListener("change", writeAddress);
 
+  // ---- keeping a character: save in this browser, download, open ----
+
+  var storageKey = "telegnomics.builder.saved";
+  var statusLine = document.getElementById("builder-status");
+  var savedList = document.getElementById("builder-saved");
+  var savedCount = document.getElementById("builder-saved-count");
+  var statusTimer = null;
+
+  function showStatus(message) {
+    statusLine.textContent = message;
+    if (statusTimer) {
+      clearTimeout(statusTimer);
+    }
+    statusTimer = setTimeout(function () {
+      statusLine.textContent = "";
+    }, 2400);
+  }
+
+  function characterName() {
+    return document.getElementById("builder-name").value.trim() || "Unnamed character";
+  }
+
+  function fileStem() {
+    var stem = characterName().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return (stem || "character") + "-telegnomics-character";
+  }
+
+  function flippedList() {
+    var list = [];
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      if (flippedTraits[trait]) {
+        list.push(trait);
+      }
+    }
+    return list;
+  }
+
+  function currentState() {
+    return {
+      name: characterName(),
+      saved: new Date().toISOString(),
+      c: encodeState(),
+      key: keyTraits.slice(),
+      flip: flippedList(),
+    };
+  }
+
+  function applyState(state) {
+    if (!state || !decodeState(state.c)) {
+      return false;
+    }
+    flippedTraits.fill(0);
+    (state.flip || []).forEach(function (trait) {
+      if (trait >= 0 && trait < traitCount) {
+        flippedTraits[trait] = 1;
+      }
+    });
+    keyTraits = (state.key || []).filter(function (trait) {
+      return trait >= 0 && trait < traitCount;
+    });
+    lockedTraits.fill(0);
+    addedTraits = [];
+    document.getElementById("builder-name").value = state.name === "Unnamed character" ? "" : state.name || "";
+    chooseShownTraits();
+    update(true);
+    writeAddress();
+    fitLists();
+    return true;
+  }
+
+  function readSaved() {
+    try {
+      var stored = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+      return Array.isArray(stored) ? stored : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeSaved(list) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(list));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function drawSaved() {
+    var list = readSaved();
+    savedCount.textContent = list.length ? "(" + list.length + ")" : "";
+    if (!list.length) {
+      savedList.innerHTML = '<li class="none">Nothing saved yet.</li>';
+      return;
+    }
+    savedList.innerHTML = list.map(function (entry, position) {
+      var when = entry.saved ? new Date(entry.saved).toLocaleString() : "";
+      return '<li><button type="button" class="saved-open" data-saved="' + position + '"><b>' + entry.name.replace(/</g, "&lt;") + '</b> <span class="from">' + when + "</span></button>" +
+        '<button type="button" class="linkbutton saved-delete" data-delete="' + position + '" aria-label="Delete ' + entry.name.replace(/"/g, "") + '">Delete</button></li>';
+    }).join("");
+  }
+
+  document.getElementById("builder-save").addEventListener("click", function () {
+    var list = readSaved();
+    var state = currentState();
+    var existing = -1;
+    list.forEach(function (entry, position) {
+      if (entry.name === state.name) {
+        existing = position;
+      }
+    });
+    if (existing >= 0) {
+      list.splice(existing, 1);
+    }
+    list.unshift(state);
+    if (writeSaved(list)) {
+      showStatus(existing >= 0 ? "Saved over " + state.name : "Saved " + state.name);
+      document.getElementById("builder-saved-box").open = true;
+    } else {
+      showStatus("This browser would not save it; download a JSON file instead");
+    }
+    drawSaved();
+  });
+
+  savedList.addEventListener("click", function (event) {
+    var open = event.target.closest("[data-saved]");
+    var remove = event.target.closest("[data-delete]");
+    var list = readSaved();
+    if (open) {
+      var entry = list[parseInt(open.getAttribute("data-saved"), 10)];
+      if (applyState(entry)) {
+        showStatus("Opened " + entry.name);
+      }
+    } else if (remove) {
+      var position = parseInt(remove.getAttribute("data-delete"), 10);
+      var name = list[position] ? list[position].name : "";
+      list.splice(position, 1);
+      writeSaved(list);
+      drawSaved();
+      showStatus("Deleted " + name);
+    }
+  });
+
+  function download(content, fileName, type) {
+    var blob = new Blob([content], { type: type });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(link.href);
+      link.remove();
+    }, 0);
+  }
+
+  function dimensionLabel(dimension) {
+    if (dimension < 6) {
+      return [data.poles[dimension][0], data.poles[dimension][1]];
+    }
+    return ["essential dimension " + (dimension + 1) + " negative", "essential dimension " + (dimension + 1) + " positive"];
+  }
+
+  function archetypeText(allScores) {
+    var shown = tiers(allScores).tiers.filter(function (tier) {
+      return tier.aboveFloor;
+    });
+    var names = shown.map(function (tier) {
+      return tier.members.map(function (member) {
+        return poleName(member.dimension, member.positive);
+      }).join("-");
+    });
+    return {
+      archetype: names[0] || "Non-archetype",
+      subArchetype: names[1] || "",
+    };
+  }
+
+  function exportRecord() {
+    var allScores = scores(ratings, dimensionCount);
+    var labels = archetypeText(allScores);
+    var components = [];
+    for (var dimension = 0; dimension < controlCount; dimension += 1) {
+      var poles = dimensionLabel(dimension);
+      components.push({
+        dimension: dimension + 1,
+        negative: poles[0],
+        positive: poles[1],
+        component: Math.round(10 * toComponent(allScores[dimension])) / 10,
+      });
+    }
+    var traits = [];
+    for (var trait = 0; trait < traitCount; trait += 1) {
+      traits.push({
+        left: data.traits[trait].left,
+        right: data.traits[trait].right,
+        rating: Math.round(1000 * ratings[trait]) / 1000,
+      });
+    }
+    return {
+      format: "telegnomics-character",
+      version: 1,
+      name: characterName(),
+      saved: new Date().toISOString(),
+      base: data.base,
+      build: data.build,
+      archetype: labels.archetype,
+      subArchetype: labels.subArchetype,
+      relativeSize: Math.round(relativeSize()),
+      components: components,
+      traits: traits,
+      keyTraits: keyTraits.slice(),
+      flippedTraits: flippedList(),
+      link: writeAddress(),
+    };
+  }
+
+  function csvField(value) {
+    var text = String(value);
+    return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  document.getElementById("builder-json").addEventListener("click", function () {
+    download(JSON.stringify(exportRecord(), null, 2) + "\n", fileStem() + ".json", "application/json");
+  });
+
+  document.getElementById("builder-csv").addEventListener("click", function () {
+    var record = exportRecord();
+    var rows = [["section", "item", "left_pole", "right_pole", "value", "amount", "toward"]];
+    rows.push(["character", "name", "", "", record.name, "", ""]);
+    rows.push(["character", "archetype", "", "", record.archetype, "", ""]);
+    rows.push(["character", "sub_archetype", "", "", record.subArchetype, "", ""]);
+    rows.push(["character", "relative_size_percent", "", "", record.relativeSize, "", ""]);
+    rows.push(["character", "base", "", "", record.base, "", ""]);
+    rows.push(["character", "build", "", "", record.build, "", ""]);
+    record.components.forEach(function (entry) {
+      var toward = entry.component > 0 ? entry.positive : entry.component < 0 ? entry.negative : "";
+      rows.push(["dimension", entry.dimension, entry.negative, entry.positive, entry.component, Math.abs(entry.component), toward]);
+    });
+    record.traits.forEach(function (entry, trait) {
+      var toward = entry.rating > 0 ? entry.right : entry.rating < 0 ? entry.left : "";
+      rows.push(["trait", trait + 1, entry.left, entry.right, entry.rating, Math.round(200 * Math.abs(entry.rating)), toward]);
+    });
+    var content = rows.map(function (row) {
+      return row.map(csvField).join(",");
+    }).join("\n") + "\n";
+    download(content, fileStem() + ".csv", "text/csv");
+  });
+
+  document.getElementById("builder-open").addEventListener("change", function (event) {
+    var file = event.target.files[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var record = JSON.parse(reader.result);
+        if (record.format !== "telegnomics-character" || !Array.isArray(record.traits) || record.traits.length !== traitCount) {
+          showStatus("That file is not a character from this builder");
+          return;
+        }
+        for (var trait = 0; trait < traitCount; trait += 1) {
+          if (record.traits[trait].left !== data.traits[trait].left || record.traits[trait].right !== data.traits[trait].right) {
+            showStatus("That file uses a different list of traits");
+            return;
+          }
+        }
+        for (var index = 0; index < traitCount; index += 1) {
+          ratings[index] = Math.max(-limit, Math.min(limit, Number(record.traits[index].rating) || 0));
+        }
+        applyState({
+          name: record.name,
+          c: encodeState(),
+          key: record.keyTraits || [],
+          flip: record.flippedTraits || [],
+        });
+        showStatus("Opened " + record.name);
+      } catch (error) {
+        showStatus("Could not read that file");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  drawSaved();
+
   // ---- start ----
 
   var parameters = new URLSearchParams(window.location.search);

@@ -629,3 +629,17 @@ details.more .rows { margin-top: 6px; }
 .trait-slider { --track: linear-gradient(to right, var(--muted) 0%, color-mix(in srgb, var(--muted) 20%, var(--surface)) 49.5%, var(--muted) 49.5%, var(--muted) 50.5%, color-mix(in srgb, var(--muted) 20%, var(--surface)) 50.5%, var(--muted) 100%); }
 .trait-tools { position: relative; }
 .trait-tools .trait-page { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+
+/* builder: keeping a character */
+.builder-keep { margin-top: 8px; }
+.file-button { cursor: pointer; }
+.keep-status { font-size: 13px; color: var(--muted); }
+.saved-characters { margin-top: 10px; font-size: 14px; }
+.saved-characters summary { cursor: pointer; color: var(--muted); }
+.saved-characters summary:hover { color: var(--ink); }
+.saved-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+.saved-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.saved-list li.none { color: var(--muted); }
+.saved-open { font: inherit; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 7px; cursor: pointer; color: var(--ink); flex: 1 1 auto; min-width: 0; }
+.saved-open:hover { background: var(--tint); }
+.saved-open .from { color: var(--muted); font-size: 12px; }
