@@ -194,3 +194,11 @@
     });
   }
 })();
+
+// Long lists on phones: show the rest of the rows.
+document.addEventListener("click", function (event) {
+  var button = event.target.closest ? event.target.closest("[data-show-all]") : null;
+  if (button) {
+    button.closest(".long-list").classList.add("expanded");
+  }
+});

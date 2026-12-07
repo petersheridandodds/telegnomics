@@ -805,3 +805,10 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .og-cone.cardinal { fill: var(--og-cone-a); }
 .og-cone.intercardinal { fill: var(--og-cone-b); }
 .og-density { image-rendering: auto; }
+
+/* long lists: all rows on wide screens; the first 12 on phones, with a button */
+.show-all-rows { display: none; margin-top: 10px; }
+@media (max-width: 899px) {
+  .long-list:not(.expanded) .rows > li:nth-child(n + 13) { display: none; }
+  .long-list:not(.expanded) .show-all-rows { display: inline-block; }
+}

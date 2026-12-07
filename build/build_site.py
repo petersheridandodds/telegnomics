@@ -39,8 +39,12 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "058"
+BUILD_VERSION = "059"
 TOP_COUNT = 12
+# Character pages list more: 30 traits and 30 similar characters on wide screens,
+# the first PHONE_LIST_COUNT on phones with a button for the rest.
+CHARACTER_LIST_COUNT = 30
+PHONE_LIST_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
 MINOR_RATIO = 4.0
@@ -510,7 +514,7 @@ def card_layout(card):
     return "\n".join(lines)
 
 
-def list_section(heading, rows, note="", advanced_note="", css_class="", more_rows=None, more_label="", people=False):
+def list_section(heading, rows, note="", advanced_note="", css_class="", more_rows=None, more_label="", people=False, show_all=0):
     """A ranked list panel. rows is a list, or a dict of component and alignment lists."""
     classes = "panel listpanel" + (" " + css_class if css_class else "") + (PEOPLE_MARK if people else "")
     parts = ['<section class="{}">'.format(classes)]
@@ -528,6 +532,8 @@ def list_section(heading, rows, note="", advanced_note="", css_class="", more_ro
         parts.append(ranked_list(rows))
     if more_rows:
         parts.append('<details class="more"><summary>{}</summary>{}</details>'.format(more_label, ranked_list(more_rows)))
+    if show_all > PHONE_LIST_COUNT:
+        parts.append('<button type="button" class="smallbutton show-all-rows" data-show-all>Show all {}</button>'.format(show_all))
     parts.append("</section>")
     return "".join(parts)
 
@@ -619,7 +625,7 @@ def character_page(index, context):
 
     trait_rows = []
     ratings = data["ratings"][:, index]
-    for position, trait in enumerate(np.argsort(-np.abs(ratings), kind="stable")[:TOP_COUNT], start=1):
+    for position, trait in enumerate(np.argsort(-np.abs(ratings), kind="stable")[:CHARACTER_LIST_COUNT], start=1):
         value = ratings[trait]
         balance = 200 * abs(value)
         extra = ""
@@ -629,7 +635,7 @@ def character_page(index, context):
             extra = '<span class="extra adv"> ±{} · n {}</span>'.format(number(error), int(count))
         trait_rows.append(trait_row_oriented(traits[trait], value > 0, linker, balance, number(balance), position, extra))
     distances = computed["character_distances"][index]
-    similar = [other for other in np.argsort(distances, kind="stable") if other != index][:TOP_COUNT]
+    similar = [other for other in np.argsort(distances, kind="stable") if other != index][:CHARACTER_LIST_COUNT]
     similar_rows = []
     for position, other in enumerate(similar, start=1):
         percentile = percentile_farther(computed["character_pairs"], distances[other])
@@ -645,8 +651,8 @@ def character_page(index, context):
         "advanced": "".join(advanced),
         "panel": profile_panel(computed["character_components"][index], computed["character_energies"][index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["character_limits"], "{:,} characters".format(computed["character_components"].shape[0])),
         "lists": [
-            list_section("Defining traits", trait_rows, advanced_note="Balance of each trait pair from 0 to 100, with its standard error and number of ratings."),
-            list_section("Most similar characters", similar_rows, advanced_note="Similarity percentile: the share of all character pairs that are farther apart.", people=True),
+            list_section("Defining traits", trait_rows, advanced_note="Balance of each trait pair from 0 to 100, with its standard error and number of ratings.", css_class="long-list", show_all=len(trait_rows)),
+            list_section("Most similar characters", similar_rows, advanced_note="Similarity percentile: the share of all character pairs that are farther apart.", people=True, css_class="long-list", show_all=len(similar_rows)),
         ],
     }
     return {
