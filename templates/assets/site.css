@@ -656,5 +656,5 @@ details.more .rows { margin-top: 6px; }
 .saved-open:hover { background: var(--tint); }
 .saved-open .from { color: var(--muted); font-size: 12px; }
 
-.archetype-slider + .thumb-value { font-size: 10px; letter-spacing: -0.02em; }
+.archetype-slider + .thumb-value { font-size: 11px; }
 .builder-pair.locked .thumb-value { color: var(--surface); }

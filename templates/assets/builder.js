@@ -387,7 +387,8 @@
       var position = Math.max(-100, Math.min(100, parseFloat(archetypeSliders[dimension].value)));
       archetypeOutputs[dimension].parentNode.style.setProperty("--p", ((position + 100) / 200).toFixed(4));
       var size = Math.abs(component);
-      archetypeOutputs[dimension].textContent = neutral ? "" : size >= 99.95 ? size.toFixed(0) : size.toFixed(1);
+      // Shown rounded to the nearest whole number; the values themselves stay exact.
+      archetypeOutputs[dimension].textContent = size < 0.5 ? "" : Math.round(size).toString();
       archetypePairs[dimension].setAttribute("data-side", neutral ? "neutral" : component > 0 ? "right" : "left");
     }
   }
