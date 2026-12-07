@@ -621,7 +621,7 @@
     var ring = make("g", { class: "og-ring" }, svg);
     var defs = make("defs", {}, ring);
     var prefix = "og-ring-" + (ringCounter += 1) + "-";
-    var cornerScale = 1;
+    var fontScale = 1;
     var placed = [];
 
     function textOnArc(group, content, radius, angle, clockwise, font, id) {
@@ -654,7 +654,7 @@
         var width;
         var outerWord = 0;
         if (label.kind === "corner") {
-          font = cornerFont * cornerScale;
+          font = cornerFont * fontScale;
           // Upright text reads top line first. Along the top and sides the top
           // line is the outer one; along the bottom it is the inner one.
           var outerRadius = clockwise ? middle + 0.12 * font : middle + 1.0 * font;
@@ -670,34 +670,37 @@
           }
           width = 2.55 * font;
         } else {
-          font = cardinalFont;
-          var baseline = clockwise ? middle - 0.3 * font : middle + 0.42 * font;
+          // cardinal pills match the intercardinals: same height, text centred
+          font = cardinalFont * fontScale;
+          var baseline = clockwise ? middle - 0.36 * font : middle + 0.36 * font;
           length = textOnArc(group, label.text, baseline, label.angle, clockwise, font, prefix + position);
-          width = 1.45 * font;
+          width = 2.55 * font;
         }
         var halfSpan = (length / 2 + font * 0.3) / middle * 180 / Math.PI;
         // the band's rounded ends reach half its width further
         var reach = (length / 2 + font * 0.3 + width / 2) / middle * 180 / Math.PI;
         return { label: label, group: group, band: band, font: font, width: width, halfSpan: halfSpan, reach: reach, clockwise: clockwise, outerWord: outerWord };
       });
-      var crowded = false;
-      for (var index = 0; index < placed.length; index += 1) {
-        var next = placed[(index + 1) % placed.length];
-        if (placed[index].reach + next.reach + 2 > 45) {
-          crowded = true;
-        }
-      }
-      if (!crowded) {
+      // all eight pills share one length: the longest label's
+      var widest = 0;
+      placed.forEach(function (item) {
+        widest = Math.max(widest, item.halfSpan);
+      });
+      placed.forEach(function (item) {
+        item.halfSpan = widest;
+        item.reach = widest + item.width / 2 / middle * 180 / Math.PI;
+      });
+      if (2 * placed[0].reach + 2 <= 45) {
         break;
       }
-      cornerScale *= 0.92;
+      fontScale *= 0.94;
     }
 
     placed.forEach(function (item, position) {
       var label = item.label;
       var from = item.clockwise ? label.angle - item.halfSpan : label.angle + item.halfSpan;
       var to = item.clockwise ? label.angle + item.halfSpan : label.angle - item.halfSpan;
-      var bandRadius = label.kind === "corner" ? middle - 0.06 * item.font : middle;
+      var bandRadius = middle;
       item.band.setAttribute("d", arcPath(centre, bandRadius, from, to, item.clockwise));
       item.band.setAttribute("stroke-width", item.width.toFixed(1));
       if (label.colours.length === 1) {
