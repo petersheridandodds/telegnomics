@@ -520,22 +520,9 @@ details.more .rows { margin-top: 6px; }
 .builder-pair .words { align-items: baseline; }
 .trait-controls { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
 .trait-controls .empty { font-size: 14px; color: var(--muted); padding: 8px 0; }
-.trait-control { background: var(--tint); border-radius: 10px; padding: 8px 10px 6px; }
-.trait-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.trait-title { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.trait-name { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
-.trait-name:hover { color: var(--link); }
 .trait-page { font-size: 13px; color: var(--muted); text-decoration: none; }
 .trait-page:hover { color: var(--link); }
-.trait-buttons { display: flex; gap: 6px; flex: 0 0 auto; }
-.trait-control.key { box-shadow: inset 3px 0 0 var(--ink); }
-.trait-control.key .trait-name::before { content: "★ "; }
 .lock.flip svg { fill: none; }
-.trait-name { font-size: 15px; font-weight: 600; }
-.trait-head .lock { width: 30px; height: 30px; }
-.trait-slider { --track: linear-gradient(to right, var(--muted), color-mix(in srgb, var(--muted) 20%, var(--surface)) 50%, var(--muted)); }
-.trait-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
-.trait-foot output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .facts-inline span { white-space: nowrap; }
 #builder-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .name-input { font-size: clamp(26px, 7vw, 56px); text-overflow: ellipsis; }
@@ -615,3 +602,30 @@ details.more .rows { margin-top: 6px; }
 .poles.complex .pole-value { font-weight: 700; }
 .pair.minor .pairtitle, .builder-pair-title { display: block; text-align: center; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
 .poles.complex .pole { flex: 1 1 0; min-width: 0; }
+
+
+/* builder trait controls, laid out like the archetype sliders */
+.trait-controls { gap: 0; }
+.trait-control { display: grid; gap: 4px; padding: 12px 0 10px; border-top: 1px solid var(--rule); }
+.trait-control:first-child { border-top: 0; }
+.trait-poles, .trait-amounts { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.trait-pole { font-family: var(--display); font-size: 18px; line-height: 1.15; font-weight: 500; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; }
+.trait-pole.left { justify-self: start; text-align: left; }
+.trait-pole.right { justify-self: end; text-align: right; }
+.trait-pole:hover { text-decoration: underline; text-underline-offset: 3px; }
+.trait-control[data-side="left"] .trait-pole.left,
+.trait-control[data-side="right"] .trait-pole.right { color: var(--ink); font-weight: 700; }
+.trait-control[data-side="left"] .trait-pole.right,
+.trait-control[data-side="right"] .trait-pole.left { opacity: 0.4; }
+.trait-poles .lock, .trait-tools .lock { width: 30px; height: 30px; }
+.trait-amounts .amount { font-size: 15px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+.trait-amounts .amount.left { justify-self: start; }
+.trait-amounts .amount.right { justify-self: end; }
+.trait-tools { display: flex; align-items: center; gap: 8px; justify-self: center; }
+.trait-page { font-size: 14px; color: var(--muted); text-decoration: none; }
+.trait-page:hover { color: var(--link); }
+.trait-control.key { box-shadow: inset 3px 0 0 var(--ink); padding-left: 12px; }
+.trait-control.key .trait-pole.left::before { content: "★ "; font-size: 0.8em; }
+.trait-slider { --track: linear-gradient(to right, var(--muted) 0%, color-mix(in srgb, var(--muted) 20%, var(--surface)) 49.5%, var(--muted) 49.5%, var(--muted) 50.5%, color-mix(in srgb, var(--muted) 20%, var(--surface)) 50.5%, var(--muted) 100%); }
+.trait-tools { position: relative; }
+.trait-tools .trait-page { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }

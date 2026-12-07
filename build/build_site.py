@@ -38,7 +38,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "037"
+BUILD_VERSION = "038"
 TOP_COUNT = 12
 ADJACENT_SHARE_SHOWN = 0.10
 MAJOR_RATIO = 8.0
@@ -1058,7 +1058,7 @@ def builder_page(context):
     traits_section = (
         '<section class="panel listpanel builder-traits-panel">'
         '<div class="panelhead"><h2>Traits</h2><button type="button" class="smallbutton" id="builder-strongest">Show strongest</button></div>'
-        '<p class="sub">Slide any trait. Lock a trait to keep it where it is when you move the archetypes.</p>'
+        '<p class="sub">Slide any trait. Lock a trait to keep it where it is when you move the archetypes. Flip a trait to read it the other way round. Click either end of a trait to make it a key trait, kept at the top.</p>'
         '<div class="filterbar"><input type="search" id="builder-trait-search" list="builder-trait-options" placeholder="Add a trait, e.g. playful" aria-label="Add a trait" autocomplete="off"></div>'
         '<datalist id="builder-trait-options">' + trait_options + "</datalist>"
         '<ul class="trait-controls" id="builder-traits"></ul></section>'

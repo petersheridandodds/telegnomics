@@ -449,15 +449,6 @@
     return flippedTraits[trait] ? [item.right, item.left] : [item.left, item.right];
   }
 
-  function traitLabel(trait) {
-    var value = ratings[trait];
-    var item = data.traits[trait];
-    if (Math.abs(value) < 0.0025) {
-      return "balanced";
-    }
-    return (200 * Math.abs(value)).toFixed(0) + " → " + (value > 0 ? item.right : item.left);
-  }
-
   function chooseShownTraits() {
     var order = [];
     for (var trait = 0; trait < traitCount; trait += 1) {
@@ -489,6 +480,23 @@
   var flipIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>';
   var lockIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>';
 
+  // One trait control, laid out like an archetype slider:
+  //   left adjective ... lock ... right adjective
+  //   slider
+  //   amount (if pointing left) ... flip, trait page ... amount (if pointing right)
+  // Clicking either adjective makes the trait a key trait, kept at the top.
+  function shownValue(trait) {
+    return 200 * orientation(trait) * ratings[trait];
+  }
+
+  function traitSide(trait) {
+    var value = shownValue(trait);
+    if (Math.abs(value) < 0.5) {
+      return "neutral";
+    }
+    return value > 0 ? "right" : "left";
+  }
+
   function renderTraitList() {
     if (!shownTraits.length) {
       traitList.innerHTML = '<li class="empty">Set the archetypes, start from a character, or find a trait below, and its traits appear here.</li>';
@@ -498,26 +506,37 @@
       var item = data.traits[trait];
       var poles = shownPoles(trait);
       var isKey = keyTraits.indexOf(trait) >= 0;
-      return '<li class="trait-control' + (isKey ? " key" : "") + '" data-trait="' + trait + '">' +
-        '<div class="trait-head"><span class="trait-title"><button type="button" class="trait-name" data-key-trait="' + trait + '" aria-pressed="' + (isKey ? "true" : "false") + '" title="' + (isKey ? "Key trait: click to unpin" : "Click to make this a key trait, kept at the top") + '">' + poles[0] + " ⇔ " + poles[1] + "</button>" +
-        '<a class="trait-page" href="' + pageAddress("traits", item.slug) + '" title="Trait page" aria-label="Trait page for ' + poles[0] + " ⇔ " + poles[1] + '">↗</a></span>' +
-        '<span class="trait-buttons">' +
-        '<button type="button" class="lock flip" data-flip-trait="' + trait + '" aria-pressed="' + (flippedTraits[trait] ? "true" : "false") + '" aria-label="Show ' + poles[1] + " on the left" + '" title="Flip">' + flipIcon + "</button>" +
-        '<button type="button" class="lock" data-lock-trait="' + trait + '" aria-pressed="' + (lockedTraits[trait] ? "true" : "false") + '" aria-label="Lock ' + poles[0] + " to " + poles[1] + '" title="Lock">' + lockIcon + "</button></span></div>" +
-        '<input type="range" class="slider trait-slider" min="-100" max="100" step="1" value="' + (200 * orientation(trait) * ratings[trait]).toFixed(0) + '" id="trait-' + trait + '" aria-label="' + poles[0] + " to " + poles[1] + '">' +
-        '<div class="trait-foot"><span>' + poles[0] + '</span><output id="trait-value-' + trait + '">' + traitLabel(trait) + "</output><span>" + poles[1] + "</span></div></li>";
+      var keyTitle = isKey ? "Key trait: click to unpin" : "Click to make this a key trait, kept at the top";
+      var keyButton = function (word, side) {
+        return '<button type="button" class="trait-pole ' + side + '" data-key-trait="' + trait + '" aria-pressed="' + (isKey ? "true" : "false") + '" title="' + keyTitle + '">' + word + "</button>";
+      };
+      return '<li class="trait-control' + (isKey ? " key" : "") + '" data-trait="' + trait + '" data-side="' + traitSide(trait) + '">' +
+        '<div class="trait-poles">' + keyButton(poles[0], "left") +
+        '<button type="button" class="lock" data-lock-trait="' + trait + '" aria-pressed="' + (lockedTraits[trait] ? "true" : "false") + '" aria-label="Lock ' + poles[0] + " to " + poles[1] + '" title="Lock">' + lockIcon + "</button>" +
+        keyButton(poles[1], "right") + "</div>" +
+        '<input type="range" class="slider trait-slider" min="-100" max="100" step="1" value="' + shownValue(trait).toFixed(0) + '" id="trait-' + trait + '" aria-label="' + poles[0] + " to " + poles[1] + '">' +
+        '<div class="trait-amounts"><output class="amount left" id="trait-value-' + trait + '-0"></output>' +
+        '<span class="trait-tools"><button type="button" class="lock flip" data-flip-trait="' + trait + '" aria-pressed="' + (flippedTraits[trait] ? "true" : "false") + '" aria-label="Show ' + poles[1] + " on the left" + '" title="Flip">' + flipIcon + "</button>" +
+        '<a class="trait-page" href="' + pageAddress("traits", item.slug) + '" title="Trait page" aria-label="Trait page for ' + poles[0] + " and " + poles[1] + '">↗</a></span>' +
+        '<output class="amount right" id="trait-value-' + trait + '-1"></output></div></li>';
     }).join("");
+    drawTraits();
   }
 
   function drawTraits() {
     shownTraits.forEach(function (trait) {
       var slider = document.getElementById("trait-" + trait);
       if (slider && document.activeElement !== slider) {
-        slider.value = (200 * orientation(trait) * ratings[trait]).toFixed(0);
+        slider.value = shownValue(trait).toFixed(0);
       }
-      var output = document.getElementById("trait-value-" + trait);
-      if (output) {
-        output.textContent = traitLabel(trait);
+      var side = traitSide(trait);
+      var amount = Math.abs(shownValue(trait)).toFixed(0);
+      var left = document.getElementById("trait-value-" + trait + "-0");
+      var right = document.getElementById("trait-value-" + trait + "-1");
+      if (left && right) {
+        left.textContent = side === "left" ? amount : "";
+        right.textContent = side === "right" ? amount : "";
+        left.closest(".trait-control").setAttribute("data-side", side);
       }
     });
   }
