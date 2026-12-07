@@ -1,0 +1,24 @@
+{
+  "note": "Display corrections to titles and trait words in the source data. Page addresses stay as they were, so links already shared keep working. Story titles follow the official titles.",
+  "stories": {
+    "Tommorrow Never Dies": "Tomorrow Never Dies",
+    "That 70's Show": "That '70s Show",
+    "Terminator 2: Judgement Day": "Terminator 2: Judgment Day",
+    "Orange is the New Black": "Orange Is the New Black",
+    "How To Get Away With Murder": "How to Get Away with Murder",
+    "Gone With the Wind": "Gone with the Wind",
+    "Ocean's 11": "Ocean's Eleven",
+    "Lord of the Rings": "The Lord of the Rings",
+    "Wheel of Time": "The Wheel of Time",
+    "LOST": "Lost",
+    "Law & Order: SVU": "Law & Order: Special Victims Unit",
+    "The Good, the Bad, and the Ugly": "The Good, the Bad and the Ugly"
+  },
+  "traits": {
+    "cassanova": "casanova",
+    "child free": "child-free",
+    "armoured": "armored",
+    "Hates PDA": "hates PDA",
+    "Constant PDA": "constant PDA"
+  }
+}

@@ -202,3 +202,113 @@ document.addEventListener("click", function (event) {
     button.closest(".long-list").classList.add("expanded");
   }
 });
+
+// Characters index: sort by overall strength, archetype strength, name, or
+// story, either way round. The order is kept in the address (?sort=, ?reverse=1).
+(function () {
+  "use strict";
+  var list = document.getElementById("character-list");
+  var select = document.getElementById("character-sort");
+  var reverse = document.getElementById("character-reverse");
+  if (!list || !select || !reverse) {
+    return;
+  }
+  var note = document.getElementById("sort-note");
+  var items = Array.prototype.slice.call(list.children);
+  var notes = {
+    size: "Overall strength: how far each character sits from the centre of character space, where 100 is the largest.",
+    archetype: "Archetype strength: the size of each character along its archetype, from 0 for a non-archetype.",
+    name: "Alphabetical by first name.",
+    story: "By story, then by overall strength within each story.",
+  };
+  var reversed = false;
+  try {
+    var parameters = new URL(window.location.href).searchParams;
+    if (notes[parameters.get("sort")]) {
+      select.value = parameters.get("sort");
+    }
+    reversed = parameters.get("reverse") === "1";
+  } catch (error) {
+    // keep the defaults
+  }
+  function number(item, key) {
+    return parseFloat(item.getAttribute("data-" + key));
+  }
+  function compare(first, second) {
+    var key = select.value;
+    var result;
+    if (key === "name") {
+      result = first.getAttribute("data-name").localeCompare(second.getAttribute("data-name"));
+    } else if (key === "story") {
+      result = first.getAttribute("data-story").localeCompare(second.getAttribute("data-story")) || number(second, "size") - number(first, "size");
+    } else {
+      result = number(second, key) - number(first, key);
+    }
+    return reversed ? -result : result;
+  }
+  function apply() {
+    items.sort(compare);
+    var key = select.value;
+    items.forEach(function (item, position) {
+      item.querySelector(".rank").textContent = position + 1;
+      var shown = key === "archetype" ? number(item, "archetype") : number(item, "size");
+      item.querySelector(".strength").textContent = Math.round(shown);
+      list.appendChild(item);
+    });
+    reverse.setAttribute("aria-pressed", reversed ? "true" : "false");
+    if (note) {
+      note.textContent = notes[key] + (reversed ? " Reversed." : "");
+    }
+    try {
+      var address = new URL(window.location.href);
+      if (key === "size") {
+        address.searchParams.delete("sort");
+      } else {
+        address.searchParams.set("sort", key);
+      }
+      if (reversed) {
+        address.searchParams.set("reverse", "1");
+      } else {
+        address.searchParams.delete("reverse");
+      }
+      window.history.replaceState(null, "", address.toString());
+    } catch (error) {
+      // the address cannot always be rewritten; the order still changes
+    }
+  }
+  select.addEventListener("change", apply);
+  reverse.addEventListener("click", function () {
+    reversed = !reversed;
+    apply();
+  });
+  apply();
+})();
+
+// Stories index: colour the grid cells as a checkerboard, whatever the
+// number of columns, counting only the stories still shown by the filter.
+(function () {
+  "use strict";
+  var grid = document.getElementById("story-grid");
+  if (!grid) {
+    return;
+  }
+  function paint() {
+    var columns = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+    var position = 0;
+    Array.prototype.forEach.call(grid.children, function (cell) {
+      if (cell.hidden) {
+        return;
+      }
+      var row = Math.floor(position / columns);
+      var column = position % columns;
+      cell.classList.toggle("alt", (row + column) % 2 === 1);
+      position += 1;
+    });
+  }
+  window.addEventListener("resize", paint);
+  var filter = document.getElementById("filter");
+  if (filter) {
+    filter.addEventListener("input", paint);
+  }
+  paint();
+})();

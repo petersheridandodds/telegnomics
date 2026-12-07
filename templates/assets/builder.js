@@ -1318,6 +1318,9 @@
   }
   if (!started && parameters.get("from")) {
     var slug = parameters.get("from");
+    if (data.oldSlugs && data.oldSlugs[slug] !== undefined) {
+      slug = data.characters[data.oldSlugs[slug]].slug;
+    }
     for (var character = 0; character < characterCount; character += 1) {
       if (data.characters[character].slug === slug) {
         loadCharacter(character);

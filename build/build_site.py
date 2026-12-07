@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "061"
+BUILD_VERSION = "063"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -280,6 +280,9 @@ def suffix_of(characters):
     return match.group(1)
 
 
+CORRECTIONS = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "corrections.json"), encoding="utf-8").read())
+
+
 def character_identities(characters, suffix):
     result = []
     tail = "-" + suffix + ".pdf"
@@ -292,8 +295,24 @@ def character_identities(characters, suffix):
             story_slug = slug[: -len(name_slug) - 1]
         else:
             story_slug = slugify(story)
-        result.append({"name": name, "story": story, "slug": slug, "story_slug": story_slug, "card": row[5]})
+        shown_story = CORRECTIONS["stories"].get(story, story)
+        old_slug = None
+        if shown_story != story:
+            corrected_story_slug = corrected_slug(story_slug, slugify(shown_story.replace("&", "and")))
+            if corrected_story_slug != story_slug:
+                old_slug = slug
+                slug = corrected_story_slug + slug[len(story_slug):]
+                story_slug = corrected_story_slug
+        result.append({"name": name, "story": shown_story, "story_source": story, "slug": slug, "story_slug": story_slug, "old_slug": old_slug, "card": row[5]})
     return result
+
+
+def corrected_slug(old, new):
+    """The corrected address, unless it differs from the old one only in letter case:
+    a site built on a case-insensitive disk cannot hold both, so the old one stays."""
+    if old.lower() == new.lower():
+        return old
+    return new
 
 
 def trait_identities(traits, suffix):
@@ -301,7 +320,15 @@ def trait_identities(traits, suffix):
     tail = "-" + suffix + ".pdf"
     for row in traits:
         slug = os.path.basename(row[5])[: -len(tail)]
-        result.append({"left": row[3], "right": row[4], "slug": slug, "card": row[5]})
+        left = CORRECTIONS["traits"].get(row[3], row[3])
+        right = CORRECTIONS["traits"].get(row[4], row[4])
+        old_slug = None
+        if (left, right) != (row[3], row[4]):
+            new_slug = corrected_slug(slug, slugify(left).lower() + "--" + slugify(right).lower())
+            if new_slug != slug:
+                old_slug = slug
+                slug = new_slug
+        result.append({"left": left, "right": right, "slug": slug, "old_slug": old_slug, "card": row[5]})
     return result
 
 
@@ -648,7 +675,7 @@ def character_page(index, context):
     if secondary:
         label += " with " + assignment.ordered_label(secondary, cosine_row)
     card = {
-        "outside": outside_links_html(character_outside_links(person["name"], person["story"], context["story_links"]), "Look up"),
+        "outside": outside_links_html(character_outside_links(person["name"], person["story_source"], context["story_links"]), "Look up"),
         "eyebrow": eyebrow,
         "title_html": escape(person["name"]),
         "archetype_html": "".join(archetype),
@@ -992,6 +1019,7 @@ def builder_data(context):
         "poles": [[assignment.NEGATIVE[index], assignment.POSITIVE[index]] for index in range(6)],
         "traits": [{"left": trait["left"], "right": trait["right"], "slug": trait["slug"]} for trait in context["trait_people"]],
         "characters": [{"name": person["name"], "story": person["story"], "slug": person["slug"]} for person in context["people"]],
+        "oldSlugs": {person["old_slug"]: index for index, person in enumerate(context["people"]) if person["old_slug"]},
         "pairQuantiles": [round(float(value), 5) for value in quantiles],
         "basis": base64.b64encode(np.ascontiguousarray(basis).tobytes()).decode("ascii"),
         "characterRatings": base64.b64encode(np.ascontiguousarray(scaled).tobytes()).decode("ascii"),
@@ -1129,29 +1157,52 @@ def filter_bar(placeholder):
 
 
 def characters_index(context):
+    """All characters in one list, "Name (Story)", sortable in the browser."""
     computed = context["computed"]
     people = context["people"]
     linker = context["linker"]
-    by_story = {}
-    for index, person in enumerate(people):
-        by_story.setdefault(person["story"], []).append(index)
-    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Characters</h1><p>{} characters from {} stories. Each is placed in a six-dimensional space of archetypes from how thousands of people rated them on {} trait pairs.</p></section>'.format(len(people), len(by_story), computed["trait_count"])]
-    lines.append(filter_bar("Find a character, story, or archetype"))
-    lines.append('<div class="groups">')
-    for story in sorted(by_story, key=lambda text: text.lower()):
-        story_slug = people[by_story[story][0]]["story_slug"]
-        lines.append('<section class="group" data-group><h2><a href="{}">{}</a><span class="count">{}</span></h2><ul class="entries">'.format(escape(linker.page("stories", story_slug)), escape(story), len(by_story[story])))
-        for index in sorted(by_story[story], key=lambda position: -computed["character_relative"][position]):
-            person = people[index]
-            dominant = int(computed["dominant"][index])
-            label_text = assignment.ordered_label(dominant, computed["cosines"][index]) if dominant else "Non-archetype"
-            label_html = inline_label(dominant, computed["cosines"][index]) if dominant else "Non-archetype"
-            search = " ".join([person["name"], story, label_text]).lower()
-            lines.append('<li data-search="{}"><a href="{}"><span>{}</span><span class="meta">{}</span></a></li>'.format(escape(search), escape(linker.page("characters", person["slug"])), escape(person["name"]), label_html))
-        lines.append("</ul></section>")
-    lines.append("</div>")
-    return {"title": "Characters", "description": "All characters in the archetypome, by story.", "content": "\n".join(lines), "footer_links": []}
-
+    story_count = len(set(person["story"] for person in people))
+    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Characters</h1><p>{} characters from {} stories. Each is placed in a six-dimensional space of archetypes from how thousands of people rated them on {} trait pairs.</p></section>'.format(len(people), story_count, computed["trait_count"])]
+    lines.append(
+        '<div class="filterbar sortbar">'
+        '<input type="search" id="filter" placeholder="Find a character, story, or archetype" aria-label="Find a character, story, or archetype" autocomplete="off">'
+        '<label class="sort-label">Order <select id="character-sort">'
+        '<option value="size">Overall strength</option>'
+        '<option value="archetype">Archetype strength</option>'
+        '<option value="name">Alphabetical</option>'
+        '<option value="story">By story</option>'
+        "</select></label>"
+        '<button type="button" class="smallbutton" id="character-reverse" aria-pressed="false">Reverse</button>'
+        '<span id="filter-count"></span></div>'
+    )
+    lines.append('<p class="sub sort-note" id="sort-note"></p>')
+    lines.append('<ol class="character-list" id="character-list">')
+    order = np.argsort(-computed["character_relative"], kind="stable")
+    for index in order:
+        person = people[index]
+        dominant = int(computed["dominant"][index])
+        label_text = assignment.ordered_label(dominant, computed["cosines"][index]) if dominant else "Non-archetype"
+        label_html = inline_label(dominant, computed["cosines"][index]) if dominant else '<span class="inline-parts">Non-archetype</span>'
+        size = 100 * computed["character_relative"][index]
+        archetype_strength = computed["dominant_component"][index] if dominant else 0.0
+        search = " ".join([person["name"], person["story"], label_text]).lower()
+        lines.append(
+            '<li data-search="{search}" data-name="{name_key}" data-story="{story_key}" data-size="{size:.3f}" data-archetype="{archetype:.3f}">'
+            '<a href="{href}"><span class="rank"></span><span class="who">{name} <span class="from">({story})</span></span>'
+            '<span class="meta">{label}</span><span class="strength"></span></a></li>'.format(
+                search=escape(search),
+                name_key=escape(person["name"].lower()),
+                story_key=escape(person["story"].lower()),
+                size=size,
+                archetype=archetype_strength,
+                href=escape(linker.page("characters", person["slug"])),
+                name=escape(person["name"]),
+                story=escape(person["story"]),
+                label=label_html,
+            )
+        )
+    lines.append("</ol>")
+    return {"title": "Characters", "description": "All characters in the archetypome.", "content": "\n".join(lines), "footer_links": []}
 
 def traits_index(context):
     traits = context["trait_people"]
@@ -1251,7 +1302,7 @@ def quote_query(text):
 
 
 def story_query(story, links):
-    return links["search"].get(story, story)
+    return links["search"].get(story, CORRECTIONS["stories"].get(story, story))
 
 
 def story_outside_links(story, links):
@@ -1317,7 +1368,7 @@ def story_page(story_slug, context):
     count = len(members)
 
     eyebrow = '<span class="kindlabel">Story</span><span class="eyebrow-note">{} character{}</span><a class="eyebrow-action" href="{}">All stories</a>'.format(count, "" if count == 1 else "s", escape(linker.page("stories")))
-    lines = ['<section class="story-head"><div class="eyebrow">{}</div><h1 class="story-title">{}</h1>{}</section>'.format(eyebrow, escape(story["name"]), outside_links_html(story_outside_links(story["name"], context["story_links"])))]
+    lines = ['<section class="story-head"><div class="eyebrow">{}</div><h1 class="story-title">{}</h1>{}</section>'.format(eyebrow, escape(story["name"]), outside_links_html(story_outside_links(story["source"], context["story_links"])))]
     lines.append('<div class="story-layout">')
 
     lines.append('<section class="panel story-cast"><h2>Characters</h2><p class="sub">Ranked by relative size, how far each character sits from the centre of character space, where 100 is the largest of the {:,}.</p><ol class="cast">'.format(computed["character_count"]))
@@ -1384,28 +1435,20 @@ D20_ICON = (
 
 
 def stories_index(context):
-    """All stories as a sheet: one row per story, its characters ranked by size, cells in a checkerboard."""
+    """All stories, as a grid of cells in a checkerboard."""
     computed = context["computed"]
     people = context["people"]
     linker = context["linker"]
     stories = context["stories"]
-    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Stories</h1><p>{} stories, each with its characters ranked by relative size. Each story has a page with its characters on an ousiogram.</p></section>'.format(len(stories))]
-    lines.append(filter_bar("Find a story or character"))
-    lines.append('<div class="sheet" role="list">')
-    for story_slug in sorted(stories, key=lambda slug: stories[slug]["name"].lower()):
+    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Stories</h1><p>{} stories. Each has a page with its characters ranked and placed on an ousiogram.</p></section>'.format(len(stories))]
+    lines.append(filter_bar("Find a story"))
+    lines.append('<ul class="story-grid" id="story-grid">')
+    for story_slug in sorted(stories, key=lambda slug: stories[slug]["name"].lower().removeprefix("the ").removeprefix("a ")):
         story = stories[story_slug]
-        members = sorted(story["members"], key=lambda index: -computed["character_relative"][index])
-        search = " ".join([story["name"]] + [people[index]["name"] for index in members]).lower()
-        cast = "".join(
-            '<a href="{}">{}<span class="size">{}</span></a>'.format(escape(linker.page("characters", people[index]["slug"])), escape(people[index]["name"]), number(100 * computed["character_relative"][index], 0))
-            for index in members
-        )
-        lines.append(
-            '<div class="sheet-row" role="listitem" data-search="{}">'
-            '<a class="sheet-story" href="{}"><span class="sheet-title">{}</span><span class="count">{}</span></a>'
-            '<div class="sheet-cast">{}</div></div>'.format(escape(search), escape(linker.page("stories", story_slug)), escape(story["name"]), len(members), cast)
-        )
-    lines.append("</div>")
+        count = len(story["members"])
+        lines.append('<li data-search="{}"><a href="{}"><span class="sheet-title">{}</span><span class="count">{}</span></a></li>'.format(
+            escape(story["name"].lower()), escape(linker.page("stories", story_slug)), escape(story["name"]), count))
+    lines.append("</ul>")
     return {"title": "Stories", "description": "All stories in the archetypome.", "content": "\n".join(lines), "footer_links": []}
 
 def home_page(context):
@@ -1511,11 +1554,16 @@ def all_dimensions(configured, computed, trait_people, word_count=3):
     return result
 
 
+def slugify_story_source(person):
+    """The story's old address: the character's old address without its name part."""
+    return person["old_slug"][: len(person["old_slug"]) - (len(person["slug"]) - len(person["story_slug"]))]
+
+
 def stories_of(people):
     """Stories keyed by slug, with their member characters in data order."""
     stories = {}
     for index, person in enumerate(people):
-        entry = stories.setdefault(person["story_slug"], {"name": person["story"], "members": []})
+        entry = stories.setdefault(person["story_slug"], {"name": person["story"], "source": person["story_source"], "members": []})
         if entry["name"] != person["story"]:
             raise ValueError("story slug {} is shared by {} and {}".format(person["story_slug"], entry["name"], person["story"]))
         entry["members"].append(index)
@@ -1639,6 +1687,32 @@ def main():
         emit(["archetypome", "archetypes", archetype_slug(code), "index.html"], "archetypes", 3, lambda code=code: archetype_page(code, context))
     for index in range(1, dimension_count + 1):
         emit(["archetypome", "dimensions", "{:03d}".format(index), "index.html"], "dimensions", 3, lambda index=index: dimension_page(index, context))
+    def forward(old_parts, new_kind, new_slug):
+        target = "../../" + new_kind + "/" + new_slug + "/" + ("index.html" if arguments.offline else "")
+        page = (
+            '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            '<meta http-equiv="refresh" content="0; url={0}"><link rel="canonical" href="{0}">'
+            '<title>Moved</title></head><body><p>This page has moved to <a href="{0}">{0}</a>.</p></body></html>\n'
+        ).format(escape(target))
+        write_text(os.path.join(out, *old_parts), page)
+
+    forwarded = 0
+    for person in people:
+        if person["old_slug"]:
+            forward(["archetypome", "characters", person["old_slug"], "index.html"], "characters", person["slug"])
+            forwarded += 1
+    old_story_slugs = {}
+    for person in people:
+        if person["old_slug"]:
+            old_story_slugs[slugify_story_source(person)] = person["story_slug"]
+    for old_story_slug, new_story_slug in old_story_slugs.items():
+        forward(["archetypome", "stories", old_story_slug, "index.html"], "stories", new_story_slug)
+        forwarded += 1
+    for trait in trait_people:
+        if trait["old_slug"]:
+            forward(["archetypome", "traits", trait["old_slug"], "index.html"], "traits", trait["slug"])
+            forwarded += 1
+    print("wrote", forwarded, "forwarding pages for corrected addresses")
     redirect = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=archetypome/{0}"><title>Telegnomics</title></head><body><a href="archetypome/{0}">The Archetypome</a></body></html>\n'.format("index.html" if arguments.offline else "")
     write_text(os.path.join(out, "index.html"), redirect)
     print("wrote", written, "pages to", out)
