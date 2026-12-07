@@ -480,10 +480,9 @@
   var flipIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>';
   var lockIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>';
 
-  // One trait control, laid out like an archetype slider:
-  //   left adjective ... lock ... right adjective
-  //   slider
-  //   amount (if pointing left) ... flip, trait page ... amount (if pointing right)
+  // One trait control, compact:
+  //   left adjective ... flip, lock, trait page ... right adjective
+  //   slider, with the amount shown inside its thumb
   // Clicking either adjective makes the trait a key trait, kept at the top.
   function shownValue(trait) {
     return 200 * orientation(trait) * ratings[trait];
@@ -512,15 +511,27 @@
       };
       return '<li class="trait-control' + (isKey ? " key" : "") + '" data-trait="' + trait + '" data-side="' + traitSide(trait) + '">' +
         '<div class="trait-poles">' + keyButton(poles[0], "left") +
+        '<span class="trait-tools">' +
+        '<button type="button" class="lock flip" data-flip-trait="' + trait + '" aria-pressed="' + (flippedTraits[trait] ? "true" : "false") + '" aria-label="Show ' + poles[1] + " on the left" + '" title="Flip">' + flipIcon + "</button>" +
         '<button type="button" class="lock" data-lock-trait="' + trait + '" aria-pressed="' + (lockedTraits[trait] ? "true" : "false") + '" aria-label="Lock ' + poles[0] + " to " + poles[1] + '" title="Lock">' + lockIcon + "</button>" +
-        keyButton(poles[1], "right") + "</div>" +
+        '<a class="lock trait-page" href="' + pageAddress("traits", item.slug) + '" title="Trait page" aria-label="Trait page for ' + poles[0] + " and " + poles[1] + '">↗</a>' +
+        "</span>" + keyButton(poles[1], "right") + "</div>" +
+        '<div class="trait-slider-wrap">' +
         '<input type="range" class="slider trait-slider" min="-100" max="100" step="1" value="' + shownValue(trait).toFixed(0) + '" id="trait-' + trait + '" aria-label="' + poles[0] + " to " + poles[1] + '">' +
-        '<div class="trait-amounts"><output class="amount left" id="trait-value-' + trait + '-0"></output>' +
-        '<span class="trait-tools"><button type="button" class="lock flip" data-flip-trait="' + trait + '" aria-pressed="' + (flippedTraits[trait] ? "true" : "false") + '" aria-label="Show ' + poles[1] + " on the left" + '" title="Flip">' + flipIcon + "</button>" +
-        '<a class="trait-page" href="' + pageAddress("traits", item.slug) + '" title="Trait page" aria-label="Trait page for ' + poles[0] + " and " + poles[1] + '">↗</a></span>' +
-        '<output class="amount right" id="trait-value-' + trait + '-1"></output></div></li>';
+        '<output class="thumb-value" id="trait-value-' + trait + '" aria-hidden="true"></output></div></li>';
     }).join("");
     drawTraits();
+  }
+
+  function placeThumbValue(trait) {
+    var slider = document.getElementById("trait-" + trait);
+    var output = document.getElementById("trait-value-" + trait);
+    if (!slider || !output) {
+      return;
+    }
+    var value = parseFloat(slider.value);
+    output.parentNode.style.setProperty("--p", ((value + 100) / 200).toFixed(4));
+    output.textContent = Math.abs(value) < 0.5 ? "" : Math.abs(value).toFixed(0);
   }
 
   function drawTraits() {
@@ -529,14 +540,10 @@
       if (slider && document.activeElement !== slider) {
         slider.value = shownValue(trait).toFixed(0);
       }
-      var side = traitSide(trait);
-      var amount = Math.abs(shownValue(trait)).toFixed(0);
-      var left = document.getElementById("trait-value-" + trait + "-0");
-      var right = document.getElementById("trait-value-" + trait + "-1");
-      if (left && right) {
-        left.textContent = side === "left" ? amount : "";
-        right.textContent = side === "right" ? amount : "";
-        left.closest(".trait-control").setAttribute("data-side", side);
+      placeThumbValue(trait);
+      var control = slider ? slider.closest(".trait-control") : null;
+      if (control) {
+        control.setAttribute("data-side", traitSide(trait));
       }
     });
   }
