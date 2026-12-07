@@ -812,3 +812,10 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
   .long-list:not(.expanded) .rows > li:nth-child(n + 13) { display: none; }
   .long-list:not(.expanded) .show-all-rows { display: inline-block; }
 }
+
+/* links out: IMDb, Wikipedia, Fandom, TV Tropes */
+.outside-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; margin-top: 10px; font-size: 14px; }
+.outside-head { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.outside-links a { padding: 3px 10px 4px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink); text-decoration: none; }
+.outside-links a:hover { box-shadow: inset 0 0 0 1.5px var(--link); color: var(--link); }
+.outside-links .ne { font-size: 0.8em; margin-left: 2px; color: var(--muted); }

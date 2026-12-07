@@ -31,6 +31,7 @@ import json
 import os
 import re
 import unicodedata
+import urllib.parse
 
 import numpy as np
 
@@ -39,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "059"
+BUILD_VERSION = "060"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -492,6 +493,8 @@ def card_layout(card):
         lines.append('<div class="facts">' + "".join("<span>{}</span>".format(item) for item in card["facts"]) + "</div>")
     if card.get("advanced"):
         lines.append('<div class="advanced-block adv">' + card["advanced"] + "</div>")
+    if card.get("outside"):
+        lines.append(card["outside"])
     lines.append("</section>")
     lines.append(card["panel"])
     lines.append("</div>")
@@ -645,6 +648,7 @@ def character_page(index, context):
     if secondary:
         label += " with " + assignment.ordered_label(secondary, cosine_row)
     card = {
+        "outside": outside_links_html(character_outside_links(person["name"], person["story"], context["story_links"]), "Look up"),
         "eyebrow": eyebrow,
         "title_html": escape(person["name"]),
         "archetype_html": "".join(archetype),
@@ -1239,6 +1243,60 @@ def ousiogram_data(context):
     return "window.OUSIOGRAM_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n"
 
 
+# ---------------------------------------------------------------------------
+# Outside links: IMDb, Wikipedia, Fandom, TV Tropes
+
+def quote_query(text):
+    return urllib.parse.quote_plus(text)
+
+
+def story_query(story, links):
+    return links["search"].get(story, story)
+
+
+def story_outside_links(story, links):
+    """Links for a story: exact addresses where known, otherwise searches."""
+    exact = links["exact"].get(story, {})
+    query = story_query(story, links)
+    result = []
+    if story not in links["not_screen"]:
+        if exact.get("imdb"):
+            result.append(("IMDb", "https://www.imdb.com/title/{}/".format(exact["imdb"])))
+        else:
+            result.append(("IMDb", "https://www.imdb.com/find/?q={}&s=tt".format(quote_query(query))))
+    article = links["wikipedia"].get(story, query)
+    result.append(("Wikipedia", "https://en.wikipedia.org/wiki/Special:Search?search={}&go=Go".format(quote_query(article))))
+    if exact.get("fandom"):
+        result.append(("Fandom", exact["fandom"]))
+    else:
+        result.append(("Fandom", "https://community.fandom.com/wiki/Special:Search?scope=cross-wiki&query={}".format(quote_query(query))))
+    if exact.get("tvtropes"):
+        result.append(("TV Tropes", "https://tvtropes.org/pmwiki/pmwiki.php/{}".format(exact["tvtropes"])))
+    else:
+        result.append(("TV Tropes", "https://tvtropes.org/pmwiki/search_result.php?q={}".format(quote_query(query))))
+    return result
+
+
+def character_outside_links(name, story, links):
+    """Searches for a character, each with the story to narrow it."""
+    query = story_query(story, links)
+    both = '"{}" {}'.format(name, query)
+    result = [
+        ("Fandom", "https://community.fandom.com/wiki/Special:Search?scope=cross-wiki&query={}".format(quote_query(name + " " + query))),
+        ("Wikipedia", "https://en.wikipedia.org/w/index.php?search={}&fulltext=1".format(quote_query(both))),
+        ("TV Tropes", "https://tvtropes.org/pmwiki/search_result.php?q={}".format(quote_query(name + " " + query))),
+    ]
+    for label, address in story_outside_links(story, links):
+        if label == "IMDb":
+            result.append(("IMDb", address))
+    return result
+
+
+def outside_links_html(items, heading="Elsewhere"):
+    pieces = ['<a href="{}" rel="noopener">{}<span class="ne" aria-hidden="true">↗</span></a>'.format(escape(address), escape(label)) for label, address in items]
+    return '<div class="outside-links"><span class="outside-head">{}</span>{}</div>'.format(heading, "".join(pieces))
+
+
 def plural_name(name):
     """Plural of a cube name, lower case, for ousiogram labels: Paragon to paragons, Rogue Hero to rogue heroes."""
     words = name.lower().split(" ")
@@ -1259,7 +1317,7 @@ def story_page(story_slug, context):
     count = len(members)
 
     eyebrow = '<span class="kindlabel">Story</span><span class="eyebrow-note">{} character{}</span><a class="eyebrow-action" href="{}">All stories</a>'.format(count, "" if count == 1 else "s", escape(linker.page("stories")))
-    lines = ['<section class="story-head"><div class="eyebrow">{}</div><h1 class="story-title">{}</h1></section>'.format(eyebrow, escape(story["name"]))]
+    lines = ['<section class="story-head"><div class="eyebrow">{}</div><h1 class="story-title">{}</h1>{}</section>'.format(eyebrow, escape(story["name"]), outside_links_html(story_outside_links(story["name"], context["story_links"])))]
     lines.append('<div class="story-layout">')
 
     lines.append('<section class="panel story-cast"><h2>Characters</h2><p class="sub">Ranked by relative size, how far each character sits from the centre of character space, where 100 is the largest of the {:,}.</p><ol class="cast">'.format(computed["character_count"]))
@@ -1518,6 +1576,7 @@ def main():
         "archetype_codes": archetype_codes,
         "story_count": len(set(person["story"] for person in people)),
         "stories": stories_of(people),
+        "story_links": json.loads(read_text("config", "story_links.json")),
         "offline": arguments.offline,
         "standalone": arguments.standalone,
         "version_line": "Telegnomics build {}, {}. Archetypes by the tiered method (in development); version 1 by method 500.".format(BUILD_VERSION, datetime.date.today().isoformat()),
