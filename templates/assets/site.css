@@ -959,3 +959,6 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .parts.inline .part:first-child { padding-left: 8px; }
 .parts.inline .part:last-child { padding-right: 8px; }
 .parts.inline .part:only-child { padding-left: 8px; padding-right: 8px; }
+
+/* Essential dimensions index: the note under each group's heading */
+.group > .group-note { margin: 0 0 10px; max-width: 70ch; }

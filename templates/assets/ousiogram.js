@@ -242,7 +242,6 @@
   // ---- "Change plane" pop-up and "Random story" ----
 
   var planeButton = document.getElementById("plane-button");
-  var planeCurrent = document.getElementById("plane-current");
   var popup = document.getElementById("plane-popup");
 
   function planeName(plane) {
@@ -872,7 +871,7 @@
     enterUpsideDown(spec.dnd);
     root.classList.toggle("upside", spec.dnd);
     drawSelector();
-    planeCurrent.textContent = planeName(currentPlane);
+    planeButton.setAttribute("aria-label", "Change plane (now " + planeName(currentPlane) + ")");
     drawLabels(spec);
     drawPlot(spec);
   }

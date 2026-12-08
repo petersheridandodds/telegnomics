@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "071"
+BUILD_VERSION = "072"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1266,22 +1266,43 @@ def archetypes_index(context):
     return {"title": "Archetypes", "description": "All archetypes and archetype combinations in the archetypome.", "content": "\n".join(lines), "footer_links": [("PDF index card", CARD_BASE + "archetypes-" + context["suffix"] + ".pdf")]}
 
 
+DIMENSION_INDEX_SECTIONS = [
+    ("Primary Archetypes", 1, 3, "The three strongest dimensions; each end is a named archetype."),
+    ("Secondary Archetypes", 4, 6, "Each end is a named archetype."),
+    ("Essential Dimensions with Complex Semantic Differentials", 7, 11, "Not archetypes and not named: each end is given by the three traits most aligned with it, read as or."),
+    ("Unimportant and Increasingly Irrelevant Essential Dimensions", 12, None, "Each end lists only the three traits most aligned with it. Past 11, each dimension carries at most {top}% of the variance, and their words say less and less about any character."),
+]
+
+
 def dimensions_index(context):
     computed = context["computed"]
     linker = context["linker"]
     total = context["dimension_count"]
-    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Essential dimensions</h1><p>All {} dimensions of the singular value decomposition of the character-trait ratings, strongest first. The first six are the archetype dimensions and together carry {}% of the variance; the first 11 carry {}%. The number beside each is its own share.</p></section>'.format(total, number(100 * computed["variance"][:6].sum()), number(100 * computed["variance"][:11].sum()))]
+    variance = computed["variance"]
+    components = computed["character_components"]
+    # a character's lead dimension: the one where its component is largest in size
+    lead = np.argmax(components ** 2, axis=1) + 1
+    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Essential dimensions</h1><p>All {} dimensions of the singular value decomposition of the character-trait ratings, strongest first, in four groups. The number beside each dimension is its share of the variance. A character’s lead dimension is the one on which its component is largest.</p></section>'.format(total)]
     lines.append(filter_bar("Find a dimension by number or word"))
-    lines.append('<div class="groups"><section class="group" data-group><ul class="entries">')
-    for index in range(1, total + 1):
-        dimension = context["dimensions"][index - 1]
-        if index <= 6:
-            text = "{} ⇔ {}".format(dimension["negative"]["name"], dimension["positive"]["name"])
-        else:
-            text = "{} ⇔ {}".format("/".join(dimension["negative"]["words"]), "/".join(dimension["positive"]["words"]))
-        search = "{} {}".format(index, text).lower()
-        lines.append('<li data-search="{}"><a href="{}"><span><b>{}.</b> {}</span><span class="meta">{}%</span></a></li>'.format(escape(search), escape(linker.page("dimensions", "{:03d}".format(index))), index, escape(text), "{:.3g}".format(100 * computed["variance"][index - 1])))
-    lines.append("</ul></section></div>")
+    lines.append('<div class="groups">')
+    for title, first, last, note in DIMENSION_INDEX_SECTIONS:
+        last = total if last is None else min(last, total)
+        share = 100 * variance[first - 1:last].sum()
+        leaders = int(np.sum((lead >= first) & (lead <= last)))
+        span = "Dimensions {} to {}".format(first, last)
+        facts = "{}. Variance explained: {}% in total. Lead dimension for {:,} of {:,} characters.".format(span, number(share), leaders, len(lead))
+        note = note.format(top="{:.2g}".format(100 * variance[first - 1]))
+        lines.append('<section class="group" data-group><h2>{}<span class="count">{}</span></h2><p class="sub group-note">{} {}</p><ul class="entries">'.format(escape(title), last - first + 1, facts, escape(note)))
+        for index in range(first, last + 1):
+            dimension = context["dimensions"][index - 1]
+            if index <= 6:
+                text = "{} ⇔ {}".format(dimension["negative"]["name"], dimension["positive"]["name"])
+            else:
+                text = "{} ⇔ {}".format("/".join(dimension["negative"]["words"]), "/".join(dimension["positive"]["words"]))
+            search = "{} {}".format(index, text).lower()
+            lines.append('<li data-search="{}"><a href="{}"><span><b>{}.</b> {}</span><span class="meta">{}%</span></a></li>'.format(escape(search), escape(linker.page("dimensions", "{:03d}".format(index))), index, escape(text), "{:.3g}".format(100 * variance[index - 1])))
+        lines.append("</ul></section>")
+    lines.append("</div>")
     return {"title": "Essential dimensions", "description": "All essential dimensions of character space.", "content": "\n".join(lines), "footer_links": []}
 
 
@@ -1505,7 +1526,7 @@ def story_page(story_slug, context):
         '<section class="panel story-ousiogram">'
         '<div class="og-head"><h2>Ousiogram</h2>'
         '<div class="plane-chooser">'
-        '<button type="button" class="smallbutton plane-button" id="plane-button" aria-expanded="false" aria-controls="plane-popup">Change plane <span class="plane-current" id="plane-current">1–2</span></button>'
+        '<button type="button" class="smallbutton plane-button" id="plane-button" aria-expanded="false" aria-controls="plane-popup">Change plane</button>'
         '<button type="button" class="smallbutton" id="story-random">Random story</button>'
         '<div class="plane-popup" id="plane-popup" hidden><span class="plane-title">Planes: across–up</span><div class="plane-selector" id="plane-selector" role="group" aria-label="Choose a plane"></div></div>'
         '</div></div>'
