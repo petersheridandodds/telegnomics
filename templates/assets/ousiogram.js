@@ -487,8 +487,9 @@
       var group = make("g", { class: "og-member", "data-member": position }, layer);
       var link = make("a", { href: member.href }, group);
       var line = make("line", { class: "og-leader" }, link);
-      var box = make("rect", { class: "og-box", rx: 3 }, link);
-      var label = make("text", { class: "og-name", "font-size": fontSize }, link);
+      var tag = make("g", { class: "og-tag" }, link);
+      var box = make("rect", { class: "og-box", rx: 3 }, tag);
+      var label = make("text", { class: "og-name", "font-size": fontSize }, tag);
       var distance = Math.round(Math.sqrt(across * across + up * up));
       if (byRank) {
         label.textContent = String(position + 1);
@@ -500,6 +501,7 @@
       var height = fontSize + 6;
       return {
         group: group,
+        tag: tag,
         line: line,
         box: box,
         label: label,
@@ -539,10 +541,39 @@
       }
     });
     // dots sit above every label so none is hidden
-    var dots = make("g", { class: "og-dots" + (animatePlane ? " arrive" : "") }, svg);
+    var dots = make("g", { class: "og-dots" }, svg);
     members.forEach(function (member, position) {
       var link = make("a", { href: member.href }, dots);
-      make("circle", { class: "og-dot", "data-member": position, cx: member.px.toFixed(1), cy: member.py.toFixed(1), r: narrow ? 4 : 5 }, link);
+      member.dot = make("circle", { class: "og-dot", "data-member": position, cx: member.px.toFixed(1), cy: member.py.toFixed(1), r: narrow ? 4 : 5 }, link);
+    });
+
+    // On a change of plane, each name and dot starts where it was and glides
+    // to its new place with the grey points; the leader lines return after.
+    if (animatePlane) {
+      members.forEach(function (member, position) {
+        var before = previousPlaces[position];
+        if (!before) {
+          return;
+        }
+        slide(member.tag, before.cx - member.cx, before.cy - member.cy);
+        slide(member.dot, before.px - member.px, before.py - member.py);
+      });
+      members.forEach(function (member) {
+        // reading the style commits the starting place before the release
+        void window.getComputedStyle(member.tag).transform;
+        void window.getComputedStyle(member.dot).transform;
+      });
+      window.requestAnimationFrame(function () {
+        members.forEach(function (member) {
+          member.tag.style.transition = "";
+          member.tag.style.transform = "";
+          member.dot.style.transition = "";
+          member.dot.style.transform = "";
+        });
+      });
+    }
+    previousPlaces = members.map(function (member) {
+      return { cx: member.cx, cy: member.cy, px: member.px, py: member.py };
     });
     drawRing(half, ringMiddle, cardinalFont, cornerFont);
     if (hot >= 0) {
@@ -556,6 +587,12 @@
   // change of plane moves each point (a CSS transition on its transform)
   // instead of replacing it. Resizing and the first draw place them at once.
   var pointsLayer = null;
+  var previousPlaces = [];
+
+  function slide(element, dx, dy) {
+    element.style.transition = "none";
+    element.style.transform = "translate(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px)";
+  }
   var pointCircles = [];
 
   function placePoints(spec, toX, toY, radius, animate) {

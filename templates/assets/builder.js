@@ -353,7 +353,7 @@
     return { tiers: result, floor: floor };
   }
 
-  function pills(members, secondary) {
+  function pills(members, extraClass) {
     var names = members.map(function (member) {
       return poleName(member.dimension, member.positive);
     });
@@ -361,7 +361,7 @@
       var blend = position + 1 < names.length ? ' style="--next: var(--' + cssName(names[position + 1]) + ')"' : "";
       return '<span class="part a-' + cssName(name) + '"' + blend + ">" + name + "</span>";
     }).join("");
-    return '<a class="parts" href="' + pageAddress("archetypes", slugFor(members)) + '">' + parts + "</a>";
+    return '<a class="parts' + (extraClass || "") + '" href="' + pageAddress("archetypes", slugFor(members)) + '">' + parts + "</a>";
   }
 
   // ---- drawing ----
@@ -417,10 +417,7 @@
       window.stackCapsules(archetypeLine);
     }
     var lines = result.tiers.map(function (tier, position) {
-      var names = tier.members.map(function (member) {
-        return poleName(member.dimension, member.positive);
-      }).join("-");
-      return "<span>Tier " + (position + 1) + ": " + names + " energy <b>" + (100 * tier.energy).toFixed(1) + "%</b>" + (tier.aboveFloor ? "" : ", below the floor") + "</span>";
+      return "<span>Tier " + (position + 1) + ": " + pills(tier.members, " inline") + " energy <b>" + (100 * tier.energy).toFixed(1) + "%</b>" + (tier.aboveFloor ? "" : ", below the floor") + "</span>";
     });
     lines.push("<span>Floor (largest energy outside the six): " + (100 * result.floor).toFixed(1) + "%</span>");
     advancedLine.innerHTML = '<div class="tierlist">' + lines.join("") + "</div>";

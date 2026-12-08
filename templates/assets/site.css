@@ -768,15 +768,17 @@ details.more .rows { margin-top: 6px; }
 .d20-front { fill: #9a9a9a; }
 .d20-edge { fill: none; stroke: #111; stroke-width: 2.5; stroke-linejoin: round; }
 
-.plane-chooser { position: relative; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.og-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.og-head h2 { margin: 0; }
+.og-caption { margin-top: 10px; }
+.plane-chooser { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
 .plane-current { font-weight: 600; margin-left: 4px; }
 .plane-button[aria-expanded="true"] { background: var(--ink); color: var(--surface); }
-/* the selector opens upward, over the plot, centred on the buttons */
+/* the selector drops down over the plot, from the buttons' right edge */
 .plane-popup {
   position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(100% + 8px);
+  right: 0;
   z-index: 20;
   display: grid;
   justify-items: center;
@@ -826,11 +828,12 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 /* all characters as small points; they glide when the plane changes */
 .og-point { fill: var(--muted); opacity: 0.38; transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1); }
 .og-points.still .og-point { transition: none; }
-.og-members.arrive, .og-dots.arrive { animation: og-arrive 0.35s ease-out 0.6s both; }
+.og-tag, .og-dot { transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1); }
+.og-members.arrive .og-leader { animation: og-arrive 0.3s ease-out 0.75s both; }
 @keyframes og-arrive { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .og-point { transition: none; }
-  .og-members.arrive, .og-dots.arrive { animation: none; }
+  .og-point, .og-tag, .og-dot { transition: none; }
+  .og-members.arrive .og-leader { animation: none; }
 }
 
 /* long lists: all rows on wide screens; the first 12 on phones, with a button */
@@ -940,3 +943,18 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 }
 .parts.stacked .part:first-child { border-top-width: var(--edge); border-radius: 0.9em 0.9em 0 0; padding-top: 0.3em; }
 .parts.stacked .part:last-child { border-bottom-width: var(--edge); border-radius: 0 0 0.9em 0.9em; padding-bottom: 0.35em; }
+
+/* A small capsule inside a line of text ("Also close to", tier lines,
+   archetype word lists): same segments and blends, sized to the text. */
+.parts.inline { flex-wrap: nowrap; vertical-align: middle; margin: 1px 0; }
+.parts.inline .part, .parts.inline .part:first-child, .parts.inline .part:last-child {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--ink);
+  padding-top: 1px;
+  padding-bottom: 2px;
+  --edge: 1.5px;
+}
+.parts.inline .part:first-child { padding-left: 8px; }
+.parts.inline .part:last-child { padding-right: 8px; }
+.parts.inline .part:only-child { padding-left: 8px; padding-right: 8px; }

@@ -483,7 +483,7 @@ document.addEventListener("click", function (event) {
 // redraws its archetype.
 (function () {
   function stack(scope) {
-    var capsules = (scope || document).querySelectorAll(".parts");
+    var capsules = (scope || document).querySelectorAll(".parts:not(.inline)");
     for (var index = 0; index < capsules.length; index++) {
       var capsule = capsules[index];
       capsule.classList.remove("stacked");

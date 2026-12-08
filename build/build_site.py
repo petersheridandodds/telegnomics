@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "069"
+BUILD_VERSION = "070"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -377,18 +377,20 @@ def joined_pills(names):
     return "".join(pieces)
 
 
-def inline_label(code, cosine_row=None):
-    """Plain label with colour dots, for lists."""
+def inline_label(code, cosine_row=None, linker=None):
+    """A small capsule that sits in a line of text, linked to the archetype's
+    page when a linker is given. Code 0 is the non-archetype."""
+    if not code:
+        return '<span class="parts inline"><span class="part none">Non-archetype</span></span>'
     members = code_members(code)
     if cosine_row is not None:
         ordered = sorted(members.items(), key=lambda item: cosine_row[item[0]] ** 2)
     else:
         ordered = sorted(members.items(), key=lambda item: -item[0])
-    pieces = []
-    for dimension, digit in ordered:
-        name = assignment.pole_name(dimension, digit)
-        pieces.append('<span class="a-{}"><span class="swatch"></span>{}</span>'.format(css_name(name), escape(name)))
-    return '<span class="inline-parts">' + " ".join(pieces) + "</span>"
+    pills = joined_pills([assignment.pole_name(dimension, digit) for dimension, digit in ordered])
+    if linker is None:
+        return '<span class="parts inline">' + pills + "</span>"
+    return '<a class="parts inline" href="{}">{}</a>'.format(escape(linker.page("archetypes", archetype_slug(code))), pills)
 
 
 # Every profile is grouped the same way: three primary archetype dimensions,
@@ -614,8 +616,7 @@ def character_page(index, context):
         near = int(robustness["dominant_adjacent_code"])
         share = float(robustness["dominant_adjacent_share"])
         if share >= ADJACENT_SHARE_SHOWN:
-            near_text = inline_label(near, cosine_row) if near else "non-archetype"
-            archetype.append('<div class="near">Also close to <b>{}</b> <span class="adv">({}% of resamples)</span></div>'.format(near_text, number(100 * share, 0)))
+            archetype.append('<div class="near">Also close to {} <span class="adv">({}% of resamples)</span></div>'.format(inline_label(near, cosine_row, linker), number(100 * share, 0)))
 
     measures = []
     if dominant:
@@ -632,7 +633,7 @@ def character_page(index, context):
             borderline = assignment.BORDERLINE_LOW <= tier["step"] <= assignment.BORDERLINE_HIGH
             step = ", step to next {}{}".format(number(tier["step"], 2), " (borderline)" if borderline else "")
         floor = "" if tier["above_floor"] else ", below the floor"
-        tier_lines.append("<span>Tier {}: {} energy <b>{}%</b>{}{}</span>".format(position + 1, inline_label(tier["code"], cosine_row), number(100 * tier["energy"]), step, floor))
+        tier_lines.append("<span>Tier {}: {} energy <b>{}%</b>{}{}</span>".format(position + 1, inline_label(tier["code"], cosine_row, linker), number(100 * tier["energy"]), step, floor))
     tier_lines.append("<span>Floor (largest energy outside the six): {}%</span>".format(number(100 * outside)))
     advanced.append('<div class="tierlist">' + "".join(tier_lines) + "</div>")
     v1 = int(computed["v1_codes"][index])
@@ -640,17 +641,16 @@ def character_page(index, context):
     if v1:
         ratio = computed["v1_ratios"][index]
         strength = "major" if ratio >= MAJOR_RATIO else ("minor" if ratio >= MINOR_RATIO else "weak")
-        v1_lines.append('<span><a href="{}">{}</a>, {}, ratio <b>{}</b>, rank {} of {}{}</span>'.format(escape(linker.page("archetypes", archetype_slug(v1))), escape(assignment.ordered_label(v1, cosine_row)), strength, number(ratio), computed["v1_rank"][index], total, context["steppers"]["ratio"][index]))
+        v1_lines.append('<span>{}, {}, ratio <b>{}</b>, rank {} of {}{}</span>'.format(inline_label(v1, cosine_row, linker), strength, number(ratio), computed["v1_rank"][index], total, context["steppers"]["ratio"][index]))
         v1_lines.append("<span>Component {}, energy {}%</span>".format(number(computed["v1_component"][index]), number(computed["v1_energy"][index])))
     else:
-        v1_lines.append("<span>Non-archetype</span>")
+        v1_lines.append("<span>{}</span>".format(inline_label(0)))
     if robustness is not None:
         v1_lines.append("<span>Agreement {}%</span>".format(number(100 * float(robustness["v1_agreement"]), 0)))
         near = int(robustness["v1_adjacent_code"])
         share = float(robustness["v1_adjacent_share"])
         if share >= ADJACENT_SHARE_SHOWN:
-            near_text = escape(assignment.ordered_label(near, cosine_row)) if near else "non-archetype"
-            v1_lines.append("<span>Also close to {} ({}%)</span>".format(near_text, number(100 * share, 0)))
+            v1_lines.append("<span>Also close to {} ({}%)</span>".format(inline_label(near, cosine_row, linker), number(100 * share, 0)))
     advanced.append('<div class="v1">' + "".join(v1_lines) + "</div>")
 
     trait_rows = []
@@ -795,12 +795,13 @@ def archetype_page(code, context):
     word_lines = []
     for (dimension, digit), name in zip(ordered, names):
         words = context["dimensions"][dimension]["positive" if digit == 1 else "negative"]["words"]
-        word_lines.append('<span class="a-{}"><span class="swatch"></span><b>{}</b>: {}</span>'.format(css_name(name), escape(name), or_words(words)))
+        single = '<a class="parts inline" href="{}"><span class="part a-{}">{}</span></a>'.format(escape(linker.page("archetypes", name.replace(" ", "-"))), css_name(name), escape(name))
+        word_lines.append("<span>{}: {}</span>".format(single, or_words(words)))
     archetype.append('<div class="tierlist">' + "".join(word_lines) + "</div>")
     if len(dominant_members) == 1:
-        facts = ["<b>1</b> character has it as their archetype"]
+        facts = ["<b>1</b> character has this archetype"]
     else:
-        facts = ["<b>{}</b> characters have it as their archetype".format(len(dominant_members))]
+        facts = ["<b>{}</b> characters have this archetype".format(len(dominant_members))]
     if len(secondary_members):
         facts.append("<b>{}</b> more as their sub-archetype".format(len(secondary_members)))
     if size <= 3:
@@ -1501,15 +1502,16 @@ def story_page(story_slug, context):
     lines.append("</ol></section>")
 
     lines.append(
-        '<section class="panel story-ousiogram"><h2>Ousiogram</h2>'
-        '<p class="sub" id="og-caption"></p>'
-        '<div class="ousiogram" id="ousiogram"><div class="og-plot"><svg id="og-svg" role="img" aria-label="Ousiogram"></svg></div></div>'
-        '<div class="og-easter" id="og-easter" hidden>{d20}<p>D&amp;D’s alignment chart is in the Upside Down of the Archetypome</p></div>'
+        '<section class="panel story-ousiogram">'
+        '<div class="og-head"><h2>Ousiogram</h2>'
         '<div class="plane-chooser">'
         '<button type="button" class="smallbutton plane-button" id="plane-button" aria-expanded="false" aria-controls="plane-popup">Change plane <span class="plane-current" id="plane-current">1–2</span></button>'
         '<button type="button" class="smallbutton" id="story-random">Random story</button>'
         '<div class="plane-popup" id="plane-popup" hidden><span class="plane-title">Planes: across–up</span><div class="plane-selector" id="plane-selector" role="group" aria-label="Choose a plane"></div></div>'
-        '</div>'
+        '</div></div>'
+        '<div class="ousiogram" id="ousiogram"><div class="og-plot"><svg id="og-svg" role="img" aria-label="Ousiogram"></svg></div></div>'
+        '<p class="sub og-caption" id="og-caption"></p>'
+        '<div class="og-easter" id="og-easter" hidden>{d20}<p>D&amp;D’s alignment chart is in the Upside Down of the Archetypome</p></div>'
         "</section>".format(d20=D20_ICON)
     )
     lines.append("</div>")
