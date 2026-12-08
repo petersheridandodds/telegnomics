@@ -976,3 +976,7 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .brand.stacked { display: inline-flex; flex-direction: column; line-height: 1.05; }
 .brand.stacked .brand-over { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
 .brand.stacked .brand-main { font-size: 19px; }
+
+/* Traits index rows: one line each */
+.trait-list .who { font-weight: 500; }
+.trait-list a { grid-template-rows: auto; }

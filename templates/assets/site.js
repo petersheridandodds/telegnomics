@@ -227,85 +227,105 @@ document.addEventListener("click", function (event) {
   }
 });
 
-// Characters index: sort by overall strength, archetype strength, name, or
-// story, either way round. The order is kept in the address (?sort=, ?reverse=1).
+// Sortable indexes. Characters: overall strength, archetype strength, name,
+// or story. Traits: magnitude or alphabetical. Either way round; the order is
+// kept in the address (?sort=, ?reverse=1).
 (function () {
   "use strict";
-  var list = document.getElementById("character-list");
-  var select = document.getElementById("character-sort");
-  var reverse = document.getElementById("character-reverse");
-  if (!list || !select || !reverse) {
-    return;
-  }
-  var note = document.getElementById("sort-note");
-  var items = Array.prototype.slice.call(list.children);
-  var notes = {
-    size: "Overall strength: how far each character sits from the centre of character space, where 100 is the largest.",
-    archetype: "Archetype strength: the size of each character along its archetype, from 0 for a non-archetype.",
-    name: "Alphabetical by first name.",
-    story: "By story, then by overall strength within each story.",
-  };
-  var reversed = false;
-  try {
-    var parameters = new URL(window.location.href).searchParams;
-    if (notes[parameters.get("sort")]) {
-      select.value = parameters.get("sort");
+  var setups = [
+    {
+      list: "character-list",
+      select: "character-sort",
+      reverse: "character-reverse",
+      notes: {
+        size: "Overall strength: how far each character sits from the centre of character space, where 100 is the largest.",
+        archetype: "Archetype strength: the size of each character along its archetype, from 0 for a non-archetype.",
+        name: "Alphabetical by first name.",
+        story: "By story, then by overall strength within each story.",
+      },
+    },
+    {
+      list: "trait-list",
+      select: "trait-sort",
+      reverse: "trait-reverse",
+      notes: {
+        size: "Magnitude: the size of each trait pair in character space, where 100 is the largest.",
+        name: "Alphabetical by the left-hand end of each pair.",
+      },
+    },
+  ];
+  setups.forEach(function (setup) {
+    var list = document.getElementById(setup.list);
+    var select = document.getElementById(setup.select);
+    var reverse = document.getElementById(setup.reverse);
+    if (!list || !select || !reverse) {
+      return;
     }
-    reversed = parameters.get("reverse") === "1";
-  } catch (error) {
-    // keep the defaults
-  }
-  function number(item, key) {
-    return parseFloat(item.getAttribute("data-" + key));
-  }
-  function compare(first, second) {
-    var key = select.value;
-    var result;
-    if (key === "name") {
-      result = first.getAttribute("data-name").localeCompare(second.getAttribute("data-name"));
-    } else if (key === "story") {
-      result = first.getAttribute("data-story").localeCompare(second.getAttribute("data-story")) || number(second, "size") - number(first, "size");
-    } else {
-      result = number(second, key) - number(first, key);
-    }
-    return reversed ? -result : result;
-  }
-  function apply() {
-    items.sort(compare);
-    var key = select.value;
-    items.forEach(function (item, position) {
-      item.querySelector(".rank").textContent = position + 1;
-      var shown = key === "archetype" ? number(item, "archetype") : number(item, "size");
-      item.querySelector(".strength").textContent = Math.round(shown);
-      list.appendChild(item);
-    });
-    reverse.setAttribute("aria-pressed", reversed ? "true" : "false");
-    if (note) {
-      note.textContent = notes[key] + (reversed ? " Reversed." : "");
-    }
+    var note = document.getElementById("sort-note");
+    var items = Array.prototype.slice.call(list.children);
+    var notes = setup.notes;
+    var reversed = false;
     try {
-      var address = new URL(window.location.href);
-      if (key === "size") {
-        address.searchParams.delete("sort");
-      } else {
-        address.searchParams.set("sort", key);
+      var parameters = new URL(window.location.href).searchParams;
+      if (notes[parameters.get("sort")]) {
+        select.value = parameters.get("sort");
       }
-      if (reversed) {
-        address.searchParams.set("reverse", "1");
-      } else {
-        address.searchParams.delete("reverse");
-      }
-      window.history.replaceState(null, "", address.toString());
+      reversed = parameters.get("reverse") === "1";
     } catch (error) {
-      // the address cannot always be rewritten; the order still changes
+      // keep the defaults
     }
-  }
-  select.addEventListener("change", apply);
-  reverse.addEventListener("click", function () {
-    reversed = !reversed;
+    function number(item, key) {
+      return parseFloat(item.getAttribute("data-" + key));
+    }
+    function compare(first, second) {
+      var key = select.value;
+      var result;
+      if (key === "name") {
+        result = first.getAttribute("data-name").localeCompare(second.getAttribute("data-name"));
+      } else if (key === "story") {
+        result = first.getAttribute("data-story").localeCompare(second.getAttribute("data-story")) || number(second, "size") - number(first, "size");
+      } else {
+        result = number(second, key) - number(first, key);
+      }
+      return reversed ? -result : result;
+    }
+    function apply() {
+      items.sort(compare);
+      var key = select.value;
+      items.forEach(function (item, position) {
+        item.querySelector(".rank").textContent = position + 1;
+        var shown = key === "archetype" ? number(item, "archetype") : number(item, "size");
+        item.querySelector(".strength").textContent = Math.round(shown);
+        list.appendChild(item);
+      });
+      reverse.setAttribute("aria-pressed", reversed ? "true" : "false");
+      if (note) {
+        note.textContent = notes[key] + (reversed ? " Reversed." : "");
+      }
+      try {
+        var address = new URL(window.location.href);
+        if (key === "size") {
+          address.searchParams.delete("sort");
+        } else {
+          address.searchParams.set("sort", key);
+        }
+        if (reversed) {
+          address.searchParams.set("reverse", "1");
+        } else {
+          address.searchParams.delete("reverse");
+        }
+        window.history.replaceState(null, "", address.toString());
+      } catch (error) {
+        // the address cannot always be rewritten; the order still changes
+      }
+    }
+    select.addEventListener("change", apply);
+    reverse.addEventListener("click", function () {
+      reversed = !reversed;
+      apply();
+    });
     apply();
   });
-  apply();
 })();
 
 // Stories index: sort by title, cast size, strongest character, or average

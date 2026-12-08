@@ -41,7 +41,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "076"
+BUILD_VERSION = "077"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1221,15 +1221,40 @@ def characters_index(context):
     return {"title": "Characters", "description": "All characters in the archetypome.", "content": "\n".join(lines), "footer_links": []}
 
 def traits_index(context):
+    """All trait pairs in one list, sortable in the browser: by magnitude
+    (default, largest first) or alphabetically, either way round."""
     traits = context["trait_people"]
+    computed = context["computed"]
     linker = context["linker"]
     lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Traits</h1><p>{} trait pairs. Every character was rated on where they sit between the two ends of each pair.</p></section>'.format(len(traits))]
-    lines.append(filter_bar("Find a trait"))
-    lines.append('<div class="groups"><section class="group" data-group><ul class="entries">')
-    for trait in sorted(traits, key=lambda item: item["left"].lower()):
+    lines.append(
+        '<div class="filterbar sortbar">'
+        '<input type="search" id="filter" placeholder="Find a trait" aria-label="Find a trait" autocomplete="off">'
+        '<label class="sort-label">Order <select id="trait-sort">'
+        '<option value="size">Magnitude</option>'
+        '<option value="name">Alphabetical</option>'
+        "</select></label>"
+        '<button type="button" class="smallbutton" id="trait-reverse" aria-pressed="false">Reverse</button>'
+        '<span id="filter-count"></span></div>'
+    )
+    lines.append('<p class="sub sort-note" id="sort-note"></p>')
+    lines.append('<ol class="character-list trait-list" id="trait-list">')
+    order = np.argsort(-computed["trait_relative"], kind="stable")
+    for index in order:
+        trait = traits[index]
         search = (trait["left"] + " " + trait["right"]).lower()
-        lines.append('<li data-search="{}"><a href="{}"><span>{} ⇔ {}</span></a></li>'.format(escape(search), escape(linker.page("traits", trait["slug"])), escape(trait["left"]), escape(trait["right"])))
-    lines.append("</ul></section></div>")
+        lines.append(
+            '<li data-search="{search}" data-name="{name_key}" data-size="{size:.3f}">'
+            '<a href="{href}"><span class="rank"></span><span class="who">{left} ⇔ {right}</span><span class="strength"></span></a></li>'.format(
+                search=escape(search),
+                name_key=escape((trait["left"] + " " + trait["right"]).lower()),
+                size=100 * computed["trait_relative"][index],
+                href=escape(linker.page("traits", trait["slug"])),
+                left=escape(trait["left"]),
+                right=escape(trait["right"]),
+            )
+        )
+    lines.append("</ol>")
     return {"title": "Traits", "description": "All trait pairs in the archetypome.", "content": "\n".join(lines), "footer_links": []}
 
 
