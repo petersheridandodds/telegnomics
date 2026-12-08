@@ -123,9 +123,38 @@
     });
   }
 
-  // Random page of the same kind.
+  // Random page of the same kind. From one story to another, the ousiogram's
+  // plane (?plane=) comes along, so the same view opens on the next story.
   var randomButton = document.getElementById("random-button");
   var catalog = window.TELEGNOMICS_CATALOG || null;
+  function goRandom(targetKind) {
+    var slugs = catalog[targetKind];
+    var here = window.location.pathname.split("/").filter(function (part) {
+      return part && part !== "index.html";
+    }).pop();
+    var slug = here;
+    while (slug === here && slugs.length > 1) {
+      slug = slugs[Math.floor(Math.random() * slugs.length)];
+    }
+    var target = root + "archetypome/" + targetKind + "/" + slug + "/";
+    if (offline) {
+      target += "index.html";
+    }
+    if (targetKind === "stories" && kind === "stories") {
+      try {
+        var plane = new URL(window.location.href).searchParams.get("plane");
+        if (plane) {
+          target += "?plane=" + encodeURIComponent(plane);
+        }
+      } catch (error) {
+        // no plane to carry over
+      }
+    }
+    window.location.href = target;
+  }
+  if (catalog && catalog.stories) {
+    window.telegnomicsRandom = goRandom;
+  }
   if (randomButton) {
     if (!catalog || !catalog[kind] || !catalog[kind].length) {
       kind = "characters";
@@ -135,13 +164,7 @@
     } else {
       randomButton.textContent = "Random " + catalog.labels[kind];
       randomButton.addEventListener("click", function () {
-        var slugs = catalog[kind];
-        var slug = slugs[Math.floor(Math.random() * slugs.length)];
-        var target = root + "archetypome/" + kind + "/" + slug + "/";
-        if (offline) {
-          target += "index.html";
-        }
-        window.location.href = target;
+        goRandom(kind);
       });
     }
   }

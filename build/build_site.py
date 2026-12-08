@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "068"
+BUILD_VERSION = "069"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1505,7 +1505,11 @@ def story_page(story_slug, context):
         '<p class="sub" id="og-caption"></p>'
         '<div class="ousiogram" id="ousiogram"><div class="og-plot"><svg id="og-svg" role="img" aria-label="Ousiogram"></svg></div></div>'
         '<div class="og-easter" id="og-easter" hidden>{d20}<p>D&amp;D’s alignment chart is in the Upside Down of the Archetypome</p></div>'
-        '<div class="plane-chooser"><span class="plane-title">Planes</span><div class="plane-selector" id="plane-selector" role="group" aria-label="Choose a plane"></div></div>'
+        '<div class="plane-chooser">'
+        '<button type="button" class="smallbutton plane-button" id="plane-button" aria-expanded="false" aria-controls="plane-popup">Change plane <span class="plane-current" id="plane-current">1–2</span></button>'
+        '<button type="button" class="smallbutton" id="story-random">Random story</button>'
+        '<div class="plane-popup" id="plane-popup" hidden><span class="plane-title">Planes: across–up</span><div class="plane-selector" id="plane-selector" role="group" aria-label="Choose a plane"></div></div>'
+        '</div>'
         "</section>".format(d20=D20_ICON)
     )
     lines.append("</div>")

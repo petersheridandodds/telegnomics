@@ -1,13 +1,15 @@
 // Ousiogram for a story page.
 //
 // The plot shows one plane of archetype space: two of the six archetype
-// dimensions, one across and one up. The shaded squares are a 2-d histogram
-// of all base characters on that plane; the story's characters are the
-// points, labelled horizontally and pushed apart so names do not overlap.
+// dimensions, one across and one up. Every base character is a small grey
+// point; when the plane changes, the points glide to their new places. The
+// story's characters are the larger points, labelled horizontally and pushed
+// apart so names do not overlap.
 // Each label's number is the character's distance from the centre in the
 // plane (the length of its two components together).
 //
-// Planes are chosen with the selector matrix: cell "i–j" puts dimension i
+// Planes are chosen with the selector matrix, which opens from the "Change
+// plane" button: cell "i–j" puts dimension i
 // across and dimension j up. Cell 3–2 is D&D: dimension 3 across, dimension 2
 // up. From there, the down button goes to the Upside Down, where dimension 2
 // is flipped and the axes read as D&D's alignment chart: lawful and chaotic
@@ -234,7 +236,67 @@
       return;
     }
     setPlane(button.getAttribute("data-plane"));
+    closePopup();
   });
+
+  // ---- "Change plane" pop-up and "Random story" ----
+
+  var planeButton = document.getElementById("plane-button");
+  var planeCurrent = document.getElementById("plane-current");
+  var popup = document.getElementById("plane-popup");
+
+  function planeName(plane) {
+    if (plane === upsideDown) {
+      return "Upside Down";
+    }
+    if (plane === dndPlane) {
+      return "D&D";
+    }
+    return plane.replace("-", "–");
+  }
+
+  function openPopup() {
+    popup.hidden = false;
+    planeButton.setAttribute("aria-expanded", "true");
+    var here = selector.querySelector(".on, .here, .upside");
+    (here || selector.querySelector("button")).focus();
+  }
+
+  function closePopup() {
+    if (popup.hidden) {
+      return;
+    }
+    popup.hidden = true;
+    planeButton.setAttribute("aria-expanded", "false");
+  }
+
+  planeButton.addEventListener("click", function () {
+    if (popup.hidden) {
+      openPopup();
+    } else {
+      closePopup();
+    }
+  });
+  document.addEventListener("click", function (event) {
+    if (!popup.hidden && !popup.contains(event.target) && !planeButton.contains(event.target)) {
+      closePopup();
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !popup.hidden) {
+      closePopup();
+      planeButton.focus();
+    }
+  });
+
+  var randomStory = document.getElementById("story-random");
+  if (randomStory && window.telegnomicsRandom) {
+    randomStory.addEventListener("click", function () {
+      window.telegnomicsRandom("stories");
+    });
+  } else if (randomStory) {
+    randomStory.hidden = true;
+  }
 
   // ---- pole and corner labels ----
 
@@ -304,13 +366,13 @@
       cornerEntry(corners.tr, 315),
     ];
     if (spec.dnd) {
-      caption.textContent = "The Upside Down: dimension 3 across as lawful ⇔ chaotic, dimension 2 flipped and up as evil ⇔ good. The shading shows where all " + characterCount.toLocaleString() + " characters fall, smoothed; the alternating wedges are the eight directions of the compass; each number is a character’s distance from the centre.";
+      caption.textContent = "The Upside Down: dimension 3 across as lawful ⇔ chaotic, dimension 2 flipped and up as evil ⇔ good. The grey points are all " + characterCount.toLocaleString() + " characters; the alternating wedges are the eight directions of the compass; each number is a character’s distance from the centre.";
     } else {
       var across = data.poles[spec.x][0] + " ⇔ " + data.poles[spec.x][1];
       var up = data.poles[spec.y][0] + " ⇔ " + data.poles[spec.y][1];
-      var text = "Dimension " + (spec.x + 1) + " across (" + across + "), dimension " + (spec.y + 1) + " up (" + up + "). The shading shows where all " + characterCount.toLocaleString() + " characters fall, smoothed; the alternating wedges are the eight directions of the compass; each number is a character’s distance from the centre.";
+      var text = "Dimension " + (spec.x + 1) + " across (" + across + "), dimension " + (spec.y + 1) + " up (" + up + "). The grey points are all " + characterCount.toLocaleString() + " characters; the alternating wedges are the eight directions of the compass; each number is a character’s distance from the centre.";
       if (currentPlane === dndPlane) {
-        text += " This is the D&D plane: ▼ in the selector goes down.";
+        text += " This is the D&D plane: ▼ under Change plane goes down.";
       }
       caption.textContent = text;
     }
@@ -373,7 +435,12 @@
     svg.setAttribute("viewBox", "0 0 " + size + " " + size);
     svg.setAttribute("width", size);
     svg.setAttribute("height", size);
-    svg.innerHTML = "";
+    // clear everything but the persistent layer of points
+    Array.prototype.slice.call(svg.childNodes).forEach(function (node) {
+      if (node !== pointsLayer) {
+        svg.removeChild(node);
+      }
+    });
     var half = size / 2;
     var cardinalFont = narrow ? 14 : 18;
     var cornerFont = cardinalFont;
@@ -390,10 +457,12 @@
     function toY(value) {
       return half - spec.ySign * value / fullScale * reach;
     }
-    make("circle", { cx: half, cy: half, r: reach.toFixed(1), class: "og-bound" }, svg);
+    var background = make("g", { class: "og-background" }, svg);
+    svg.insertBefore(background, svg.firstChild);
+    make("circle", { cx: half, cy: half, r: reach.toFixed(1), class: "og-bound" }, background);
 
     // the eight cones of the compass, alternating two shades
-    var cones = make("g", { class: "og-cones" }, svg);
+    var cones = make("g", { class: "og-cones" }, background);
     for (var cone = 0; cone < 8; cone += 1) {
       var middleAngle = cone * 45;
       var startPoint = polar(half, reach, middleAngle - 22.5);
@@ -404,14 +473,14 @@
       }, cones);
     }
 
-    // smoothed distribution of all characters
-    drawDensity(spec, half, reach, fullScale);
+    // every character, as a small point that moves when the plane changes
+    placePoints(spec, toX, toY, narrow ? 1.3 : 1.7, animatePlane);
 
     make("line", { x1: half - 14, y1: half, x2: half + 14, y2: half, class: "og-cross" }, svg);
     make("line", { x1: half, y1: half - 14, x2: half, y2: half + 14, class: "og-cross" }, svg);
 
     // the story's characters
-    var layer = make("g", { class: "og-members" }, svg);
+    var layer = make("g", { class: "og-members" + (animatePlane ? " arrive" : "") }, svg);
     var members = story.members.map(function (member, position) {
       var across = component(member.index, spec.x);
       var up = component(member.index, spec.y);
@@ -470,7 +539,7 @@
       }
     });
     // dots sit above every label so none is hidden
-    var dots = make("g", { class: "og-dots" }, svg);
+    var dots = make("g", { class: "og-dots" + (animatePlane ? " arrive" : "") }, svg);
     members.forEach(function (member, position) {
       var link = make("a", { href: member.href }, dots);
       make("circle", { class: "og-dot", "data-member": position, cx: member.px.toFixed(1), cy: member.py.toFixed(1), r: narrow ? 4 : 5 }, link);
@@ -481,114 +550,47 @@
     }
   }
 
-  // ---- smoothed distribution ----
+  // ---- all characters as points ----
 
-  // All characters are binned on a fine grid over the plane, then blurred
-  // with a Gaussian (two passes, across and up). The result is drawn as an
-  // image under the points: colour rises with density, and the faint edges
-  // fade out so the cones show through.
-  var densityCache = {};
-  var densityGrid = 160;
-  var densitySigma = 5;
+  // One circle per base character, made once and kept across redraws, so a
+  // change of plane moves each point (a CSS transition on its transform)
+  // instead of replacing it. Resizing and the first draw place them at once.
+  var pointsLayer = null;
+  var pointCircles = [];
 
-  function densityFor(spec) {
-    var key = spec.x + "-" + spec.y;
-    if (densityCache[key]) {
-      return densityCache[key];
-    }
-    var size = densityGrid;
-    var cellWidth = 200 / size;
-    var grid = new Float32Array(size * size);
-    for (var character = 0; character < characterCount; character += 1) {
-      var column = Math.floor((component(character, spec.x) + 100) / cellWidth);
-      var row = Math.floor((component(character, spec.y) + 100) / cellWidth);
-      if (column >= 0 && row >= 0 && column < size && row < size) {
-        grid[row * size + column] += 1;
+  function placePoints(spec, toX, toY, radius, animate) {
+    if (!pointsLayer) {
+      pointsLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      pointsLayer.setAttribute("class", "og-points still");
+      pointsLayer.setAttribute("aria-hidden", "true");
+      for (var index = 0; index < characterCount; index += 1) {
+        var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("class", "og-point");
+        circle.setAttribute("cx", "0");
+        circle.setAttribute("cy", "0");
+        pointsLayer.appendChild(circle);
+        pointCircles.push(circle);
       }
+      animate = false;
     }
-    var sigma = densitySigma / cellWidth;
-    var radius = Math.ceil(3 * sigma);
-    var kernel = [];
-    var total = 0;
-    for (var offset = -radius; offset <= radius; offset += 1) {
-      var weight = Math.exp(-offset * offset / (2 * sigma * sigma));
-      kernel.push(weight);
-      total += weight;
+    if (!pointsLayer.parentNode) {
+      svg.appendChild(pointsLayer);
     }
-    kernel = kernel.map(function (weight) {
-      return weight / total;
-    });
-    function blur(source, across) {
-      var result = new Float32Array(size * size);
-      for (var rowIndex = 0; rowIndex < size; rowIndex += 1) {
-        for (var columnIndex = 0; columnIndex < size; columnIndex += 1) {
-          var sum = 0;
-          for (var step = -radius; step <= radius; step += 1) {
-            var r = across ? rowIndex : rowIndex + step;
-            var c = across ? columnIndex + step : columnIndex;
-            if (r >= 0 && c >= 0 && r < size && c < size) {
-              sum += source[r * size + c] * kernel[step + radius];
-            }
-          }
-          result[rowIndex * size + columnIndex] = sum;
-        }
-      }
-      return result;
+    pointsLayer.classList.toggle("still", !animate);
+    for (var position = 0; position < characterCount; position += 1) {
+      var x = toX(component(position, spec.x));
+      var y = toY(component(position, spec.y));
+      pointCircles[position].setAttribute("r", radius);
+      pointCircles[position].style.transform = "translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px)";
     }
-    var smooth = blur(blur(grid, true), false);
-    var largest = 0;
-    for (var index = 0; index < smooth.length; index += 1) {
-      largest = Math.max(largest, smooth[index]);
+    if (!animate) {
+      // let the browser settle the new places before transitions return
+      void pointsLayer.getBoundingClientRect();
+      window.requestAnimationFrame(function () {
+        pointsLayer.classList.remove("still");
+      });
     }
-    densityCache[key] = { values: smooth, largest: largest };
-    return densityCache[key];
   }
-
-  function drawDensity(spec, half, reach, fullScale) {
-    var density = densityFor(spec);
-    var size = densityGrid;
-    var canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    var context = canvas.getContext("2d");
-    if (!context) {
-      return;
-    }
-    var image = context.createImageData(size, size);
-    var stops = [cssColour("--og-low"), cssColour("--og-mid"), cssColour("--og-high")].map(parseColour);
-    for (var row = 0; row < size; row += 1) {
-      // image rows run downward; plane rows run upward (or downward when flipped)
-      var planeRow = spec.ySign > 0 ? size - 1 - row : row;
-      for (var column = 0; column < size; column += 1) {
-        var value = density.values[planeRow * size + column] / density.largest;
-        var level = Math.sqrt(value);
-        var colour = ramp(stops, level).match(/\d+/g).map(Number);
-        var pixel = (row * size + column) * 4;
-        image.data[pixel] = colour[0];
-        image.data[pixel + 1] = colour[1];
-        image.data[pixel + 2] = colour[2];
-        image.data[pixel + 3] = Math.round(255 * Math.min(1, level / 0.22));
-      }
-    }
-    context.putImageData(image, 0, 0);
-    var extent = reach * 100 / fullScale;
-    var clipId = "og-clip-" + (ringCounter + 1);
-    var clip = make("clipPath", { id: clipId }, svg);
-    make("circle", { cx: half, cy: half, r: reach.toFixed(1) }, clip);
-    var picture = make("image", {
-      href: canvas.toDataURL("image/png"),
-      x: (half - extent).toFixed(1),
-      y: (half - extent).toFixed(1),
-      width: (2 * extent).toFixed(1),
-      height: (2 * extent).toFixed(1),
-      preserveAspectRatio: "none",
-      "clip-path": "url(#" + clipId + ")",
-      class: "og-density",
-    }, svg);
-    picture.appendChild(make("title", {})).textContent = "Where all " + characterCount.toLocaleString() + " characters fall, smoothed";
-  }
-
-  // ---- compass ring of axis labels ----
 
   function polar(centre, radius, degrees) {
     var radians = degrees * Math.PI / 180;
@@ -833,9 +835,12 @@
     enterUpsideDown(spec.dnd);
     root.classList.toggle("upside", spec.dnd);
     drawSelector();
+    planeCurrent.textContent = planeName(currentPlane);
     drawLabels(spec);
     drawPlot(spec);
   }
+
+  var animatePlane = false;
 
   function setPlane(plane) {
     if (!validPlane(plane)) {
@@ -843,7 +848,9 @@
     }
     currentPlane = plane;
     writePlane();
+    animatePlane = true;
     draw();
+    animatePlane = false;
   }
 
   var resizeTimer = null;

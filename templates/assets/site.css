@@ -768,7 +768,26 @@ details.more .rows { margin-top: 6px; }
 .d20-front { fill: #9a9a9a; }
 .d20-edge { fill: none; stroke: #111; stroke-width: 2.5; stroke-linejoin: round; }
 
-.plane-chooser { display: grid; justify-items: center; gap: 6px; margin-top: 14px; }
+.plane-chooser { position: relative; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.plane-current { font-weight: 600; margin-left: 4px; }
+.plane-button[aria-expanded="true"] { background: var(--ink); color: var(--surface); }
+/* the selector opens upward, over the plot, centred on the buttons */
+.plane-popup {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 14px 14px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+}
+.plane-popup[hidden] { display: none; }
 .plane-title { font-size: 13px; color: var(--muted); }
 .plane-selector { display: grid; grid-template-columns: repeat(6, 44px); grid-auto-rows: 44px; border: 1px solid var(--ink); }
 .plane-cell { font: inherit; font-size: 13px; border: 0; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); background: color-mix(in srgb, #4fb3e0 28%, var(--surface)); color: var(--ink); cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
@@ -804,7 +823,15 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 
 .og-cone.cardinal { fill: var(--og-cone-a); }
 .og-cone.intercardinal { fill: var(--og-cone-b); }
-.og-density { image-rendering: auto; }
+/* all characters as small points; they glide when the plane changes */
+.og-point { fill: var(--muted); opacity: 0.38; transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1); }
+.og-points.still .og-point { transition: none; }
+.og-members.arrive, .og-dots.arrive { animation: og-arrive 0.35s ease-out 0.6s both; }
+@keyframes og-arrive { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .og-point { transition: none; }
+  .og-members.arrive, .og-dots.arrive { animation: none; }
+}
 
 /* long lists: all rows on wide screens; the first 12 on phones, with a button */
 .show-all-rows { display: none; margin-top: 10px; }
@@ -913,4 +940,3 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 }
 .parts.stacked .part:first-child { border-top-width: var(--edge); border-radius: 0.9em 0.9em 0 0; padding-top: 0.3em; }
 .parts.stacked .part:last-child { border-bottom-width: var(--edge); border-radius: 0 0 0.9em 0.9em; padding-bottom: 0.35em; }
-.parts.stacked .part::after { content: none; }
