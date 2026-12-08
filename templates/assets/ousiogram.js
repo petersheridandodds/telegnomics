@@ -244,6 +244,17 @@
   var planeButton = document.getElementById("plane-button");
   var popup = document.getElementById("plane-popup");
 
+  var ogTitle = document.getElementById("og-title");
+
+  // Heading over the plot: "Ousiogram: Dimensions 3 vs 2", across then up.
+  function planeTitle(plane) {
+    if (plane === upsideDown) {
+      return "Ousiogram: The Upside Down";
+    }
+    var spec = planeSpec(plane);
+    return "Ousiogram: Dimensions " + (spec.x + 1) + " vs " + (spec.y + 1);
+  }
+
   function planeName(plane) {
     if (plane === upsideDown) {
       return "Upside Down";
@@ -872,6 +883,7 @@
     root.classList.toggle("upside", spec.dnd);
     drawSelector();
     planeButton.setAttribute("aria-label", "Change plane (now " + planeName(currentPlane) + ")");
+    ogTitle.textContent = planeTitle(currentPlane);
     drawLabels(spec);
     drawPlot(spec);
   }

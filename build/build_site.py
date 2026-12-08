@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "072"
+BUILD_VERSION = "073"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1524,7 +1524,7 @@ def story_page(story_slug, context):
 
     lines.append(
         '<section class="panel story-ousiogram">'
-        '<div class="og-head"><h2>Ousiogram</h2>'
+        '<div class="og-head"><h2 id="og-title">Ousiogram: Dimensions 1 vs 2</h2>'
         '<div class="plane-chooser">'
         '<button type="button" class="smallbutton plane-button" id="plane-button" aria-expanded="false" aria-controls="plane-popup">Change plane</button>'
         '<button type="button" class="smallbutton" id="story-random">Random story</button>'

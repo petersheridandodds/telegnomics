@@ -962,3 +962,12 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 
 /* Essential dimensions index: the note under each group's heading */
 .group > .group-note { margin: 0 0 10px; max-width: 70ch; }
+
+/* Phone: the ousiogram heading takes the full width, with Change plane and
+   Random story stacked beneath it, and the plane pop-up under them. */
+@media (max-width: 600px) {
+  .og-head { display: block; }
+  .og-head .plane-chooser { flex-direction: column; align-items: stretch; margin-top: 12px; }
+  .og-head .plane-chooser .smallbutton { width: 100%; }
+  .og-head .plane-popup { left: 50%; right: auto; transform: translateX(-50%); }
+}
