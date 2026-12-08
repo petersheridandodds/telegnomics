@@ -413,6 +413,9 @@
       }
     }
     archetypeLine.innerHTML = html;
+    if (window.stackCapsules) {
+      window.stackCapsules(archetypeLine);
+    }
     var lines = result.tiers.map(function (tier, position) {
       var names = tier.members.map(function (member) {
         return poleName(member.dimension, member.positive);

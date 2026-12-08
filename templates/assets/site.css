@@ -895,3 +895,22 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .entries .parts.small .part { font-size: 15px; padding-top: 1px; padding-bottom: 2px; }
 .entries .parts.small .part:first-child { padding-left: 10px; }
 .entries .parts.small .part:last-child { padding-right: 10px; }
+
+/* A capsule too long for its line stacks its archetypes, one per row, like
+   the stacked intercardinal labels on the ousiogram. The fill and outline
+   blend downward between rows; site.js adds .stacked only when the capsule
+   would otherwise wrap. */
+.parts.stacked { display: inline-flex; flex-direction: column; align-items: stretch; row-gap: 0; }
+.parts.stacked .part {
+  text-align: center;
+  border-width: 0 var(--edge);
+  border-radius: 0;
+  padding-left: 18px;
+  padding-right: 18px;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--hue) var(--fill), var(--surface)) calc(100% - var(--blend)), color-mix(in srgb, var(--next) var(--fill), var(--surface))) padding-box,
+    linear-gradient(to bottom, var(--hue) calc(100% - var(--blend)), var(--next)) border-box;
+}
+.parts.stacked .part:first-child { border-top-width: var(--edge); border-radius: 0.9em 0.9em 0 0; padding-top: 0.3em; }
+.parts.stacked .part:last-child { border-bottom-width: var(--edge); border-radius: 0 0 0.9em 0.9em; padding-bottom: 0.35em; }
+.parts.stacked .part::after { content: none; }

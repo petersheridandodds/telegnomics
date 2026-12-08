@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "067"
+BUILD_VERSION = "068"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -797,7 +797,10 @@ def archetype_page(code, context):
         words = context["dimensions"][dimension]["positive" if digit == 1 else "negative"]["words"]
         word_lines.append('<span class="a-{}"><span class="swatch"></span><b>{}</b>: {}</span>'.format(css_name(name), escape(name), or_words(words)))
     archetype.append('<div class="tierlist">' + "".join(word_lines) + "</div>")
-    facts = ["<b>{}</b> characters have it as their archetype".format(len(dominant_members))]
+    if len(dominant_members) == 1:
+        facts = ["<b>1</b> character has it as their archetype"]
+    else:
+        facts = ["<b>{}</b> characters have it as their archetype".format(len(dominant_members))]
     if len(secondary_members):
         facts.append("<b>{}</b> more as their sub-archetype".format(len(secondary_members)))
     if size <= 3:

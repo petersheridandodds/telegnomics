@@ -453,3 +453,35 @@ document.addEventListener("click", function (event) {
   apply();
   refilter();
 })();
+
+// Archetype capsules that would wrap onto a second line stack instead: one
+// archetype per row inside a single rounded capsule. Rechecked when the
+// window changes size; the builder calls window.stackCapsules after it
+// redraws its archetype.
+(function () {
+  function stack(scope) {
+    var capsules = (scope || document).querySelectorAll(".parts");
+    for (var index = 0; index < capsules.length; index++) {
+      var capsule = capsules[index];
+      capsule.classList.remove("stacked");
+      var first = capsule.firstElementChild;
+      var last = capsule.lastElementChild;
+      if (!first || first === last) {
+        continue;
+      }
+      if (last.offsetTop > first.offsetTop + 2) {
+        capsule.classList.add("stacked");
+      }
+    }
+  }
+  window.stackCapsules = stack;
+  var timer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { stack(document); }, 120);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { stack(document); });
+  }
+  stack(document);
+})();
