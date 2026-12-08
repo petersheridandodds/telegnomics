@@ -41,7 +41,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "074"
+BUILD_VERSION = "075"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1652,7 +1652,7 @@ def home_page(context):
     for kind, title, text in cards:
         lines.append('<a href="{}"><b>{}</b><span>{}</span></a>'.format(escape(linker.page(kind)), title, text))
     lines.append("</div>")
-    return {"title": "The Archetypome", "description": "Fictional characters in a six-dimensional space of archetypes.", "content": "\n".join(lines), "footer_links": []}
+    return {"title": "The Archetypome", "description": "Fictional characters in a six-dimensional space of archetypes.", "content": "\n".join(lines), "footer_links": [], "home": True}
 
 
 # ---------------------------------------------------------------------------
@@ -1701,6 +1701,10 @@ def render(page, kind, depth, context, shell, stylesheet, script, catalog):
         "address_mode": address_mode,
         "page_class": kind + "page" if kind else "indexpage",
         "url_home": linker.home(),
+        # Top left: "Telegnomics" on the Archetypome's main page; elsewhere
+        # "Telegnomics:" stacked over "The Archetypome".
+        "brand": "Telegnomics" if built.get("home") else '<span class="brand-over">Telegnomics:</span><span class="brand-main">The Archetypome</span>',
+        "brand_class": "brand" if built.get("home") else "brand stacked",
         "url_characters": linker.page("characters"),
         "url_stories": linker.page("stories"),
         "url_archetypes": linker.page("archetypes"),
