@@ -172,6 +172,42 @@ GROUP BY ?item
     return details
 
 
+def infobox_genres(titles):
+    """Genres from each article's infobox ("| genre = ..."), as plain text pieces."""
+    import re
+    result = {}
+    for start in range(0, len(titles), 20):
+        batch = titles[start:start + 20]
+        query = urllib.parse.urlencode({
+            "action": "query",
+            "format": "json",
+            "formatversion": 2,
+            "prop": "revisions",
+            "rvprop": "content",
+            "rvslots": "main",
+            "titles": "|".join(batch),
+        })
+        body = get_json("https://en.wikipedia.org/w/api.php?" + query).get("query", {})
+        for page in body.get("pages", []):
+            revisions = page.get("revisions") or []
+            if not revisions:
+                continue
+            wikitext = revisions[0]["slots"]["main"]["content"]
+            match = re.search(r"\|\s*genres?\s*=(.*?)(?=\n\s*\||\n\}\})", wikitext, flags=re.S | re.I)
+            if not match:
+                result[page["title"]] = []
+                continue
+            field = match.group(1)
+            field = re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<!--.*?-->", " ", field, flags=re.S)
+            field = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", field)
+            field = re.sub(r"\{\{\s*(?:hlist|flatlist|plainlist|unbulleted list|ubl|plain list|nowrap)\s*\|?", " ", field, flags=re.I)
+            field = re.sub(r"[{}*\[\]]", " ", field)
+            pieces = [piece.strip(" ,;\n\t") for piece in re.split(r"\||<br\s*/?>|\n|,|;", field)]
+            result[page["title"]] = [piece for piece in pieces if piece and len(piece) < 60 and "=" not in piece]
+        time.sleep(4)
+    return result
+
+
 def fandom_address(entry):
     """The story's own Fandom wiki if Wikidata names one (P4073); otherwise an
     article on an English-language wiki (P6262). Wikis with a language prefix
@@ -222,6 +258,9 @@ def main():
     print("found Wikipedia articles for", len(chosen), "stories; fetching", len(items), "Wikidata items", file=sys.stderr)
     details = wikidata_details(items)
 
+    print("fetching infobox genres for", len(chosen), "articles", file=sys.stderr)
+    infobox = infobox_genres(sorted({page["title"] for page in chosen.values()}))
+
     result = {}
     for source in sources:
         page = chosen.get(source)
@@ -236,6 +275,7 @@ def main():
             "label": entry["label"],
             "types": entry["types"],
             "genres": entry["genres"],
+            "infobox_genres": infobox.get(page["title"], []),
         }
         if entry["imdb"]:
             record["imdb"] = sorted(identifier for identifier in entry["imdb"] if identifier.startswith("tt"))[:1][0] if any(identifier.startswith("tt") for identifier in entry["imdb"]) else ""

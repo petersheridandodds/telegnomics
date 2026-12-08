@@ -1,5 +1,5 @@
 {
-  "note": "Outside links for stories and characters. Stories not in not_screen get an IMDb link. Wikipedia links go to the article with the story's title (or the title in wikipedia, for titles shared with other things); when no such article exists, Wikipedia shows search results instead. search fixes titles whose spelling in the data differs from the usual one. Exact addresses (imdb: tt numbers, tvtropes: paths, fandom: addresses) can be added per story under exact and are used in place of searches.",
+  "note": "Outside links for stories and characters. Stories not in not_screen get an IMDb link. Wikipedia links go to the article with the story's title (or the title in wikipedia, for titles shared with other things); when no such article exists, Wikipedia shows search results instead. search fixes titles whose spelling in the data differs from the usual one. Exact addresses (imdb: tt numbers, tvtropes: paths, fandom: addresses) can be added per story under exact and are used in place of searches. genres_add and genres_remove adjust a story's broad genres by hand, after Wikidata and the Wikipedia infobox.",
   "not_screen": [
     "A Tale of Two Cities",
     "Adventures of Huckleberry Finn",
@@ -150,5 +150,57 @@
     "Yellowstone": "Yellowstone (American TV series)",
     "You": "You (TV series)"
   },
-  "exact": {}
+  "exact": {},
+  "genres_add": {
+    "Buffy the Vampire Slayer": [
+      "Comedy"
+    ],
+    "Beowulf": [
+      "Fantasy",
+      "Action and adventure"
+    ],
+    "Divergent": [
+      "Science fiction",
+      "Action and adventure",
+      "Teen and coming of age"
+    ],
+    "Hamilton": [
+      "Musical",
+      "History and period"
+    ],
+    "John Wick": [
+      "Action and adventure",
+      "Thriller",
+      "Crime and mystery"
+    ],
+    "Marvel Cinematic Universe": [
+      "Superhero",
+      "Action and adventure",
+      "Science fiction"
+    ],
+    "Mrs Dalloway": [
+      "Drama"
+    ],
+    "Pirates of the Caribbean": [
+      "Action and adventure",
+      "Fantasy"
+    ],
+    "Pokémon": [
+      "Action and adventure",
+      "Fantasy"
+    ],
+    "Robin Hood": [
+      "Action and adventure"
+    ],
+    "Sailor Moon": [
+      "Fantasy",
+      "Action and adventure"
+    ],
+    "West Side Story": [
+      "Musical",
+      "Romance",
+      "Drama"
+    ]
+  },
+  "genres_remove": {}
 }

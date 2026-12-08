@@ -37,6 +37,11 @@
         "satirical television series"
       ],
       "imdb": "tt0496424",
+      "infobox_genres": [
+        "Sitcom",
+        "Satire",
+        "Surreal comedy"
+      ],
       "label": "30 Rock",
       "tvtropes": "Series/ThirtyRock",
       "types": [
@@ -49,8 +54,8 @@
       "genres": [
         "drama film",
         "musical film",
-        "coming-of-age film",
-        "hood film"
+        "hood film",
+        "coming-of-age film"
       ],
       "imdb": "tt0298203",
       "types": [
@@ -69,20 +74,24 @@
         "slasher film",
         "splatter film",
         "crime film",
-        "supernatural film",
         "thriller film",
         "exploitation film",
-        "teen film",
-        "crime thriller film",
+        "supernatural film",
         "ghost film",
         "supernatural horror film",
-        "psychological thriller film",
-        "crime drama film",
         "teen horror film",
+        "crime thriller film",
         "psychological drama film",
-        "suspense film"
+        "suspense film",
+        "teen film",
+        "psychological thriller film",
+        "crime drama film"
       ],
       "imdb": "tt0087800",
+      "infobox_genres": [
+        "Electronic",
+        "film score"
+      ],
       "label": "A Nightmare on Elm Street",
       "types": [
         "film"
@@ -96,12 +105,21 @@
         "black comedy",
         "thriller",
         "steampunk",
-        "absurdist fiction",
         "mystery fiction",
-        "young adult fiction",
-        "Gothic fiction",
         "drama fiction",
-        "adventure fiction"
+        "adventure fiction",
+        "absurdist fiction",
+        "Gothic fiction",
+        "young adult fiction"
+      ],
+      "infobox_genres": [
+        "Gothic fiction",
+        "absurdist fiction",
+        "mystery",
+        "comedy drama",
+        "black comedy",
+        "spy fiction",
+        "children's fiction"
       ],
       "label": "A Series of Unfortunate Events",
       "types": [
@@ -113,9 +131,9 @@
     },
     "A Star Is Born": {
       "genres": [
-        "romantic drama",
+        "musical film",
         "romance film",
-        "musical film"
+        "romantic drama"
       ],
       "imdb": "tt1517451",
       "label": "A Star Is Born",
@@ -130,6 +148,9 @@
         "historical fiction",
         "social fiction"
       ],
+      "infobox_genres": [
+        "Historical novel"
+      ],
       "label": "A Tale of Two Cities",
       "types": [
         "literary work"
@@ -140,11 +161,15 @@
     "Adventures of Huckleberry Finn": {
       "fandom": "https://literature.fandom.com/wiki/Adventures_of_Huckleberry_Finn",
       "genres": [
-        "picaresque novel",
         "satire",
+        "picaresque novel",
         "Bildungsroman",
-        "humor",
-        "adventure fiction"
+        "adventure fiction",
+        "humor"
+      ],
+      "infobox_genres": [
+        "Picaresque novel",
+        "children's novel"
       ],
       "label": "Adventures of Huckleberry Finn",
       "tvtropes": "Literature/AdventuresOfHuckleberryFinn",
@@ -159,6 +184,11 @@
         "black comedy"
       ],
       "imdb": "tt8398600",
+      "infobox_genres": [
+        "Black comedy",
+        "Tragicomedy",
+        "Comedy drama"
+      ],
       "label": "After Life",
       "types": [
         "television series"
@@ -171,11 +201,17 @@
       "genres": [
         "action television series",
         "drama television series",
+        "science fiction television series",
         "adventure television series",
-        "fantasy television series",
-        "science fiction television series"
+        "fantasy television series"
       ],
       "imdb": "tt2364582",
+      "infobox_genres": [
+        "Action",
+        "Drama",
+        "Science fiction",
+        "Superhero"
+      ],
       "label": "Agents of S.H.I.E.L.D.",
       "tvtropes": "Series/AgentsOfSHIELD",
       "types": [
@@ -207,14 +243,14 @@
         "horror film",
         "adventure film",
         "science fiction film",
-        "monster film",
         "mystery film",
+        "monster film",
         "girls with guns",
         "thriller film",
-        "science fiction horror film",
-        "body horror film",
         "suspense film",
-        "science fiction action film"
+        "science fiction action film",
+        "science fiction horror film",
+        "body horror film"
       ],
       "imdb": "tt0078748",
       "tvtropes": "Film/Alien",
@@ -228,8 +264,8 @@
       "genres": [
         "drama film",
         "independent film",
-        "prison film",
-        "crime film"
+        "crime film",
+        "prison film"
       ],
       "imdb": "tt0120586",
       "label": "American History X",
@@ -257,8 +293,8 @@
     },
     "Amélie": {
       "genres": [
-        "drama film",
         "comedy film",
+        "drama film",
         "magic realist film",
         "romantic comedy film"
       ],
@@ -274,6 +310,10 @@
     "Anna Karenina": {
       "genres": [
         "realist novel"
+      ],
+      "infobox_genres": [
+        "Realist novel",
+        "Tragedy"
       ],
       "label": "Anna Karenina",
       "types": [
@@ -299,12 +339,18 @@
     "Arcane": {
       "fandom": "https://leagueoflegends.fandom.com/wiki/Arcane_(TV_Series)",
       "genres": [
-        "steampunk",
         "action television series",
+        "steampunk",
         "adventure television series",
         "fantasy television series"
       ],
       "imdb": "tt11126994",
+      "infobox_genres": [
+        "Action-adventure",
+        "Adult animation",
+        "Science fantasy",
+        "Steampunk"
+      ],
       "label": "Arcane",
       "types": [
         "animated television series"
@@ -319,6 +365,15 @@
         "comedy television series"
       ],
       "imdb": "tt1486217",
+      "infobox_genres": [
+        "Animated sitcom",
+        "Adult animation",
+        "Action comedy",
+        "Black comedy",
+        "Adventure",
+        "Workplace comedy",
+        "Comedy drama"
+      ],
       "label": "Archer",
       "tvtropes": "WesternAnimation/Archer",
       "types": [
@@ -333,6 +388,13 @@
         "comedy television series"
       ],
       "imdb": "tt0367279",
+      "infobox_genres": [
+        "Sitcom",
+        "Absurdist humor",
+        "Black comedy",
+        "Comedy verite",
+        "Cringe comedy"
+      ],
       "label": "Arrested Development",
       "types": [
         "sitcom"
@@ -341,15 +403,22 @@
       "wikipedia": "Arrested Development"
     },
     "Arrow": {
-      "fandom": "https://listofdeaths.fandom.com/wiki/Arrow",
+      "fandom": "https://tropedia.fandom.com/wiki/Arrow",
       "genres": [
         "action television series",
         "drama television series",
+        "crime television series",
         "science fiction television series",
-        "superhero television series",
-        "crime television series"
+        "superhero television series"
       ],
       "imdb": "tt2193021",
+      "infobox_genres": [
+        "Action",
+        "Crime",
+        "Drama",
+        "Mystery",
+        "Superhero"
+      ],
       "label": "Arrow",
       "tvtropes": "Series/Arrow",
       "types": [
@@ -362,9 +431,15 @@
       "genres": [
         "science fiction",
         "mystery fiction",
-        "romantic fiction",
         "philosophical fiction",
+        "romantic fiction",
         "dystopian fiction"
+      ],
+      "infobox_genres": [
+        "Philosophical fiction",
+        "Libertarian science fiction",
+        "Mystery fiction",
+        "Romance novel"
       ],
       "label": "Atlas Shrugged",
       "tvtropes": "Literature/AtlasShrugged",
@@ -377,8 +452,8 @@
     "Atomic Blonde": {
       "genres": [
         "action film",
-        "girls with guns",
         "spy film",
+        "girls with guns",
         "thriller film",
         "LGBTQ-related film"
       ],
@@ -394,13 +469,18 @@
       "fandom": "https://tropedia.fandom.com/wiki/Attack_on_Titan",
       "genres": [
         "dark fantasy",
-        "dystopian anime and manga",
-        "supernatural anime and manga",
-        "survival anime and manga",
         "action anime and manga",
         "fantasy anime and manga",
         "adventure anime and manga",
-        "post-apocalyptic anime and manga"
+        "supernatural anime and manga",
+        "survival anime and manga",
+        "post-apocalyptic anime and manga",
+        "dystopian anime and manga"
+      ],
+      "infobox_genres": [
+        "Action",
+        "Dark fantasy",
+        "Post-apocalyptic"
       ],
       "label": "Attack on Titan",
       "types": [
@@ -413,12 +493,18 @@
       "fandom": "https://avatar.fandom.com/wiki/Avatar:_The_Last_Airbender",
       "genres": [
         "fantasy television series",
-        "comedy drama",
         "action television series",
+        "comedy drama",
         "children's television series",
         "adventure television series"
       ],
       "imdb": "tt0417299",
+      "infobox_genres": [
+        "Action-adventure",
+        "Comedy drama",
+        "Fantasy",
+        "Coming-of-age"
+      ],
       "label": "Avatar: The Last Airbender",
       "tvtropes": "WesternAnimation/AvatarTheLastAirbender",
       "types": [
@@ -429,8 +515,8 @@
     },
     "Baby Driver": {
       "genres": [
-        "adventure film",
         "action film",
+        "adventure film",
         "crime comedy film",
         "action comedy film"
       ],
@@ -446,9 +532,9 @@
       "fandom": "https://the80smovies.fandom.com/wiki/Back_to_the_Future",
       "genres": [
         "comedy film",
-        "adventure film",
-        "science fiction film",
         "teen film",
+        "science fiction film",
+        "adventure film",
         "time-travel film"
       ],
       "imdb": "tt0088763",
@@ -463,8 +549,8 @@
       "genres": [
         "comedy film",
         "action film",
-        "heist film",
         "buddy film",
+        "heist film",
         "buddy cop film",
         "hood film",
         "thriller film"
@@ -480,12 +566,15 @@
     },
     "Band of Brothers": {
       "genres": [
-        "miniseries",
         "drama television series",
-        "war television series",
-        "historical television series"
+        "miniseries",
+        "historical television series",
+        "war television series"
       ],
       "imdb": "tt0185906",
+      "infobox_genres": [
+        "War drama"
+      ],
       "label": "Band of Brothers",
       "types": [
         "miniseries"
@@ -501,6 +590,12 @@
         "science fiction television series"
       ],
       "imdb": "tt0407362",
+      "infobox_genres": [
+        "Military science fiction",
+        "Political drama",
+        "Post-apocalyptic",
+        "Space opera"
+      ],
       "label": "Battlestar Galactica",
       "tvtropes": "Series/BattleStarGalactica2003",
       "types": [
@@ -515,6 +610,9 @@
         "drama television series"
       ],
       "imdb": "tt0096542",
+      "infobox_genres": [
+        "Drama"
+      ],
       "label": "Baywatch",
       "tvtropes": "Series/Baywatch",
       "types": [
@@ -524,12 +622,12 @@
       "wikipedia": "Baywatch"
     },
     "Beauty and the Beast": {
-      "fandom": "https://movies.fandom.com/wiki/Beauty_and_the_Beast_(1991)",
+      "fandom": "https://tropedia.fandom.com/wiki/Beauty_and_the_Beast",
       "genres": [
         "musical film",
         "comedy drama",
-        "romance film",
         "romantic fantasy",
+        "romance film",
         "cinematic fairy tale"
       ],
       "imdb": "tt0101414",
@@ -559,6 +657,9 @@
         "epic poem",
         "heroic poetry"
       ],
+      "infobox_genres": [
+        "Epic heroic writing"
+      ],
       "label": "Beowulf",
       "types": [
         "epic poem"
@@ -575,6 +676,13 @@
         "drama fiction"
       ],
       "imdb": "tt3032476",
+      "infobox_genres": [
+        "Crime drama",
+        "Legal drama",
+        "Black comedy",
+        "Tragedy",
+        "Neo-noir"
+      ],
       "label": "Better Call Saul",
       "tvtropes": "Series/BetterCallSaul",
       "types": [
@@ -609,6 +717,10 @@
         "thriller television series"
       ],
       "imdb": "tt3520702",
+      "infobox_genres": [
+        "Drama",
+        "Psychological thriller"
+      ],
       "label": "Bloodline",
       "types": [
         "television series"
@@ -622,6 +734,11 @@
         "police procedural"
       ],
       "imdb": "tt1595859",
+      "infobox_genres": [
+        "Police procedural",
+        "Crime drama",
+        "Legal drama"
+      ],
       "label": "Blue Bloods",
       "types": [
         "television series"
@@ -635,6 +752,10 @@
         "comedy television series"
       ],
       "imdb": "tt1561755",
+      "infobox_genres": [
+        "Adult animation",
+        "Animated sitcom"
+      ],
       "label": "Bob's Burgers",
       "types": [
         "animated television series"
@@ -650,6 +771,10 @@
         "horror television series"
       ],
       "imdb": "tt0460627",
+      "infobox_genres": [
+        "Police procedural",
+        "Drama"
+      ],
       "label": "Bones",
       "tvtropes": "Series/Bones",
       "types": [
@@ -673,12 +798,16 @@
     },
     "Boston Legal": {
       "genres": [
-        "black comedy",
         "satire",
+        "black comedy",
         "legal drama",
         "comedy drama"
       ],
       "imdb": "tt0402711",
+      "infobox_genres": [
+        "Legal drama",
+        "Comedy drama"
+      ],
       "label": "Boston Legal",
       "tvtropes": "Series/BostonLegal",
       "types": [
@@ -704,12 +833,19 @@
       "fandom": "https://breakingbad.fandom.com/",
       "genres": [
         "drama television series",
-        "black comedy television series",
         "crime television series",
-        "thriller television series",
-        "contemporary Western film"
+        "black comedy television series",
+        "contemporary Western film",
+        "thriller television series"
       ],
       "imdb": "tt0903747",
+      "infobox_genres": [
+        "Crime drama",
+        "Thriller",
+        "Neo-Western",
+        "Black comedy",
+        "Tragedy"
+      ],
       "label": "Breaking Bad",
       "tvtropes": "Series/BreakingBad",
       "types": [
@@ -724,6 +860,9 @@
         "LGBT-related television series"
       ],
       "imdb": "tt2578560",
+      "infobox_genres": [
+        "Sitcom"
+      ],
       "label": "Broad City",
       "types": [
         "television series"
@@ -753,6 +892,11 @@
         "police procedural"
       ],
       "imdb": "tt2467372",
+      "infobox_genres": [
+        "Workplace comedy",
+        "Sitcom",
+        "Police procedural"
+      ],
       "label": "Brooklyn Nine-Nine",
       "tvtropes": "Series/BrooklynNineNine",
       "types": [
@@ -766,14 +910,23 @@
       "genres": [
         "drama television series",
         "youth series",
-        "vampire television program",
+        "LGBT-related television series",
         "fantasy television series",
         "werewolf television program",
         "paranormal television program",
-        "LGBT-related television series",
+        "vampire television program",
         "horror television series"
       ],
       "imdb": "tt0118276",
+      "infobox_genres": [
+        "Action",
+        "Comedy-drama",
+        "Coming-of-age",
+        "Horror",
+        "Philosophical",
+        "Supernatural",
+        "Teen drama"
+      ],
       "label": "Buffy the Vampire Slayer",
       "tvtropes": "Series/BuffyTheVampireSlayer",
       "types": [
@@ -790,6 +943,10 @@
         "thriller television series"
       ],
       "imdb": "tt0247082",
+      "infobox_genres": [
+        "Police procedural",
+        "Crime drama"
+      ],
       "label": "CSI: Crime Scene Investigation",
       "tvtropes": "Series/CSI",
       "types": [
@@ -800,6 +957,12 @@
     },
     "Calvin and Hobbes": {
       "fandom": "https://calvinandhobbes.fandom.com/",
+      "infobox_genres": [
+        "Humor",
+        "family life",
+        "philosophy",
+        "satire"
+      ],
       "label": "Calvin and Hobbes",
       "types": [
         "comic strip series",
@@ -832,6 +995,12 @@
         "police procedural"
       ],
       "imdb": "tt1219024",
+      "infobox_genres": [
+        "Mystery",
+        "Police procedural",
+        "Crime",
+        "Comedy drama"
+      ],
       "label": "Castle",
       "tvtropes": "Series/Castle",
       "types": [
@@ -842,10 +1011,10 @@
     },
     "Catch Me If You Can": {
       "genres": [
-        "comedy film",
         "drama film",
-        "heist film",
+        "comedy film",
         "biographical film",
+        "heist film",
         "crime film"
       ],
       "imdb": "tt0264464",
@@ -861,6 +1030,9 @@
         "drama television series"
       ],
       "imdb": "tt2261391",
+      "infobox_genres": [
+        "Procedural drama"
+      ],
       "label": "Chicago Fire",
       "types": [
         "television series"
@@ -873,12 +1045,18 @@
         "drama television series",
         "horror television series",
         "LGBT-related television series",
+        "fantasy television series",
         "werewolf television program",
         "paranormal television program",
-        "vampire television program",
-        "fantasy television series"
+        "vampire television program"
       ],
       "imdb": "tt7569592",
+      "infobox_genres": [
+        "Horror",
+        "Supernatural",
+        "Dark fantasy",
+        "Teen drama"
+      ],
       "label": "Chilling Adventures of Sabrina",
       "tvtropes": "Series/ChillingAdventuresOfSabrina",
       "types": [
@@ -894,6 +1072,11 @@
         "action television series"
       ],
       "imdb": "tt7221388",
+      "infobox_genres": [
+        "Comedy drama",
+        "Action",
+        "Martial arts"
+      ],
       "label": "Cobra Kai",
       "types": [
         "television series"
@@ -902,17 +1085,17 @@
       "wikipedia": "Cobra Kai"
     },
     "Coco": {
-      "fandom": "https://animation.fandom.com/wiki/Coco",
+      "fandom": "https://disney.fandom.com/wiki/Coco_(film)",
       "genres": [
+        "musical film",
+        "adventure film",
         "melodrama",
+        "family film",
         "detective film",
         "ghost film",
-        "adventure film",
-        "musical film",
-        "family film",
-        "fantasy film",
         "comedy film",
-        "drama film"
+        "drama film",
+        "fantasy film"
       ],
       "imdb": "tt2380307",
       "label": "Coco",
@@ -930,6 +1113,11 @@
         "college life television program"
       ],
       "imdb": "tt1439629",
+      "infobox_genres": [
+        "Sitcom",
+        "Surreal humor",
+        "Satire"
+      ],
       "label": "Community",
       "types": [
         "television series"
@@ -946,6 +1134,12 @@
         "thriller anime and manga"
       ],
       "imdb": "tt0213338",
+      "infobox_genres": [
+        "Neo-noir  Efn",
+        "See",
+        "Space Western  Efn",
+        "See"
+      ],
       "label": "Cowboy Bebop",
       "tvtropes": "Anime/CowboyBebop",
       "types": [
@@ -963,6 +1157,14 @@
         "LGBT-related television series"
       ],
       "imdb": "tt4094300",
+      "infobox_genres": [
+        "Romantic comedy",
+        "Black comedy",
+        "Satire",
+        "Comedy drama",
+        "Cringe comedy",
+        "Musical"
+      ],
       "label": "Crazy Ex-Girlfriend",
       "tvtropes": "Series/CrazyExGirlfriend",
       "types": [
@@ -988,10 +1190,16 @@
     "Criminal Minds": {
       "genres": [
         "drama television series",
-        "police procedural",
-        "thriller television series"
+        "thriller television series",
+        "police procedural"
       ],
       "imdb": "tt0452046",
+      "infobox_genres": [
+        "Police procedural",
+        "Thriller",
+        "Crime drama",
+        "Mystery"
+      ],
       "label": "Criminal Minds",
       "tvtropes": "Series/CriminalMinds",
       "types": [
@@ -1019,6 +1227,10 @@
       "wikipedia": "Crouching Tiger, Hidden Dragon"
     },
     "Ctrl+Alt+Del": {
+      "infobox_genres": [
+        "Video game",
+        "comedy-drama"
+      ],
       "label": "Ctrl+Alt+Del",
       "types": [
         "webcomic"
@@ -1032,6 +1244,13 @@
         "legal drama"
       ],
       "imdb": "tt0914387",
+      "infobox_genres": [
+        "Legal drama",
+        "Psychological thriller",
+        "Crime",
+        "Mystery",
+        "Drama"
+      ],
       "label": "Damages",
       "types": [
         "television series"
@@ -1043,11 +1262,17 @@
       "fandom": "https://dark-netflix.fandom.com/",
       "genres": [
         "drama television series",
-        "science fiction television series",
         "thriller television series",
-        "LGBT-related television series"
+        "LGBT-related television series",
+        "science fiction television series"
       ],
       "imdb": "tt5753856",
+      "infobox_genres": [
+        "Science-fiction",
+        "Thriller",
+        "Mystery",
+        "Tragedy"
+      ],
       "label": "Dark",
       "tvtropes": "Series/Dark2017",
       "types": [
@@ -1059,10 +1284,15 @@
     "Death Note": {
       "fandom": "https://deathnote.fandom.com/",
       "genres": [
-        "mystery anime and manga",
         "drama anime and manga",
+        "mystery anime and manga",
         "supernatural anime and manga",
         "thriller anime and manga"
+      ],
+      "infobox_genres": [
+        "Mystery",
+        "Psychological thriller",
+        "Supernatural thriller"
       ],
       "label": "Death Note",
       "tvtropes": "Manga/DeathNote",
@@ -1079,6 +1309,12 @@
         "drama television series"
       ],
       "imdb": "tt0288937",
+      "infobox_genres": [
+        "Teen drama",
+        "Telenovela",
+        "Slice of life",
+        "Soap Opera"
+      ],
       "label": "Degrassi: The Next Generation",
       "tvtropes": "Series/DegrassiTheNextGeneration",
       "types": [
@@ -1094,6 +1330,11 @@
         "comedy drama"
       ],
       "imdb": "tt0410975",
+      "infobox_genres": [
+        "Comedy drama",
+        "Mystery",
+        "Soap opera"
+      ],
       "label": "Desperate Housewives",
       "tvtropes": "Series/DesperateHousewives",
       "types": [
@@ -1110,6 +1351,14 @@
         "police procedural"
       ],
       "imdb": "tt0773262",
+      "infobox_genres": [
+        "Crime",
+        "Psychological thriller",
+        "Mystery",
+        "Black comedy",
+        "Police procedural",
+        "Inverted detective story"
+      ],
       "label": "Dexter",
       "tvtropes": "Series/Dexter",
       "types": [
@@ -1123,8 +1372,8 @@
       "genres": [
         "action film",
         "heist film",
-        "action thriller",
-        "Christmas film"
+        "Christmas film",
+        "action thriller"
       ],
       "imdb": "tt0095016",
       "tvtropes": "Film/DieHard",
@@ -1139,9 +1388,9 @@
       "genres": [
         "drama film",
         "musical film",
-        "romance film",
         "teen film",
-        "dance film"
+        "dance film",
+        "romance film"
       ],
       "imdb": "tt0092890",
       "types": [
@@ -1161,10 +1410,13 @@
     "Don Quixote": {
       "fandom": "https://memory-beta.fandom.com/wiki/Don_Quixote",
       "genres": [
-        "parody",
         "chivalric romance",
         "adventure fiction",
-        "found manuscript"
+        "found manuscript",
+        "parody"
+      ],
+      "infobox_genres": [
+        "Novel"
       ],
       "label": "Don Quixote",
       "tvtropes": "Literature/DonQuixote",
@@ -1182,6 +1434,9 @@
         "historical television series"
       ],
       "imdb": "tt1606375",
+      "infobox_genres": [
+        "Historical drama"
+      ],
       "label": "Downton Abbey",
       "tvtropes": "Series/DowntonAbbey",
       "types": [
@@ -1198,6 +1453,11 @@
         "science fiction television series"
       ],
       "imdb": "tt1227926",
+      "infobox_genres": [
+        "Musical",
+        "Comedy drama",
+        "Superhero"
+      ],
       "label": "Dr. Horrible's Sing-Along Blog",
       "tvtropes": "WebVideo/DrHorriblesSingAlongBlog",
       "types": [
@@ -1212,8 +1472,12 @@
         "science fiction",
         "soft science fiction",
         "social science fiction",
-        "planetary romance",
-        "adventure fiction"
+        "adventure fiction",
+        "planetary romance"
+      ],
+      "infobox_genres": [
+        "Science fiction",
+        "Philosophical fiction"
       ],
       "label": "Dune",
       "tvtropes": "Literature/Dune",
@@ -1229,6 +1493,9 @@
         "medical drama"
       ],
       "imdb": "tt0108757",
+      "infobox_genres": [
+        "Medical drama"
+      ],
       "label": "ER",
       "tvtropes": "Series/ER",
       "types": [
@@ -1245,6 +1512,12 @@
         "detective television series"
       ],
       "imdb": "tt2191671",
+      "infobox_genres": [
+        "Comedy drama",
+        "Crime drama",
+        "Mystery",
+        "Procedural"
+      ],
       "label": "Elementary",
       "tvtropes": "Series/Elementary",
       "types": [
@@ -1270,6 +1543,10 @@
         "romance television series"
       ],
       "imdb": "tt8962124",
+      "infobox_genres": [
+        "Romantic comedy",
+        "Comedy-drama"
+      ],
       "label": "Emily in Paris",
       "types": [
         "web series",
@@ -1281,6 +1558,9 @@
     "Ender's Game": {
       "genres": [
         "science fiction"
+      ],
+      "infobox_genres": [
+        "Science fiction"
       ],
       "label": "Ender's Game",
       "tvtropes": "Literature/EndersGame",
@@ -1296,6 +1576,10 @@
         "LGBT-related television series"
       ],
       "imdb": "tt0387199",
+      "infobox_genres": [
+        "Comedy-drama",
+        "Satire"
+      ],
       "label": "Entourage",
       "tvtropes": "Series/Entourage",
       "types": [
@@ -1307,8 +1591,8 @@
     "Eternal Sunshine of the Spotless Mind": {
       "genres": [
         "fantasy film",
-        "science fiction film",
         "comedy drama",
+        "science fiction film",
         "romantic comedy film",
         "melodrama"
       ],
@@ -1326,6 +1610,11 @@
         "LGBT-related television series"
       ],
       "imdb": "tt8772296",
+      "infobox_genres": [
+        "Teen drama",
+        "Psychological drama",
+        "Crime drama"
+      ],
       "label": "Euphoria",
       "tvtropes": "Series/Euphoria",
       "types": [
@@ -1338,9 +1627,9 @@
       "fandom": "https://movies.fandom.com/wiki/Ex_Machina",
       "genres": [
         "drama film",
-        "science fiction film",
         "arthouse science fiction film",
-        "psychological thriller film"
+        "psychological thriller film",
+        "science fiction film"
       ],
       "imdb": "tt0470752",
       "label": "Ex Machina",
@@ -1359,6 +1648,9 @@
         "philosophical fiction",
         "philosophical novel"
       ],
+      "infobox_genres": [
+        "Dystopian"
+      ],
       "label": "Fahrenheit 451",
       "tvtropes": "Literature/Fahrenheit451",
       "types": [
@@ -1370,10 +1662,13 @@
     "Farscape": {
       "fandom": "https://farscape.fandom.com/",
       "genres": [
-        "adventure television series",
-        "science fiction television series"
+        "science fiction television series",
+        "adventure television series"
       ],
       "imdb": "tt0187636",
+      "infobox_genres": [
+        "Science fiction"
+      ],
       "label": "Farscape",
       "tvtropes": "Series/Farscape",
       "types": [
@@ -1385,8 +1680,8 @@
     "Fast & Furious": {
       "fandom": "https://fastandfurious.fandom.com/",
       "genres": [
-        "action film",
         "thriller",
+        "action film",
         "heist film",
         "sport film"
       ],
@@ -1407,6 +1702,9 @@
         "coming-of-age film"
       ],
       "imdb": "tt0091042",
+      "infobox_genres": [
+        "New wave"
+      ],
       "label": "Ferris Bueller's Day Off",
       "tvtropes": "Film/FerrisBuellersDayOff",
       "types": [
@@ -1465,12 +1763,16 @@
       "fandom": "https://firefly.fandom.com/",
       "genres": [
         "space opera",
-        "drama television series",
         "space Western",
+        "drama television series",
         "science fiction television series",
         "space adventure film"
       ],
       "imdb": "tt0303461",
+      "infobox_genres": [
+        "Space Western",
+        "Drama"
+      ],
       "label": "Firefly",
       "tvtropes": "Series/Firefly",
       "types": [
@@ -1484,6 +1786,12 @@
         "comedy drama"
       ],
       "imdb": "tt5687612",
+      "infobox_genres": [
+        "Black comedy",
+        "Comedy drama",
+        "Cringe comedy",
+        "Tragicomedy"
+      ],
       "label": "Fleabag",
       "tvtropes": "Series/Fleabag",
       "types": [
@@ -1495,14 +1803,14 @@
     "Forrest Gump": {
       "fandom": "https://movies.fandom.com/wiki/Forrest_Gump",
       "genres": [
-        "historical drama",
+        "flashback film",
         "coming-of-age film",
-        "romantic comedy film",
         "American football film",
+        "romantic comedy film",
         "drama film",
         "comedy film",
         "tragicomedy",
-        "flashback film"
+        "historical drama"
       ],
       "imdb": "tt0109830",
       "tvtropes": "Film/ForrestGump",
@@ -1518,6 +1826,11 @@
         "drama television series"
       ],
       "imdb": "tt0758745",
+      "infobox_genres": [
+        "Sports drama",
+        "Teen drama",
+        "Family drama"
+      ],
       "label": "Friday Night Lights",
       "tvtropes": "Series/FridayNightLights",
       "types": [
@@ -1534,6 +1847,9 @@
         "romance television series"
       ],
       "imdb": "tt0108778",
+      "infobox_genres": [
+        "Sitcom"
+      ],
       "label": "Friends",
       "tvtropes": "Series/Friends",
       "types": [
@@ -1567,13 +1883,16 @@
         "dark fantasy",
         "steampunk",
         "anti-war fiction",
-        "supernatural anime and manga",
+        "coming-of-age anime and manga",
         "adventure anime and manga",
         "action anime and manga",
         "fantasy anime and manga",
-        "coming-of-age anime and manga"
+        "supernatural anime and manga"
       ],
       "imdb": "tt1355642",
+      "infobox_genres": [
+        "Adventure"
+      ],
       "label": "Fullmetal Alchemist: Brotherhood",
       "types": [
         "anime television series"
@@ -1584,13 +1903,19 @@
     "Futurama": {
       "fandom": "https://futurama.fandom.com/",
       "genres": [
-        "action television series",
         "science fiction comedy",
+        "action television series",
         "comedy television series",
         "adult animated television series",
         "science fiction television series"
       ],
       "imdb": "tt0149460",
+      "infobox_genres": [
+        "Animated sitcom",
+        "Science fiction comedy",
+        "Satire",
+        "Black comedy"
+      ],
       "label": "Futurama",
       "tvtropes": "WesternAnimation/Futurama",
       "types": [
@@ -1604,10 +1929,17 @@
       "genres": [
         "action television series",
         "drama television series",
-        "adventure television series",
-        "fantasy television series"
+        "fantasy television series",
+        "adventure television series"
       ],
       "imdb": "tt0944947",
+      "infobox_genres": [
+        "Action",
+        "Adventure",
+        "Fantasy",
+        "Serial drama",
+        "Tragedy"
+      ],
       "label": "Game of Thrones",
       "tvtropes": "Series/GameOfThrones",
       "types": [
@@ -1618,8 +1950,8 @@
     },
     "Get Out": {
       "genres": [
-        "horror film",
         "comedy horror",
+        "horror film",
         "mystery film",
         "thriller film"
       ],
@@ -1637,11 +1969,11 @@
         "fantasy film",
         "comedy film",
         "action film",
-        "comedy horror",
         "adventure film",
         "science fiction film",
-        "monster film",
+        "comedy horror",
         "buddy film",
+        "monster film",
         "ghost film"
       ],
       "imdb": "tt0087332",
@@ -1657,6 +1989,11 @@
         "youth series"
       ],
       "imdb": "tt0238784",
+      "infobox_genres": [
+        "Comedy drama",
+        "Family drama",
+        "slice-of-life"
+      ],
       "label": "Gilmore Girls",
       "tvtropes": "Series/GilmoreGirls",
       "types": [
@@ -1671,6 +2008,10 @@
         "LGBT-related television series"
       ],
       "imdb": "tt1723816",
+      "infobox_genres": [
+        "Comedy drama",
+        "Cringe comedy"
+      ],
       "label": "Girls",
       "types": [
         "television series"
@@ -1686,8 +2027,8 @@
         "epic film",
         "sword-and-sandal film",
         "melodrama",
-        "historical drama film",
-        "historical film"
+        "historical film",
+        "historical drama film"
       ],
       "imdb": "tt0172495",
       "tvtropes": "Film/Gladiator",
@@ -1706,6 +2047,12 @@
         "musical"
       ],
       "imdb": "tt1327801",
+      "infobox_genres": [
+        "Jukebox musical",
+        "Comedy-drama",
+        "Romantic comedy",
+        "Teen drama"
+      ],
       "label": "Glee",
       "tvtropes": "Series/Glee",
       "types": [
@@ -1718,9 +2065,9 @@
     "Gone Girl": {
       "genres": [
         "drama film",
-        "mystery film",
         "crime film",
         "thriller film",
+        "mystery film",
         "crime thriller film",
         "detective film"
       ],
@@ -1736,8 +2083,8 @@
     "Gone With the Wind": {
       "genres": [
         "drama film",
-        "war film",
         "romance film",
+        "war film",
         "historical film",
         "melodrama"
       ],
@@ -1771,6 +2118,9 @@
         "youth series"
       ],
       "imdb": "tt0397442",
+      "infobox_genres": [
+        "Teen drama"
+      ],
       "label": "Gossip Girl",
       "tvtropes": "Series/GossipGirl2007",
       "types": [
@@ -1783,13 +2133,18 @@
       "fandom": "https://gotham.fandom.com/",
       "genres": [
         "action television series",
-        "drama television series",
         "crime television series",
-        "LGBT-related television series",
         "fantasy television series",
-        "superhero television series"
+        "LGBT-related television series",
+        "superhero television series",
+        "drama television series"
       ],
       "imdb": "tt3749900",
+      "infobox_genres": [
+        "Crime drama",
+        "Action",
+        "Superhero"
+      ],
       "label": "Gotham",
       "tvtropes": "Series/Gotham",
       "types": [
@@ -1802,9 +2157,9 @@
       "genres": [
         "comedy film",
         "drama film",
+        "comedy drama",
         "road movie",
         "biographical film",
-        "comedy drama",
         "LGBTQ-related film"
       ],
       "imdb": "tt6966692",
@@ -1821,6 +2176,10 @@
         "medical drama"
       ],
       "imdb": "tt0413573",
+      "infobox_genres": [
+        "Medical drama",
+        "Romantic drama"
+      ],
       "label": "Grey's Anatomy",
       "tvtropes": "Series/GreysAnatomy",
       "types": [
@@ -1834,11 +2193,11 @@
       "genres": [
         "comedy film",
         "fantasy film",
-        "science fiction film",
         "comedy drama",
-        "melodrama",
-        "romance film",
         "romantic comedy",
+        "romance film",
+        "science fiction film",
+        "melodrama",
         "magic realist film"
       ],
       "imdb": "tt0107048",
@@ -1864,6 +2223,9 @@
       "genres": [
         "tragedy"
       ],
+      "infobox_genres": [
+        "Shakespearean tragedy"
+      ],
       "label": "Hamlet",
       "tvtropes": "Theatre/Hamlet",
       "types": [
@@ -1876,11 +2238,17 @@
       "genres": [
         "drama television series",
         "police procedural",
+        "horror television series",
         "thriller television series",
-        "LGBT-related television series",
-        "horror television series"
+        "LGBT-related television series"
       ],
       "imdb": "tt2243973",
+      "infobox_genres": [
+        "Psychological horror",
+        "Psychological thriller",
+        "Crime drama",
+        "Crime thriller"
+      ],
       "label": "Hannibal",
       "tvtropes": "Series/Hannibal",
       "types": [
@@ -1897,24 +2265,30 @@
         "young adult fiction",
         "children's fiction"
       ],
+      "infobox_genres": [
+        "Fantasy"
+      ],
       "types": [
+        "children's book series",
         "novel series",
         "heptalogy",
-        "canon",
-        "children's book series"
+        "canon"
       ],
       "wikidata": "Q8337",
       "wikipedia": "Harry Potter"
     },
     "High School Musical": {
       "genres": [
-        "drama film",
-        "musical film",
         "comedy drama",
+        "musical film",
         "teen film",
-        "romantic comedy film"
+        "romantic comedy film",
+        "drama film"
       ],
       "imdb": "tt0475293",
+      "infobox_genres": [
+        "Musical"
+      ],
       "label": "High School Musical",
       "types": [
         "television film"
@@ -1941,6 +2315,10 @@
         "medical drama"
       ],
       "imdb": "tt0412142",
+      "infobox_genres": [
+        "Medical drama",
+        "Black comedy"
+      ],
       "label": "House M.D.",
       "tvtropes": "Series/House",
       "types": [
@@ -1957,6 +2335,9 @@
         "romantic comedy television program"
       ],
       "imdb": "tt0460649",
+      "infobox_genres": [
+        "Sitcom"
+      ],
       "label": "How I Met Your Mother",
       "tvtropes": "Series/HowIMetYourMother",
       "types": [
@@ -1967,13 +2348,17 @@
     },
     "How To Get Away With Murder": {
       "genres": [
+        "mystery television series",
+        "college life television program",
         "legal drama",
         "thriller television series",
-        "LGBT-related television series",
-        "mystery television series",
-        "college life television program"
+        "LGBT-related television series"
       ],
       "imdb": "tt3205802",
+      "infobox_genres": [
+        "Legal drama",
+        "Mystery"
+      ],
       "label": "How to Get Away with Murder",
       "tvtropes": "Series/HowToGetAwayWithMurder",
       "types": [
@@ -1984,8 +2369,8 @@
     },
     "Hustlers": {
       "genres": [
-        "drama film",
         "comedy drama",
+        "drama film",
         "crime film"
       ],
       "imdb": "tt5503686",
@@ -1998,14 +2383,14 @@
     },
     "Inception": {
       "genres": [
-        "drama film",
         "action film",
-        "science fiction film",
         "adventure film",
+        "drama film",
+        "science fiction film",
         "heist film",
-        "science fiction action film",
         "mystery film",
-        "thriller film"
+        "thriller film",
+        "science fiction action film"
       ],
       "imdb": "tt1375666",
       "label": "Inception",
@@ -2023,8 +2408,8 @@
         "adventure film",
         "disaster film",
         "science fiction film",
-        "alien invasion",
         "thriller film",
+        "alien invasion",
         "adventure science fiction"
       ],
       "imdb": "tt0116629",
@@ -2041,6 +2426,11 @@
         "LGBT-related television series"
       ],
       "imdb": "tt0472954",
+      "infobox_genres": [
+        "Sitcom",
+        "Black comedy",
+        "Satire"
+      ],
       "label": "It's Always Sunny in Philadelphia",
       "tvtropes": "Series/ItsAlwaysSunnyInPhiladelphia",
       "types": [
@@ -2051,11 +2441,16 @@
     },
     "Jane Eyre": {
       "genres": [
-        "Bildungsroman",
         "romance",
+        "Bildungsroman",
         "education novel",
         "autobiographical novel",
         "Gothic fiction"
+      ],
+      "infobox_genres": [
+        "Gothic",
+        "Bildungsroman",
+        "Romance"
       ],
       "label": "Jane Eyre",
       "tvtropes": "Literature/JaneEyre",
@@ -2070,11 +2465,17 @@
         "soap opera",
         "telenovela",
         "sitcom",
-        "comedy drama",
         "romantic comedy television series",
-        "satirical television series"
+        "satirical television series",
+        "comedy drama"
       ],
       "imdb": "tt3566726",
+      "infobox_genres": [
+        "Comedy-drama",
+        "Romantic comedy",
+        "Telenovela",
+        "Satire"
+      ],
       "label": "Jane the Virgin",
       "tvtropes": "Series/JaneTheVirgin",
       "types": [
@@ -2092,8 +2493,8 @@
         "thriller film",
         "suspense film",
         "survival film",
-        "natural horror film",
-        "science fiction horror film"
+        "science fiction horror film",
+        "natural horror film"
       ],
       "imdb": "tt0073195",
       "label": "Jaws",
@@ -2108,9 +2509,9 @@
       "genres": [
         "horror film",
         "comedy horror",
-        "desire horror fiction",
+        "female buddy film",
         "LGBTQ-related film",
-        "female buddy film"
+        "desire horror fiction"
       ],
       "imdb": "tt1131734",
       "label": "Jennifer's Body",
@@ -2134,8 +2535,8 @@
       "fandom": "https://movies.fandom.com/wiki/Jurassic_Park",
       "genres": [
         "action film",
-        "adventure film",
         "science fiction film",
+        "adventure film",
         "thriller film"
       ],
       "imdb": "tt0107290",
@@ -2149,9 +2550,9 @@
     "Jurassic World": {
       "fandom": "https://jurassicpark.fandom.com/wiki/Jurassic_World_(film)",
       "genres": [
-        "adventure film",
         "action film",
-        "science fiction film"
+        "science fiction film",
+        "adventure film"
       ],
       "imdb": "tt0369610",
       "tvtropes": "Film/JurassicWorld",
@@ -2163,12 +2564,18 @@
     },
     "Killing Eve": {
       "genres": [
-        "drama film",
         "black comedy",
+        "drama film",
         "thriller television series",
         "LGBT-related television series"
       ],
       "imdb": "tt7016936",
+      "infobox_genres": [
+        "Spy thriller",
+        "Drama",
+        "Black comedy",
+        "Comedy-drama"
+      ],
       "label": "Killing Eve",
       "types": [
         "television series"
@@ -2185,6 +2592,15 @@
         "science fiction television series"
       ],
       "imdb": "tt0411008",
+      "infobox_genres": [
+        "Adventure",
+        "Drama",
+        "Mystery",
+        "Science fiction",
+        "Supernatural",
+        "Survival",
+        "Thriller"
+      ],
       "label": "Lost",
       "tvtropes": "Series/Lost",
       "types": [
@@ -2195,12 +2611,12 @@
     },
     "La La Land": {
       "genres": [
-        "comedy film",
         "drama film",
+        "comedy film",
         "comedy drama",
-        "dance film",
+        "musical film",
         "romance film",
-        "musical film"
+        "dance film"
       ],
       "imdb": "tt3783958",
       "tvtropes": "Film/LaLaLand",
@@ -2214,11 +2630,18 @@
       "genres": [
         "legal drama",
         "crime television series",
+        "police procedural",
         "thriller television series",
-        "mystery television series",
-        "police procedural"
+        "mystery television series"
       ],
       "imdb": "tt0203259",
+      "infobox_genres": [
+        "Police procedural",
+        "Crime drama",
+        "Legal drama",
+        "Mystery",
+        "Thriller"
+      ],
       "label": "Law & Order: Special Victims Unit",
       "tvtropes": "Series/LawAndOrderSpecialVictimsUnit",
       "types": [
@@ -2233,6 +2656,11 @@
         "tragedy",
         "historical fiction"
       ],
+      "infobox_genres": [
+        "Epic novel",
+        "historical fiction",
+        "tragedy"
+      ],
       "label": "Les Misérables",
       "types": [
         "literary work"
@@ -2244,9 +2672,9 @@
       "fandom": "https://liloandstitch.fandom.com/wiki/Lilo_%26_Stitch",
       "genres": [
         "comedy film",
+        "buddy film",
         "science fiction film",
-        "comedy drama",
-        "buddy film"
+        "comedy drama"
       ],
       "imdb": "tt0275847",
       "label": "Lilo & Stitch",
@@ -2260,10 +2688,16 @@
     "Little Women": {
       "genres": [
         "autobiography",
+        "family saga",
         "Bildungsroman",
         "realist novel",
-        "developmental novel",
-        "family saga"
+        "developmental novel"
+      ],
+      "infobox_genres": [
+        "Coming-of-age (''Bildungsroman'')",
+        "Historical fiction",
+        "Romance",
+        "Children's literature"
       ],
       "label": "Little Women",
       "tvtropes": "Literature/LittleWomen",
@@ -2280,6 +2714,10 @@
         "fantasy television series"
       ],
       "imdb": "tt3007572",
+      "infobox_genres": [
+        "Fantasy drama",
+        "Supernatural horror"
+      ],
       "label": "Locke & Key",
       "types": [
         "television series"
@@ -2294,10 +2732,14 @@
         "high fantasy",
         "adventure fiction"
       ],
+      "infobox_genres": [
+        "High fantasy",
+        "Adventure"
+      ],
       "label": "The Lord of the Rings",
       "types": [
-        "literary trilogy",
         "literary work",
+        "literary trilogy",
         "novel series"
       ],
       "wikidata": "Q15228",
@@ -2307,14 +2749,21 @@
       "fandom": "https://lucifer.fandom.com/",
       "genres": [
         "comedy drama",
-        "urban fantasy",
         "police procedural",
-        "satanic film",
-        "horror television series",
+        "urban fantasy",
         "fantasy television series",
-        "crime television series"
+        "crime television series",
+        "satanic film",
+        "horror television series"
       ],
       "imdb": "tt4052886",
+      "infobox_genres": [
+        "Mystery",
+        "Occult detective fiction",
+        "Urban fantasy",
+        "Police procedural",
+        "Comedy drama"
+      ],
       "label": "Lucifer",
       "tvtropes": "Series/Lucifer2016",
       "types": [
@@ -2327,12 +2776,19 @@
       "fandom": "https://mash.fandom.com/",
       "genres": [
         "black comedy",
-        "war film",
         "comedy drama",
-        "medical drama",
-        "comedy television program"
+        "war film",
+        "comedy television program",
+        "medical drama"
       ],
       "imdb": "tt0068098",
+      "infobox_genres": [
+        "Comedy drama",
+        "Medical drama",
+        "Sitcom",
+        "Tragicomedy",
+        "War"
+      ],
       "label": "M*A*S*H",
       "types": [
         "television series"
@@ -2345,6 +2801,10 @@
       "genres": [
         "tragedy"
       ],
+      "infobox_genres": [
+        "Shakespearean tragedy",
+        "psychological horror"
+      ],
       "label": "Macbeth",
       "types": [
         "dramatic work"
@@ -2355,8 +2815,8 @@
     "Mad Max: Fury Road": {
       "fandom": "https://madmax.fandom.com/wiki/Mad_Max:_Fury_Road",
       "genres": [
-        "action film",
         "adventure film",
+        "action film",
         "science fiction film",
         "post-apocalyptic film",
         "dystopian film"
@@ -2376,6 +2836,10 @@
         "drama television series"
       ],
       "imdb": "tt0804503",
+      "infobox_genres": [
+        "Period drama",
+        "Drama"
+      ],
       "label": "Mad Men",
       "tvtropes": "Series/MadMen",
       "types": [
@@ -2389,13 +2853,13 @@
         "drama film",
         "fantasy film",
         "action film",
-        "adventure film",
         "dark fantasy",
-        "romance film",
+        "adventure film",
         "teen film",
         "family film",
-        "romantic drama",
-        "cinematic fairy tale"
+        "romance film",
+        "cinematic fairy tale",
+        "romantic drama"
       ],
       "imdb": "tt1587310",
       "label": "Maleficent",
@@ -2425,7 +2889,7 @@
     "Marvel Cinematic Universe": {
       "fandom": "https://marvelcinematicuniverse.fandom.com/",
       "label": "Marvel Cinematic Universe",
-      "tvtropes": "Franchise/MarvelUniverse",
+      "tvtropes": "Franchise/MarvelCinematicUniverse",
       "types": [
         "film franchise",
         "shared universe",
@@ -2454,11 +2918,15 @@
       "fandom": "https://mindhunter.fandom.com/wiki/Mindhunter",
       "genres": [
         "drama television series",
-        "crime television series",
         "thriller television series",
-        "LGBT-related television series"
+        "LGBT-related television series",
+        "crime television series"
       ],
       "imdb": "tt5290382",
+      "infobox_genres": [
+        "Crime drama",
+        "Psychological thriller"
+      ],
       "label": "Mindhunter",
       "types": [
         "television series"
@@ -2473,6 +2941,12 @@
         "LGBT-related television series"
       ],
       "imdb": "tt1442437",
+      "infobox_genres": [
+        "Sitcom",
+        "Cringe comedy",
+        "Comedy drama",
+        "Mockumentary"
+      ],
       "label": "Modern Family",
       "tvtropes": "Series/ModernFamily",
       "types": [
@@ -2486,13 +2960,18 @@
       "genres": [
         "buddy film",
         "action television series",
-        "action thriller",
-        "crime television series",
-        "buddy cop film",
+        "romance television series",
         "black comedy television series",
-        "romance television series"
+        "crime television series",
+        "action thriller",
+        "buddy cop film"
       ],
       "imdb": "tt6468322",
+      "infobox_genres": [
+        "Heist",
+        "Crime drama",
+        "Thriller"
+      ],
       "label": "Money Heist",
       "tvtropes": "Series/LaCasaDePapel",
       "types": [
@@ -2504,11 +2983,11 @@
     "Monsters, Inc.": {
       "fandom": "https://pixar.fandom.com/wiki/Monsters,_Inc.",
       "genres": [
-        "comedy film",
         "fantasy film",
         "buddy film",
-        "monster film",
-        "children's film"
+        "comedy film",
+        "children's film",
+        "monster film"
       ],
       "imdb": "tt0198781",
       "tvtropes": "WesternAnimation/MonstersInc",
@@ -2521,8 +3000,8 @@
     "Moulin Rouge!": {
       "genres": [
         "drama film",
-        "romance film",
         "musical film",
+        "romance film",
         "dance film",
         "melodrama"
       ],
@@ -2537,11 +3016,17 @@
     "Mr. Robot": {
       "fandom": "https://mrrobot.fandom.com/",
       "genres": [
-        "psychological thriller",
         "techno-thriller",
+        "psychological thriller",
         "drama television series"
       ],
       "imdb": "tt4158110",
+      "infobox_genres": [
+        "Drama",
+        "Techno-thriller",
+        "Psychological thriller",
+        "Crime thriller"
+      ],
       "label": "Mr. Robot",
       "tvtropes": "Series/MrRobot",
       "types": [
@@ -2567,11 +3052,11 @@
       "fandom": "https://movies.fandom.com/wiki/Mulan_(1998)",
       "genres": [
         "fantasy film",
-        "adventure film",
         "musical film",
         "comedy drama",
-        "family film",
-        "martial arts film"
+        "martial arts film",
+        "adventure film",
+        "family film"
       ],
       "imdb": "tt0120762",
       "label": "Mulan",
@@ -2585,24 +3070,24 @@
     "Mulholland Drive": {
       "genres": [
         "drama film",
-        "horror film",
         "fantasy film",
+        "horror film",
         "independent film",
-        "mystery film",
         "experimental film",
-        "crime film",
-        "romance film",
         "art film",
+        "crime film",
+        "mystery film",
+        "thriller film",
+        "neo-noir",
         "surrealist film",
-        "psychological drama film",
-        "psychological horror film",
-        "psychological thriller film",
-        "crime drama film",
         "suspense film",
         "crime thriller film",
-        "neo-noir",
+        "psychological drama film",
         "LGBTQ-related film",
-        "thriller film"
+        "romance film",
+        "psychological horror film",
+        "psychological thriller film",
+        "crime drama film"
       ],
       "imdb": "tt0166924",
       "label": "Mulholland Drive",
@@ -2620,10 +3105,16 @@
         "comedy",
         "children's television series",
         "comedy television series",
-        "fantasy television series",
-        "adventure fiction"
+        "adventure fiction",
+        "fantasy television series"
       ],
       "imdb": "tt1751105",
+      "infobox_genres": [
+        "Comedy",
+        "Fantasy",
+        "Adventure",
+        "Musical"
+      ],
       "label": "My Little Pony: Friendship Is Magic",
       "tvtropes": "WesternAnimation/MyLittlePonyFriendshipIsMagic",
       "types": [
@@ -2640,6 +3131,11 @@
         "police procedural"
       ],
       "imdb": "tt0364845",
+      "infobox_genres": [
+        "Military",
+        "Action",
+        "Police procedural"
+      ],
       "label": "NCIS",
       "tvtropes": "Series/NCIS",
       "types": [
@@ -2654,6 +3150,11 @@
         "fantasy anime and manga",
         "adventure anime and manga"
       ],
+      "infobox_genres": [
+        "Adventure",
+        "Fantasy comedy",
+        "Martial arts"
+      ],
       "label": "Naruto",
       "types": [
         "manga series"
@@ -2664,14 +3165,19 @@
     "Neon Genesis Evangelion": {
       "fandom": "https://tropedia.fandom.com/wiki/Neon_Genesis_Evangelion",
       "genres": [
+        "science fantasy",
         "apocalyptic fiction",
         "mecha",
-        "science fantasy",
         "psychological anime and manga",
         "action anime and manga",
         "drama anime and manga"
       ],
       "imdb": "tt0112159",
+      "infobox_genres": [
+        "Apocalyptic",
+        "Mecha",
+        "Psychological drama"
+      ],
       "label": "Neon Genesis Evangelion",
       "types": [
         "anime television series"
@@ -2685,6 +3191,10 @@
         "sitcom"
       ],
       "imdb": "tt1826940",
+      "infobox_genres": [
+        "Sitcom",
+        "Romantic comedy"
+      ],
       "label": "New Girl",
       "tvtropes": "Series/NewGirl",
       "types": [
@@ -2700,6 +3210,12 @@
         "social science fiction",
         "political fiction",
         "dystopian fiction"
+      ],
+      "infobox_genres": [
+        "Dystopian",
+        "political fiction",
+        "social science fiction",
+        "speculative fiction"
       ],
       "label": "Nineteen Eighty-Four",
       "tvtropes": "Literature/NineteenEightyFour",
@@ -2728,6 +3244,9 @@
         "college life television program"
       ],
       "imdb": "tt9059760",
+      "infobox_genres": [
+        "Romance"
+      ],
       "label": "Normal People",
       "types": [
         "television series"
@@ -2739,8 +3258,8 @@
       "genres": [
         "comedy film",
         "action film",
-        "heist film",
         "adventure film",
+        "heist film",
         "mystery film"
       ],
       "imdb": "tt0240772",
@@ -2755,11 +3274,16 @@
       "genres": [
         "drama television series",
         "youth series",
+        "fantasy television series",
         "adventure television series",
-        "romance television series",
-        "fantasy television series"
+        "romance television series"
       ],
       "imdb": "tt1843230",
+      "infobox_genres": [
+        "Adventure",
+        "Drama",
+        "Fantasy"
+      ],
       "label": "Once Upon a Time",
       "tvtropes": "Series/OnceUponATime",
       "types": [
@@ -2770,8 +3294,8 @@
     },
     "One Flew Over the Cuckoo's Nest": {
       "genres": [
-        "comedy film",
         "prison film",
+        "comedy film",
         "medical drama"
       ],
       "imdb": "tt0073486",
@@ -2783,6 +3307,11 @@
       "wikipedia": "One Flew Over the Cuckoo's Nest (film)"
     },
     "One Punch Man": {
+      "infobox_genres": [
+        "Action",
+        "Comedy",
+        "Superhero"
+      ],
       "label": "One-Punch Man",
       "types": [
         "media franchise"
@@ -2798,6 +3327,9 @@
         "LGBT-related television series"
       ],
       "imdb": "tt2372162",
+      "infobox_genres": [
+        "Comedy-drama"
+      ],
       "label": "Orange Is the New Black",
       "tvtropes": "Series/OrangeIsTheNewBlack",
       "types": [
@@ -2809,13 +3341,20 @@
     },
     "Outer Banks": {
       "genres": [
-        "teen drama television",
         "action television series",
+        "teen drama television",
         "adventure television series",
-        "mystery television series",
-        "thriller television series"
+        "thriller television series",
+        "mystery television series"
       ],
       "imdb": "tt10293938",
+      "infobox_genres": [
+        "Teen drama",
+        "Comedy-Drama",
+        "Action-adventure",
+        "Mystery",
+        "Thriller"
+      ],
       "label": "Outer Banks",
       "types": [
         "television series"
@@ -2833,6 +3372,12 @@
         "adventure television series"
       ],
       "imdb": "tt3006802",
+      "infobox_genres": [
+        "Historical fantasy",
+        "Drama",
+        "Adventure",
+        "Romantic fantasy"
+      ],
       "label": "Outlander",
       "types": [
         "television series"
@@ -2846,6 +3391,10 @@
         "crime television series"
       ],
       "imdb": "tt5071412",
+      "infobox_genres": [
+        "Crime drama",
+        "Serial drama"
+      ],
       "label": "Ozark",
       "types": [
         "television series"
@@ -2875,6 +3424,13 @@
         "mockumentary"
       ],
       "imdb": "tt1266020",
+      "infobox_genres": [
+        "Sitcom",
+        "Mockumentary",
+        "Political satire",
+        "Workplace comedy",
+        "Cringe comedy"
+      ],
       "label": "Parks and Recreation",
       "tvtropes": "Series/ParksAndRecreation",
       "types": [
@@ -2886,10 +3442,14 @@
     "Peaky Blinders": {
       "genres": [
         "drama television series",
-        "historical drama",
-        "crime television series"
+        "crime television series",
+        "historical drama"
       ],
       "imdb": "tt2442560",
+      "infobox_genres": [
+        "Historical drama",
+        "Crime drama"
+      ],
       "label": "Peaky Blinders",
       "tvtropes": "Series/PeakyBlinders",
       "types": [
@@ -2900,6 +3460,11 @@
     },
     "Penny Arcade": {
       "fandom": "https://pennyarcade.fandom.com/",
+      "infobox_genres": [
+        "Gaming",
+        "humor",
+        "satire"
+      ],
       "label": "Penny Arcade",
       "tvtropes": "Webcomic/PennyArcade",
       "types": [
@@ -2948,10 +3513,15 @@
       "genres": [
         "drama television series",
         "youth series",
-        "LGBT-related television series",
-        "thriller television series"
+        "thriller television series",
+        "LGBT-related television series"
       ],
       "imdb": "tt1578873",
+      "infobox_genres": [
+        "Teen drama",
+        "Mystery",
+        "Thriller"
+      ],
       "label": "Pretty Little Liars",
       "tvtropes": "Series/PrettyLittleLiars",
       "types": [
@@ -2968,6 +3538,10 @@
         "psychological fiction",
         "satirical fiction"
       ],
+      "infobox_genres": [
+        "Classic Regency novel",
+        "Romance novel"
+      ],
       "label": "Pride and Prejudice",
       "types": [
         "literary work"
@@ -2983,6 +3557,10 @@
         "thriller television series"
       ],
       "imdb": "tt0455275",
+      "infobox_genres": [
+        "Crime drama",
+        "Action thriller"
+      ],
       "label": "Prison Break",
       "tvtropes": "Series/PrisonBreak",
       "types": [
@@ -2994,12 +3572,12 @@
     "Promising Young Woman": {
       "fandom": "https://oscars.fandom.com/wiki/Promising_Young_Woman",
       "genres": [
-        "drama film",
         "black comedy",
-        "vigilante film",
+        "drama film",
         "crime film",
         "rape and revenge film",
-        "thriller film"
+        "thriller film",
+        "vigilante film"
       ],
       "imdb": "tt9620292",
       "label": "Promising Young Woman",
@@ -3012,14 +3590,19 @@
     },
     "Psych": {
       "genres": [
-        "detective fiction",
         "comedy drama",
+        "detective fiction",
         "drama television series",
-        "police procedural",
         "comedy television series",
+        "police procedural",
         "mystery television series"
       ],
       "imdb": "tt0491738",
+      "infobox_genres": [
+        "Detective fiction",
+        "Police procedural",
+        "Comedy drama"
+      ],
       "label": "Psych",
       "types": [
         "television series"
@@ -3033,17 +3616,17 @@
         "film noir",
         "horror film",
         "independent film",
-        "mystery film",
         "crime film",
         "slasher film",
         "thriller film",
+        "mystery film",
+        "crime thriller film",
+        "suspense film",
         "LGBTQ-related film",
         "psychological drama film",
-        "suspense film",
-        "psychological horror film",
-        "crime drama film",
         "psychological thriller film",
-        "crime thriller film"
+        "psychological horror film",
+        "crime drama film"
       ],
       "imdb": "tt0054215",
       "label": "Psycho",
@@ -3061,17 +3644,17 @@
         "comedy film",
         "action film",
         "independent film",
-        "comedy drama",
         "crime film",
+        "comedy drama",
         "crime comedy film",
-        "neo-noir",
+        "crime thriller film",
         "thriller film",
+        "neo-noir",
+        "suspense film",
+        "action thriller",
         "black comedy film",
         "gangster film",
-        "action thriller",
-        "crime drama film",
-        "suspense film",
-        "crime thriller film"
+        "crime drama film"
       ],
       "imdb": "tt0110912",
       "tvtropes": "Film/PulpFiction",
@@ -3099,8 +3682,8 @@
     "Ratatouille": {
       "genres": [
         "comedy drama",
-        "buddy film",
         "flashback film",
+        "buddy film",
         "coming-of-age film"
       ],
       "imdb": "tt0382932",
@@ -3115,10 +3698,21 @@
       "fandom": "https://ricksanchez.fandom.com/",
       "genres": [
         "science fiction television series",
-        "sitcom",
-        "black comedy"
+        "black comedy",
+        "sitcom"
       ],
       "imdb": "tt2861424",
+      "infobox_genres": [
+        "Adult animation",
+        "Animated sitcom",
+        "Adventure",
+        "Black comedy",
+        "Comedy drama",
+        "Satire",
+        "Science fiction",
+        "Surreal comedy",
+        "Tragicomedy"
+      ],
       "label": "Rick and Morty",
       "tvtropes": "WesternAnimation/RickAndMorty",
       "types": [
@@ -3135,6 +3729,12 @@
         "LGBT-related television series"
       ],
       "imdb": "tt5420376",
+      "infobox_genres": [
+        "Teen drama",
+        "Soap opera",
+        "Mystery",
+        "Absurdism"
+      ],
       "label": "Riverdale",
       "tvtropes": "Series/Riverdale",
       "types": [
@@ -3150,8 +3750,8 @@
       "types": [
         "fictional human",
         "legendary hero",
-        "anime character",
-        "film character"
+        "film character",
+        "anime character"
       ],
       "wikidata": "Q122634",
       "wikipedia": "Robin Hood"
@@ -3160,9 +3760,9 @@
       "fandom": "https://logos.fandom.com/wiki/Rogue_One:_A_Star_Wars_Story",
       "genres": [
         "fantasy film",
+        "war film",
         "action film",
         "space opera",
-        "war film",
         "science fiction film"
       ],
       "imdb": "tt3748528",
@@ -3175,8 +3775,8 @@
     },
     "Roman Holiday": {
       "genres": [
-        "comedy film",
         "drama film",
+        "comedy film",
         "romantic comedy film"
       ],
       "imdb": "tt0046250",
@@ -3195,6 +3795,9 @@
         "melodrama"
       ],
       "imdb": "tt2428892",
+      "infobox_genres": [
+        "Shakespearean tragedy"
+      ],
       "label": "Romeo and Juliet",
       "types": [
         "dramatic work"
@@ -3221,6 +3824,9 @@
       "genres": [
         "magical girl anime and manga"
       ],
+      "infobox_genres": [
+        "Magical girl"
+      ],
       "label": "Sailor Moon",
       "tvtropes": "Manga/SailorMoon",
       "types": [
@@ -3236,6 +3842,10 @@
         "LGBT-related television series"
       ],
       "imdb": "tt1837576",
+      "infobox_genres": [
+        "Drama",
+        "Political thriller"
+      ],
       "label": "Scandal",
       "types": [
         "television series"
@@ -3250,6 +3860,11 @@
         "LGBT-related television series"
       ],
       "imdb": "tt3526078",
+      "infobox_genres": [
+        "Sitcom",
+        "Satire",
+        "Comedy-drama"
+      ],
       "tvtropes": "Series/SchittsCreek",
       "types": [
         "television series"
@@ -3264,6 +3879,9 @@
         "medical drama"
       ],
       "imdb": "tt0285403",
+      "infobox_genres": [
+        "Medical sitcom"
+      ],
       "label": "Scrubs",
       "tvtropes": "Series/Scrubs",
       "types": [
@@ -3275,23 +3893,23 @@
     "Se7en": {
       "genres": [
         "drama film",
-        "action film",
         "horror film",
+        "action film",
         "independent film",
-        "mystery film",
         "crime film",
         "thriller film",
+        "mystery film",
         "neo-noir",
-        "buddy cop film",
         "suspense film",
-        "psychological drama film",
+        "buddy cop film",
         "chase film",
         "crime thriller film",
-        "detective film",
-        "psychological horror film",
         "psychological thriller film",
         "police procedural film",
-        "crime drama film"
+        "crime drama film",
+        "psychological drama film",
+        "detective film",
+        "psychological horror film"
       ],
       "imdb": "tt0114369",
       "tvtropes": "Film/Se7en",
@@ -3307,6 +3925,9 @@
         "sitcom"
       ],
       "imdb": "tt0098904",
+      "infobox_genres": [
+        "Sitcom"
+      ],
       "label": "Seinfeld",
       "tvtropes": "Series/Seinfeld",
       "types": [
@@ -3320,6 +3941,9 @@
         "Bildungsroman",
         "romantic fiction"
       ],
+      "infobox_genres": [
+        "Novel of manners"
+      ],
       "label": "Sense and Sensibility",
       "types": [
         "literary work"
@@ -3330,11 +3954,15 @@
     "Sense8": {
       "fandom": "https://sense8.fandom.com/",
       "genres": [
+        "science fiction television series",
         "drama television series",
-        "LGBT-related television series",
-        "science fiction television series"
+        "LGBT-related television series"
       ],
       "imdb": "tt2431438",
+      "infobox_genres": [
+        "Science fiction",
+        "Drama"
+      ],
       "label": "Sense8",
       "tvtropes": "Series/Sense8",
       "types": [
@@ -3347,14 +3975,19 @@
     "Sex Education": {
       "fandom": "https://sexeducation.fandom.com/wiki/Sex_Education_Wiki",
       "genres": [
-        "teen drama television",
         "comedy drama",
+        "teen drama television",
         "LGBT-related television series",
         "coming-of-age television program",
         "sex education film",
         "raunchy comedy television program"
       ],
       "imdb": "tt7767422",
+      "infobox_genres": [
+        "Comedy drama",
+        "Sex comedy",
+        "Teen drama"
+      ],
       "label": "Sex Education",
       "tvtropes": "Series/SexEducation",
       "types": [
@@ -3372,6 +4005,11 @@
         "raunchy comedy television program"
       ],
       "imdb": "tt0159206",
+      "infobox_genres": [
+        "Romantic comedy",
+        "Comedy drama",
+        "Sex comedy"
+      ],
       "label": "Sex and the City",
       "tvtropes": "Series/SexAndTheCity",
       "types": [
@@ -3382,12 +4020,17 @@
     },
     "Shadow and Bone": {
       "genres": [
-        "teen drama television",
         "steampunk",
+        "teen drama television",
         "adventure television series",
         "fantasy television series"
       ],
       "imdb": "tt2403776",
+      "infobox_genres": [
+        "Fantasy",
+        "Drama",
+        "Mystery"
+      ],
       "label": "Shadow and Bone",
       "types": [
         "television series"
@@ -3401,6 +4044,12 @@
         "LGBT-related television series"
       ],
       "imdb": "tt1586680",
+      "infobox_genres": [
+        "Comedy-drama",
+        "Family drama",
+        "Black comedy",
+        "Satire"
+      ],
       "label": "Shameless",
       "tvtropes": "Series/ShamelessUS",
       "types": [
@@ -3412,11 +4061,11 @@
     "Shaun of the Dead": {
       "genres": [
         "comedy film",
-        "parody film",
         "horror film",
-        "romantic comedy",
+        "parody film",
         "buddy film",
         "zombie comedy",
+        "romantic comedy",
         "zombie film"
       ],
       "imdb": "tt0365748",
@@ -3435,6 +4084,11 @@
         "detective television series"
       ],
       "imdb": "tt1475582",
+      "infobox_genres": [
+        "Crime",
+        "Mystery",
+        "Comedy drama"
+      ],
       "label": "Sherlock",
       "tvtropes": "Series/Sherlock",
       "types": [
@@ -3448,8 +4102,8 @@
       "fandom": "https://shrek.fandom.com/wiki/Shrek_(film)",
       "genres": [
         "fantasy film",
-        "adventure film",
         "buddy film",
+        "adventure film",
         "fantasy comedy",
         "cinematic fairy tale"
       ],
@@ -3467,6 +4121,9 @@
         "comedy television series"
       ],
       "imdb": "tt2575988",
+      "infobox_genres": [
+        "Comedy"
+      ],
       "label": "Silicon Valley",
       "types": [
         "television series"
@@ -3478,9 +4135,9 @@
       "genres": [
         "drama film",
         "comedy film",
+        "Christmas film",
         "American football film",
-        "romantic comedy film",
-        "Christmas film"
+        "romantic comedy film"
       ],
       "imdb": "tt1045658",
       "tvtropes": "Film/SilverLiningsPlaybook",
@@ -3512,6 +4169,9 @@
         "romantic comedy film"
       ],
       "imdb": "tt0108160",
+      "infobox_genres": [
+        "Pop"
+      ],
       "tvtropes": "Film/SleeplessInSeattle",
       "types": [
         "film"
@@ -3524,12 +4184,19 @@
       "genres": [
         "teen drama television",
         "drama television series",
-        "adventure television series",
         "fantasy television series",
+        "adventure television series",
         "science fiction television series",
         "superhero television series"
       ],
       "imdb": "tt0279600",
+      "infobox_genres": [
+        "Action adventure",
+        "Coming of age",
+        "Superhero",
+        "Science fiction",
+        "Teen drama"
+      ],
       "label": "Smallville",
       "tvtropes": "Series/Smallville",
       "types": [
@@ -3542,9 +4209,9 @@
       "fandom": "https://movies.fandom.com/wiki/Snow_White_and_the_Seven_Dwarfs",
       "genres": [
         "fantasy film",
-        "musical film",
         "romance film",
-        "cinematic fairy tale"
+        "cinematic fairy tale",
+        "musical film"
       ],
       "imdb": "tt0029583",
       "label": "Snow White and the Seven Dwarfs",
@@ -3560,10 +4227,16 @@
       "genres": [
         "action television series",
         "drama television series",
-        "crime television series",
-        "thriller television series"
+        "thriller television series",
+        "crime television series"
       ],
       "imdb": "tt1124373",
+      "infobox_genres": [
+        "Action",
+        "Crime drama",
+        "Tragedy",
+        "Neo-Western"
+      ],
       "label": "Sons of Anarchy",
       "tvtropes": "Series/SonsOfAnarchy",
       "types": [
@@ -3580,6 +4253,13 @@
         "raunchy comedy television program"
       ],
       "imdb": "tt0121955",
+      "infobox_genres": [
+        "Animated sitcom",
+        "Black comedy",
+        "Comedy drama",
+        "Satire",
+        "Surreal humour"
+      ],
       "tvtropes": "WesternAnimation/SouthPark",
       "types": [
         "animated television series"
@@ -3593,6 +4273,10 @@
         "comedy television series"
       ],
       "imdb": "tt9612516",
+      "infobox_genres": [
+        "Workplace comedy",
+        "Military fiction"
+      ],
       "label": "Space Force",
       "types": [
         "television series"
@@ -3619,13 +4303,18 @@
     "SpongeBob SquarePants": {
       "fandom": "https://bobesponja.fandom.com/",
       "genres": [
-        "animated sitcom",
         "comedy television series",
-        "fantasy television series",
+        "animated sitcom",
         "science fiction television series",
+        "fantasy television series",
         "adventure television series"
       ],
       "imdb": "tt0206512",
+      "infobox_genres": [
+        "Comedy",
+        "Surreal comedy",
+        "Animated sitcom"
+      ],
       "label": "SpongeBob SquarePants",
       "tvtropes": "WesternAnimation/SpongeBobSquarePants",
       "types": [
@@ -3655,10 +4344,14 @@
     "Star Trek: Deep Space Nine": {
       "fandom": "https://television.fandom.com/wiki/Star_Trek:_Deep_Space_Nine",
       "genres": [
-        "adventure television series",
-        "science fiction television series"
+        "science fiction television series",
+        "adventure television series"
       ],
       "imdb": "tt0106145",
+      "infobox_genres": [
+        "Science fiction",
+        "Action adventure"
+      ],
       "label": "Star Trek: Deep Space Nine",
       "tvtropes": "Series/StarTrekDeepSpaceNine",
       "types": [
@@ -3669,17 +4362,23 @@
       "wikipedia": "Star Trek: Deep Space Nine"
     },
     "Star Trek: The Next Generation": {
-      "fandom": "https://tropedia.fandom.com/wiki/Star_Trek:_The_Next_Generation",
+      "fandom": "https://memory-alpha.fandom.com/wiki/Star_Trek:_The_Next_Generation",
       "genres": [
-        "adventure television series",
-        "science fiction television series"
+        "science fiction television series",
+        "adventure television series"
       ],
       "imdb": "tt0092455",
+      "infobox_genres": [
+        "Science fiction",
+        "Drama",
+        "Mystery",
+        "Action adventure"
+      ],
       "label": "Star Trek: The Next Generation",
       "tvtropes": "Series/StarTrekTheNextGeneration",
       "types": [
-        "Star Trek series",
-        "television series"
+        "television series",
+        "Star Trek series"
       ],
       "wikidata": "Q16290",
       "wikipedia": "Star Trek: The Next Generation"
@@ -3691,6 +4390,9 @@
         "science fiction television series"
       ],
       "imdb": "tt0112178",
+      "infobox_genres": [
+        "Science fiction"
+      ],
       "label": "Star Trek: Voyager",
       "tvtropes": "Series/StarTrekVoyager",
       "types": [
@@ -3705,9 +4407,9 @@
       "genres": [
         "coming-of-age film",
         "action film",
+        "science fiction film",
         "space opera",
-        "adventure film",
-        "science fiction film"
+        "adventure film"
       ],
       "imdb": "tt0076759",
       "tvtropes": "Film/ANewHope",
@@ -3721,11 +4423,11 @@
       "fandom": "https://tropedia.fandom.com/wiki/Revenge_of_the_Sith",
       "genres": [
         "fantasy film",
-        "space opera",
-        "adventure film",
-        "action film",
         "epic film",
+        "adventure film",
+        "space opera",
         "science fiction film",
+        "action film",
         "dystopian film"
       ],
       "imdb": "tt0121766",
@@ -3740,11 +4442,11 @@
     "Star Wars: The Last Jedi": {
       "fandom": "https://tropedia.fandom.com/wiki/The_Last_Jedi",
       "genres": [
-        "adventure film",
-        "action film",
         "fantasy film",
+        "action film",
         "science fiction film",
-        "space opera"
+        "space opera",
+        "adventure film"
       ],
       "imdb": "tt2527336",
       "tvtropes": "Film/TheLastJedi",
@@ -3762,6 +4464,10 @@
         "science fiction television series"
       ],
       "imdb": "tt0118480",
+      "infobox_genres": [
+        "Action-adventure",
+        "Military science fiction"
+      ],
       "label": "Stargate SG-1",
       "tvtropes": "Series/StargateSG1",
       "types": [
@@ -3779,6 +4485,10 @@
         "comedy anime and manga"
       ],
       "imdb": "tt1910272",
+      "infobox_genres": [
+        "Psychological thriller",
+        "Science fiction"
+      ],
       "label": "Steins;Gate",
       "types": [
         "anime television series"
@@ -3789,14 +4499,23 @@
     "Stranger Things": {
       "fandom": "https://strangerthings.fandom.com/",
       "genres": [
-        "drama television series",
         "youth series",
-        "horror television series",
+        "drama television series",
         "fantasy television series",
+        "science fiction television series",
         "coming-of-age television program",
-        "science fiction television series"
+        "horror television series"
       ],
       "imdb": "tt4574334",
+      "infobox_genres": [
+        "Science fiction",
+        "Horror",
+        "Mystery",
+        "Drama",
+        "Supernatural",
+        "Epic",
+        "Coming-of-age"
+      ],
       "label": "Stranger Things",
       "tvtropes": "Series/StrangerThings",
       "types": [
@@ -3810,6 +4529,13 @@
         "comedy drama"
       ],
       "imdb": "tt7660850",
+      "infobox_genres": [
+        "Black comedy",
+        "Comedy-drama",
+        "Family drama",
+        "Political satire",
+        "Tragicomedy"
+      ],
       "label": "Succession",
       "types": [
         "television series"
@@ -3824,6 +4550,10 @@
         "legal drama"
       ],
       "imdb": "tt1632701",
+      "infobox_genres": [
+        "Legal drama",
+        "Comedy-drama"
+      ],
       "label": "Suits",
       "tvtropes": "Series/Suits",
       "types": [
@@ -3836,10 +4566,10 @@
       "fandom": "https://superbad.fandom.com/",
       "genres": [
         "comedy film",
-        "sex comedy",
         "teen film",
-        "coming-of-age film",
-        "high school film"
+        "sex comedy",
+        "high school film",
+        "coming-of-age film"
       ],
       "imdb": "tt0829482",
       "label": "Superbad",
@@ -3854,12 +4584,19 @@
         "action television series",
         "drama television series",
         "adventure television series",
-        "science fiction television series",
-        "fantasy television series",
         "LGBT-related television series",
-        "superhero television series"
+        "fantasy television series",
+        "superhero television series",
+        "science fiction television series"
       ],
       "imdb": "tt4016454",
+      "infobox_genres": [
+        "Action",
+        "Drama",
+        "Political",
+        "Science fiction",
+        "Superhero"
+      ],
       "label": "Supergirl",
       "tvtropes": "Series/Supergirl2015",
       "types": [
@@ -3871,15 +4608,20 @@
     "Supernatural": {
       "fandom": "https://supernatural.fandom.com/",
       "genres": [
-        "action television series",
         "drama television series",
-        "fantasy television series",
+        "action television series",
+        "horror television series",
+        "dark fantasy television program",
         "adventure television series",
         "thriller television series",
-        "dark fantasy television program",
-        "horror television series"
+        "fantasy television series"
       ],
       "imdb": "tt0460681",
+      "infobox_genres": [
+        "Dark fantasy",
+        "Action-adventure",
+        "Melodrama"
+      ],
       "label": "Supernatural",
       "tvtropes": "Series/Supernatural",
       "types": [
@@ -3894,6 +4636,13 @@
         "LGBT-related television series"
       ],
       "imdb": "tt4477976",
+      "infobox_genres": [
+        "Sitcom",
+        "Workplace comedy",
+        "Dark comedy",
+        "Cringe comedy",
+        "Satire"
+      ],
       "label": "Superstore",
       "tvtropes": "Series/Superstore",
       "types": [
@@ -3904,10 +4653,10 @@
     },
     "Tangled": {
       "genres": [
-        "comedy film",
         "musical film",
-        "coming-of-age film",
-        "cinematic fairy tale"
+        "comedy film",
+        "cinematic fairy tale",
+        "coming-of-age film"
       ],
       "imdb": "tt0398286",
       "label": "Tangled",
@@ -3923,6 +4672,9 @@
         "comedy television series"
       ],
       "imdb": "tt10986410",
+      "infobox_genres": [
+        "Sports comedy-drama"
+      ],
       "label": "Ted Lasso",
       "types": [
         "television series"
@@ -3934,20 +4686,20 @@
       "fandom": "https://terminator.fandom.com/wiki/Terminator_2:_Judgment_Day_(film)",
       "genres": [
         "drama film",
-        "comedy film",
         "cyberpunk",
+        "comedy film",
         "action film",
-        "adventure film",
         "science fiction film",
-        "techno-thriller",
-        "girls with guns",
-        "post-apocalyptic film",
-        "dystopian film",
-        "science fiction action film",
+        "adventure film",
         "thriller film",
-        "black comedy film",
+        "girls with guns",
+        "techno-thriller",
+        "post-apocalyptic film",
         "suspense film",
         "chase film",
+        "black comedy film",
+        "dystopian film",
+        "science fiction action film",
         "time-travel film"
       ],
       "imdb": "tt0103064",
@@ -3964,6 +4716,9 @@
         "teen sitcom"
       ],
       "imdb": "tt0165598",
+      "infobox_genres": [
+        "Teen sitcom"
+      ],
       "label": "That '70s Show",
       "tvtropes": "Series/That70sShow",
       "types": [
@@ -3976,10 +4731,17 @@
       "fandom": "https://the100.fandom.com/",
       "genres": [
         "LGBT-related television series",
-        "post-apocalyptic television series",
-        "science fiction television series"
+        "science fiction television series",
+        "post-apocalyptic television series"
       ],
       "imdb": "tt2661044",
+      "infobox_genres": [
+        "Action",
+        "Drama",
+        "Dystopian",
+        "Post-apocalyptic",
+        "Science fiction"
+      ],
       "label": "The 100",
       "tvtropes": "Series/The100",
       "types": [
@@ -3995,6 +4757,10 @@
         "thriller television series"
       ],
       "imdb": "tt2149175",
+      "infobox_genres": [
+        "Period drama",
+        "Spy thriller"
+      ],
       "label": "The Americans",
       "types": [
         "television series"
@@ -4008,6 +4774,9 @@
         "sitcom"
       ],
       "imdb": "tt0898266",
+      "infobox_genres": [
+        "Sitcom"
+      ],
       "label": "The Big Bang Theory",
       "tvtropes": "Series/TheBigBangTheory",
       "types": [
@@ -4036,6 +4805,11 @@
         "thriller television series"
       ],
       "imdb": "tt2741602",
+      "infobox_genres": [
+        "Crime drama",
+        "Action",
+        "Thriller"
+      ],
       "label": "The Blacklist",
       "tvtropes": "Series/TheBlacklist",
       "types": [
@@ -4046,12 +4820,12 @@
     },
     "The Boondock Saints": {
       "genres": [
-        "drama film",
         "action film",
         "buddy film",
+        "drama film",
+        "vigilante film",
         "LGBTQ-related film",
-        "crime thriller film",
-        "vigilante film"
+        "crime thriller film"
       ],
       "imdb": "tt0144117",
       "label": "The Boondock Saints",
@@ -4065,8 +4839,8 @@
       "genres": [
         "action film",
         "mystery film",
-        "spy film",
         "thriller film",
+        "spy film",
         "action thriller",
         "political thriller film"
       ],
@@ -4091,6 +4865,13 @@
         "superhero television series"
       ],
       "imdb": "tt1190634",
+      "infobox_genres": [
+        "Black comedy",
+        "Drama",
+        "Satire",
+        "Superhero",
+        "Thriller"
+      ],
       "label": "The Boys",
       "tvtropes": "Series/TheBoys2019",
       "types": [
@@ -4108,6 +4889,10 @@
         "coming-of-age film"
       ],
       "imdb": "tt0088847",
+      "infobox_genres": [
+        "Rock",
+        "new wave"
+      ],
       "label": "The Breakfast Club",
       "types": [
         "film"
@@ -4118,13 +4903,13 @@
     "The Cabin in the Woods": {
       "fandom": "https://thecabininthewoods.fandom.com/",
       "genres": [
-        "comedy horror",
-        "science fiction film",
         "slasher film",
         "comedy drama",
-        "werewolf film",
+        "science fiction film",
+        "comedy horror",
         "monster film",
-        "zombie film"
+        "zombie film",
+        "werewolf film"
       ],
       "imdb": "tt1259521",
       "label": "The Cabin in the Woods",
@@ -4140,6 +4925,9 @@
         "historical television series"
       ],
       "imdb": "tt4786824",
+      "infobox_genres": [
+        "Historical drama"
+      ],
       "label": "The Crown",
       "tvtropes": "Series/TheCrown2016",
       "types": [
@@ -4166,8 +4954,8 @@
     "The Da Vinci Code": {
       "genres": [
         "drama film",
-        "mystery film",
         "crime film",
+        "mystery film",
         "treasure hunt film"
       ],
       "imdb": "tt0382625",
@@ -4182,9 +4970,9 @@
         "drama film",
         "action film",
         "crime film",
+        "thriller film",
         "superhero film",
         "neo-noir",
-        "thriller film",
         "crime thriller film"
       ],
       "imdb": "tt0468569",
@@ -4200,15 +4988,20 @@
         "drama film",
         "epic film",
         "crime film",
-        "mystery film",
         "thriller film",
         "neo-noir",
-        "crime drama film",
         "gangster film",
+        "mystery film",
+        "crime drama film",
         "suspense film",
         "crime thriller film"
       ],
       "imdb": "tt0407887",
+      "infobox_genres": [
+        "Rock",
+        "country",
+        "pop"
+      ],
       "tvtropes": "Film/TheDeparted",
       "types": [
         "film"
@@ -4233,11 +5026,15 @@
     "The Expanse": {
       "fandom": "https://expanse.fandom.com/",
       "genres": [
-        "space opera",
+        "science fiction television series",
         "drama television series",
-        "science fiction television series"
+        "space opera"
       ],
       "imdb": "tt3230854",
+      "infobox_genres": [
+        "Science fiction",
+        "Drama"
+      ],
       "label": "The Expanse",
       "tvtropes": "Series/TheExpanse",
       "types": [
@@ -4252,6 +5049,10 @@
         "LGBT-related television series"
       ],
       "imdb": "tt2294189",
+      "infobox_genres": [
+        "Crime drama",
+        "Thriller"
+      ],
       "label": "The Fall",
       "types": [
         "television series"
@@ -4279,11 +5080,16 @@
         "action television series",
         "drama television series",
         "fantasy television series",
-        "adventure television series",
         "science fiction television series",
+        "adventure television series",
         "superhero television series"
       ],
       "imdb": "tt3107288",
+      "infobox_genres": [
+        "Superhero",
+        "Drama",
+        "Action"
+      ],
       "label": "The Flash",
       "tvtropes": "Series/TheFlash2014",
       "types": [
@@ -4297,15 +5103,15 @@
       "genres": [
         "drama film",
         "epic film",
-        "historical film",
         "crime film",
-        "gangster film",
         "thriller film",
-        "crime thriller film",
+        "gangster film",
         "police procedural film",
         "crime drama film",
         "historical drama film",
-        "suspense film"
+        "suspense film",
+        "historical film",
+        "crime thriller film"
       ],
       "imdb": "tt0068646",
       "tvtropes": "Film/TheGodfather",
@@ -4321,6 +5127,9 @@
         "medical drama"
       ],
       "imdb": "tt6470478",
+      "infobox_genres": [
+        "Medical drama"
+      ],
       "label": "The Good Doctor",
       "types": [
         "television series"
@@ -4335,6 +5144,12 @@
         "fantasy television series"
       ],
       "imdb": "tt4955642",
+      "infobox_genres": [
+        "Comedy",
+        "Philosophical fiction",
+        "Fantasy",
+        "Utopian and dystopian fiction"
+      ],
       "label": "The Good Place",
       "tvtropes": "Series/TheGoodPlace",
       "types": [
@@ -4359,11 +5174,11 @@
     },
     "The Good, the Bad, and the Ugly": {
       "genres": [
-        "drama film",
+        "Western film",
         "action film",
         "Spaghetti Western",
-        "Western film",
         "war film",
+        "drama film",
         "epic film",
         "treasure hunt film"
       ],
@@ -4381,6 +5196,9 @@
         "tragedy",
         "Great American Novel"
       ],
+      "infobox_genres": [
+        "Tragedy"
+      ],
       "label": "The Great Gatsby",
       "tvtropes": "Literature/TheGreatGatsby",
       "types": [
@@ -4394,10 +5212,14 @@
       "genres": [
         "drama television series",
         "dystopian fiction",
-        "post-apocalyptic television program",
-        "LGBT-related television series"
+        "LGBT-related television series",
+        "post-apocalyptic television program"
       ],
       "imdb": "tt5834204",
+      "infobox_genres": [
+        "Tragedy",
+        "Dystopia"
+      ],
       "label": "The Handmaid's Tale",
       "tvtropes": "Series/TheHandmaidsTale",
       "types": [
@@ -4421,9 +5243,16 @@
     },
     "The Hunger Games": {
       "genres": [
-        "adventure fiction",
         "dystopian fiction",
+        "adventure fiction",
         "young adult fiction"
+      ],
+      "infobox_genres": [
+        "Dystopian",
+        "Science fiction",
+        "Drama",
+        "Horror",
+        "Action"
       ],
       "label": "The Hunger Games",
       "tvtropes": "Literature/TheHungerGames",
@@ -4465,6 +5294,9 @@
       "genres": [
         "historical fiction"
       ],
+      "infobox_genres": [
+        "Historical novel"
+      ],
       "label": "The Last of the Mohicans",
       "types": [
         "literary work"
@@ -4480,9 +5312,9 @@
         "action film",
         "adventure film",
         "family film",
-        "teen film",
+        "dystopian film",
         "crossover fiction",
-        "dystopian film"
+        "teen film"
       ],
       "imdb": "tt1490017",
       "label": "The Lego Movie",
@@ -4496,9 +5328,9 @@
     "The Lion King": {
       "fandom": "https://movies.fandom.com/wiki/The_Lion_King",
       "genres": [
-        "drama film",
         "adventure film",
         "musical film",
+        "drama film",
         "family film"
       ],
       "imdb": "tt0110357",
@@ -4515,10 +5347,10 @@
       "genres": [
         "fantasy film",
         "melodrama",
-        "musical film",
         "romance film",
         "cinematic fairy tale",
-        "children's film"
+        "children's film",
+        "musical film"
       ],
       "imdb": "tt0097757",
       "tvtropes": "WesternAnimation/TheLittleMermaid",
@@ -4537,6 +5369,12 @@
         "thriller television series"
       ],
       "imdb": "tt1740299",
+      "infobox_genres": [
+        "Alternate history",
+        "Dystopian",
+        "Sci-fi",
+        "Spy thriller"
+      ],
       "label": "The Man in the High Castle",
       "tvtropes": "Series/TheManInTheHighCastle",
       "types": [
@@ -4550,9 +5388,9 @@
       "genres": [
         "survival film",
         "drama film",
-        "adventure film",
         "action film",
-        "science fiction film"
+        "science fiction film",
+        "adventure film"
       ],
       "imdb": "tt3659388",
       "tvtropes": "Film/TheMartian",
@@ -4568,6 +5406,10 @@
         "historical drama"
       ],
       "imdb": "tt5788792",
+      "infobox_genres": [
+        "Comedy-drama",
+        "Period drama"
+      ],
       "label": "The Marvelous Mrs. Maisel",
       "types": [
         "television series"
@@ -4578,10 +5420,10 @@
     "The Matrix": {
       "fandom": "https://tropedia.fandom.com/wiki/The_Matrix",
       "genres": [
-        "film noir",
         "cyberpunk",
-        "action film",
+        "film noir",
         "science fiction film",
+        "action film",
         "post-apocalyptic film",
         "dystopian film",
         "superhero film",
@@ -4600,10 +5442,15 @@
       "fandom": "https://thementalist.fandom.com/",
       "genres": [
         "drama television series",
-        "police procedural",
-        "thriller television series"
+        "thriller television series",
+        "police procedural"
       ],
       "imdb": "tt1196946",
+      "infobox_genres": [
+        "Crime drama",
+        "Mystery thriller",
+        "Police procedural"
+      ],
       "label": "The Mentalist",
       "tvtropes": "Series/TheMentalist",
       "types": [
@@ -4615,8 +5462,8 @@
     "The Notebook": {
       "genres": [
         "drama film",
-        "romance film",
-        "coming-of-age film"
+        "coming-of-age film",
+        "romance film"
       ],
       "imdb": "tt0332280",
       "label": "The Notebook",
@@ -4630,16 +5477,23 @@
     "The OA": {
       "genres": [
         "drama television series",
-        "mystery television series",
         "fantasy television series",
+        "mystery television series",
         "science fiction television series",
         "LGBT-related television series"
       ],
       "imdb": "tt4635282",
+      "infobox_genres": [
+        "Mystery",
+        "Drama",
+        "Science fiction",
+        "Supernatural",
+        "Fantasy"
+      ],
       "label": "The OA",
       "types": [
-        "television series",
-        "web series"
+        "web series",
+        "television series"
       ],
       "wikidata": "Q19798744",
       "wikipedia": "The OA"
@@ -4649,6 +5503,9 @@
       "genres": [
         "epic poem",
         "adventure fiction"
+      ],
+      "infobox_genres": [
+        "Epic"
       ],
       "label": "Odyssey",
       "tvtropes": "Literature/TheOdyssey",
@@ -4664,6 +5521,12 @@
         "mockumentary"
       ],
       "imdb": "tt0386676",
+      "infobox_genres": [
+        "Mockumentary",
+        "Sitcom",
+        "Workplace comedy",
+        "Cringe comedy"
+      ],
       "label": "The Office",
       "tvtropes": "Series/TheOfficeUS",
       "types": [
@@ -4675,10 +5538,10 @@
     "The Perks of Being a Wallflower": {
       "genres": [
         "drama film",
-        "romance film",
         "teen film",
-        "LGBTQ-related film",
-        "coming-of-age film"
+        "romance film",
+        "coming-of-age film",
+        "LGBTQ-related film"
       ],
       "imdb": "tt1659337",
       "label": "The Perks of Being a Wallflower",
@@ -4693,10 +5556,10 @@
       "genres": [
         "fantasy film",
         "swashbuckler film",
+        "sword and sorcery film",
         "cinematic fairy tale",
         "pirate film",
-        "romantic comedy film",
-        "sword and sorcery film"
+        "romantic comedy film"
       ],
       "imdb": "tt0093779",
       "label": "The Princess Bride",
@@ -4709,11 +5572,15 @@
     },
     "The Queen's Gambit": {
       "genres": [
-        "drama television series",
         "sport film",
+        "drama television series",
         "coming-of-age television program"
       ],
       "imdb": "tt10048342",
+      "infobox_genres": [
+        "Coming-of-age",
+        "Period drama"
+      ],
       "label": "The Queen's Gambit",
       "types": [
         "miniseries"
@@ -4729,6 +5596,10 @@
         "romance film"
       ],
       "imdb": "tt0368226",
+      "infobox_genres": [
+        "Film score",
+        "R&B"
+      ],
       "tvtropes": "Film/TheRoom",
       "types": [
         "film"
@@ -4741,6 +5612,10 @@
         "historical fiction",
         "romantic fiction"
       ],
+      "infobox_genres": [
+        "Romantic",
+        "Historical"
+      ],
       "label": "The Scarlet Letter",
       "tvtropes": "Literature/TheScarletLetter",
       "types": [
@@ -4751,8 +5626,8 @@
     },
     "The Shape of Water": {
       "genres": [
-        "drama film",
         "fantasy film",
+        "drama film",
         "romance film",
         "melodrama",
         "thriller film",
@@ -4770,8 +5645,8 @@
       "genres": [
         "drama film",
         "prison film",
-        "crime film",
-        "buddy film"
+        "buddy film",
+        "crime film"
       ],
       "imdb": "tt0111161",
       "tvtropes": "Film/TheShawshankRedemption",
@@ -4788,13 +5663,13 @@
         "horror film",
         "crime film",
         "thriller film",
+        "crime thriller film",
         "LGBTQ-related film",
         "psychological drama film",
-        "psychological horror film",
-        "crime drama film",
         "psychological thriller film",
         "police procedural film",
-        "crime thriller film"
+        "psychological horror film",
+        "crime drama film"
       ],
       "imdb": "tt0102926",
       "label": "The Silence of the Lambs",
@@ -4812,6 +5687,10 @@
         "animated sitcom"
       ],
       "imdb": "tt0096697",
+      "infobox_genres": [
+        "Animated sitcom",
+        "Satire"
+      ],
       "label": "The Simpsons",
       "tvtropes": "WesternAnimation/TheSimpsons",
       "types": [
@@ -4842,6 +5721,13 @@
         "crime television series"
       ],
       "imdb": "tt0141842",
+      "infobox_genres": [
+        "Crime drama",
+        "Serial drama",
+        "Psychological drama",
+        "Family drama",
+        "Black comedy"
+      ],
       "label": "The Sopranos",
       "tvtropes": "Series/TheSopranos",
       "types": [
@@ -4869,10 +5755,16 @@
       "genres": [
         "action television series",
         "drama television series",
-        "superhero television series",
-        "alternate history television series"
+        "alternate history television series",
+        "superhero television series"
       ],
       "imdb": "tt1312171",
+      "infobox_genres": [
+        "Action",
+        "Comedy drama",
+        "Science fantasy",
+        "Superhero"
+      ],
       "label": "The Umbrella Academy",
       "tvtropes": "Series/TheUmbrellaAcademy2019",
       "types": [
@@ -4886,10 +5778,15 @@
       "genres": [
         "drama television series",
         "youth series",
-        "horror television series",
-        "fantasy television series"
+        "fantasy television series",
+        "horror television series"
       ],
       "imdb": "tt1405406",
+      "infobox_genres": [
+        "Drama",
+        "Supernatural",
+        "Dark fantasy"
+      ],
       "label": "The Vampire Diaries",
       "tvtropes": "Series/TheVampireDiaries",
       "types": [
@@ -4901,10 +5798,17 @@
     "The Walking Dead": {
       "genres": [
         "drama television series",
-        "horror television series",
-        "post-apocalyptic television series"
+        "post-apocalyptic television series",
+        "horror television series"
       ],
       "imdb": "tt1520211",
+      "infobox_genres": [
+        "Horror",
+        "Drama",
+        "Zombie apocalypse",
+        "Southern Gothic",
+        "Neo-Western"
+      ],
       "label": "The Walking Dead",
       "tvtropes": "Series/TheWalkingDead",
       "types": [
@@ -4920,6 +5824,9 @@
         "political drama"
       ],
       "imdb": "tt0200276",
+      "infobox_genres": [
+        "Political drama"
+      ],
       "label": "The West Wing",
       "tvtropes": "Series/TheWestWing",
       "types": [
@@ -4935,6 +5842,13 @@
         "police television drama"
       ],
       "imdb": "tt0306414",
+      "infobox_genres": [
+        "Crime drama",
+        "Police procedural",
+        "Drama",
+        "Political drama",
+        "Tragedy"
+      ],
       "label": "The Wire",
       "tvtropes": "Series/TheWire",
       "types": [
@@ -4949,6 +5863,10 @@
         "fantasy television series"
       ],
       "imdb": "tt5180504",
+      "infobox_genres": [
+        "Action adventure",
+        "Fantasy drama"
+      ],
       "label": "The Witcher",
       "types": [
         "television series"
@@ -4975,12 +5893,27 @@
     },
     "The X-Files": {
       "genres": [
-        "horror television series",
-        "thriller television series",
         "science fiction television series",
-        "supernatural fiction"
+        "supernatural fiction",
+        "thriller television series",
+        "horror television series"
       ],
       "imdb": "tt0106179",
+      "infobox_genres": [
+        "Science fiction  sfn",
+        "Delsara",
+        "2000",
+        "Supernatural fiction",
+        "Horror  sfn",
+        "Delsara",
+        "2000",
+        "Mystery  sfn",
+        "Delsara",
+        "2000",
+        "Thriller  sfn",
+        "Delsara",
+        "2000"
+      ],
       "label": "The X-Files",
       "tvtropes": "Series/TheXFiles",
       "types": [
@@ -4995,6 +5928,12 @@
         "comedy drama"
       ],
       "imdb": "tt5555260",
+      "infobox_genres": [
+        "Comedy drama",
+        "Family drama",
+        "Romantic drama",
+        "Tragedy"
+      ],
       "label": "This Is Us",
       "types": [
         "television series"
@@ -5006,12 +5945,12 @@
       "fandom": "https://titanic.fandom.com/wiki/Titanic_(1997_film)",
       "genres": [
         "drama film",
-        "epic film",
-        "historical film",
         "disaster film",
-        "melodrama",
         "romance film",
-        "flashback film"
+        "epic film",
+        "melodrama",
+        "flashback film",
+        "historical film"
       ],
       "imdb": "tt0120338",
       "tvtropes": "Film/Titanic1997",
@@ -5027,6 +5966,10 @@
         "Southern Gothic",
         "social fiction",
         "legal fiction"
+      ],
+      "infobox_genres": [
+        "Southern Gothic",
+        "Bildungsroman"
       ],
       "label": "To Kill a Mockingbird",
       "tvtropes": "Literature/ToKillAMockingbird",
@@ -5055,8 +5998,8 @@
       "genres": [
         "fantasy film",
         "comedy film",
-        "adventure film",
-        "buddy film"
+        "buddy film",
+        "adventure film"
       ],
       "imdb": "tt0114709",
       "tvtropes": "WesternAnimation/ToyStory1",
@@ -5069,8 +6012,8 @@
     "Transformers": {
       "fandom": "https://transformers.fandom.com/wiki/Transformers_(Movie)",
       "genres": [
-        "action film",
         "science fiction film",
+        "action film",
         "alien invasion"
       ],
       "imdb": "tt0418279",
@@ -5100,11 +6043,19 @@
       "genres": [
         "anthology series",
         "drama television series",
-        "neo-noir",
         "crime television series",
-        "police television drama"
+        "police television drama",
+        "neo-noir"
       ],
       "imdb": "tt2356777",
+      "infobox_genres": [
+        "Anthology",
+        "Crime drama",
+        "Detective",
+        "Mystery-thriller",
+        "Neo-noir",
+        "Southern Gothic"
+      ],
       "label": "True Detective",
       "tvtropes": "Series/TrueDetective",
       "types": [
@@ -5126,8 +6077,13 @@
     },
     "Twilight": {
       "genres": [
-        "romantic fiction",
         "vampire fiction",
+        "young adult fiction",
+        "romantic fiction"
+      ],
+      "infobox_genres": [
+        "Fantasy romance",
+        "vampire literature",
         "young adult fiction"
       ],
       "label": "Twilight",
@@ -5143,13 +6099,20 @@
       "fandom": "https://twinpeaks.fandom.com/",
       "genres": [
         "drama television series",
-        "horror television series",
-        "mystery television series",
-        "thriller television series",
         "surrealist television series",
-        "crime television series"
+        "crime television series",
+        "thriller television series",
+        "horror television series",
+        "mystery television series"
       ],
       "imdb": "tt0098936",
+      "infobox_genres": [
+        "Comedy-drama",
+        "Mystery",
+        "Horror",
+        "Surrealism",
+        "Fantasy"
+      ],
       "label": "Twin Peaks",
       "tvtropes": "Series/TwinPeaks",
       "types": [
@@ -5164,6 +6127,9 @@
         "sitcom"
       ],
       "imdb": "tt0369179",
+      "infobox_genres": [
+        "Sitcom"
+      ],
       "label": "Two and a Half Men",
       "tvtropes": "Series/TwoAndAHalfMen",
       "types": [
@@ -5175,10 +6141,14 @@
     "Unbreakable Kimmy Schmidt": {
       "genres": [
         "sitcom",
-        "LGBT-related television series",
-        "comedy television series"
+        "comedy television series",
+        "LGBT-related television series"
       ],
       "imdb": "tt3339966",
+      "infobox_genres": [
+        "Sitcom",
+        "Absurdist comedy"
+      ],
       "label": "Unbreakable Kimmy Schmidt",
       "types": [
         "television series"
@@ -5191,6 +6161,9 @@
         "comedy television series"
       ],
       "imdb": "tt1759761",
+      "infobox_genres": [
+        "Political satire"
+      ],
       "label": "Veep",
       "tvtropes": "Series/Veep",
       "types": [
@@ -5207,6 +6180,11 @@
         "war television series"
       ],
       "imdb": "tt2306299",
+      "infobox_genres": [
+        "Historical drama",
+        "Action",
+        "War"
+      ],
       "label": "Vikings",
       "tvtropes": "Series/Vikings",
       "types": [
@@ -5218,14 +6196,21 @@
     "WandaVision": {
       "fandom": "https://marvelcinematicuniverse.fandom.com/wiki/WandaVision",
       "genres": [
-        "comedy television series",
         "drama television series",
+        "comedy television series",
         "adventure television series",
         "romance television series",
         "fantasy television series",
         "superhero television series"
       ],
       "imdb": "tt9140560",
+      "infobox_genres": [
+        "Drama",
+        "Mystery",
+        "Romance",
+        "Sitcom",
+        "Superhero"
+      ],
       "label": "WandaVision",
       "tvtropes": "Series/WandaVision",
       "types": [
@@ -5247,11 +6232,17 @@
     "Westworld": {
       "fandom": "https://westworld.fandom.com/",
       "genres": [
-        "drama television series",
         "science fiction television series",
+        "drama television series",
         "Westerns on television"
       ],
       "imdb": "tt0475784",
+      "infobox_genres": [
+        "Action-adventure",
+        "Drama",
+        "Dystopian",
+        "Science fiction Western"
+      ],
       "label": "Westworld",
       "tvtropes": "Series/Westworld",
       "types": [
@@ -5293,6 +6284,10 @@
         "crime television series"
       ],
       "imdb": "tt1358522",
+      "infobox_genres": [
+        "Police procedural",
+        "Comedy drama"
+      ],
       "label": "White Collar",
       "tvtropes": "Series/WhiteCollar",
       "types": [
@@ -5303,13 +6298,17 @@
     },
     "Willy Wonka & the Chocolate Factory": {
       "genres": [
-        "fantasy film",
         "drama film",
+        "fantasy film",
         "musical film",
         "family film",
         "children's film"
       ],
       "imdb": "tt0067992",
+      "infobox_genres": [
+        "Musical",
+        "film score"
+      ],
       "label": "Willy Wonka & the Chocolate Factory",
       "types": [
         "film"
@@ -5328,6 +6327,12 @@
         "fantasy television series"
       ],
       "imdb": "tt4878326",
+      "infobox_genres": [
+        "Dark fantasy",
+        "Drama",
+        "Weird West",
+        "Supernatural"
+      ],
       "label": "Wynonna Earp",
       "types": [
         "television series"
@@ -5354,6 +6359,13 @@
         "teen drama television"
       ],
       "imdb": "tt11041332",
+      "infobox_genres": [
+        "Psychological drama",
+        "Horror",
+        "Survival",
+        "Mystery",
+        "Thriller"
+      ],
       "label": "Yellowjackets",
       "types": [
         "television series"
@@ -5368,6 +6380,10 @@
         "Westerns on television"
       ],
       "imdb": "tt4236770",
+      "infobox_genres": [
+        "Drama",
+        "Neo-Western"
+      ],
       "label": "Yellowstone",
       "types": [
         "television series"
@@ -5380,6 +6396,9 @@
         "thriller television series"
       ],
       "imdb": "tt7335184",
+      "infobox_genres": [
+        "Psychological thriller"
+      ],
       "label": "You",
       "tvtropes": "Series/You2018",
       "types": [
@@ -5394,8 +6413,8 @@
         "horror film",
         "comedy horror",
         "post-apocalyptic film",
-        "zombie comedy",
-        "zombie film"
+        "zombie film",
+        "zombie comedy"
       ],
       "imdb": "tt1156398",
       "types": [

@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "065"
+BUILD_VERSION = "066"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1355,19 +1355,20 @@ def character_outside_links(name, story, links):
 # Broad genres for filtering, from Wikidata's genres (P136) by keyword. A story
 # can have several. Order here is the order of the filter menu.
 GENRE_GROUPS = [
-    ("Drama", ("drama", "melodrama")),
+    ("Drama", ("drama", "melodrama", "tragedy")),
     ("Comedy", ("comedy", "sitcom", "satire", "parody", "comedic", "humor", "humour")),
-    ("Action and adventure", ("action", "adventure", "martial arts", "swashbuckler", "spy", "war ", "war film", "western", "heist", "disaster")),
+    ("Action and adventure", ("action", "adventure", "martial arts", "swashbuckler", "spy", "war ", "war film", "heist", "disaster")),
     ("Science fiction", ("science fiction", "sci-fi", "cyberpunk", "space opera", "dystopia", "post-apocalyptic", "speculative")),
     ("Fantasy", ("fantasy", "fairy tale", "supernatural", "vampire", "sword and sorcery", "mythology", "mythological")),
-    ("Crime and mystery", ("crime", "police", "detective", "mystery", "legal", "gangster", "procedural", "noir", "courtroom")),
-    ("Thriller", ("thriller", "suspense", "psychological")),
+    ("Crime and mystery", ("crime", "police", "detective", "mystery", "legal", "gangster", "noir", "courtroom")),
+    ("Thriller", ("thriller", "suspense")),
     ("Horror", ("horror", "slasher", "zombie", "splatter")),
     ("Romance", ("romance", "romantic", "love")),
     ("Musical", ("musical", "music", "dance")),
-    ("Teen and coming of age", ("teen", "coming-of-age", "coming of age", "youth", "high school", "children", "family")),
+    ("Teen and coming of age", ("teen", "coming-of-age", "coming of age", "youth", "high school", "children's")),
     ("Superhero", ("superhero",)),
     ("History and period", ("historical", "history", "period", "biographical", "costume")),
+    ("Western", ("western",)),
 ]
 
 MEDIUM_GROUPS = [
@@ -1381,14 +1382,23 @@ MEDIUM_GROUPS = [
 ]
 
 
-def story_facets(record):
-    """Broad media and genres for a story's Wikidata record."""
+def broad_genres(labels):
+    text = " | ".join(labels).lower()
+    return [name for name, words in GENRE_GROUPS if any(word in text for word in words)]
+
+
+def story_facets(record, story=None, links=None):
+    """Broad media and genres for a story: Wikidata's genres and the Wikipedia
+    infobox's together, then any hand corrections from story_links.json."""
     types = " | ".join(record.get("types", [])).lower()
-    genres = " | ".join(record.get("genres", [])).lower()
     media = [name for name, words in MEDIUM_GROUPS if any(word in types for word in words)]
     if "TV" in media and "Animation" in media and "Film" in media:
         media.remove("Film")
-    broad = [name for name, words in GENRE_GROUPS if any(word in genres for word in words)]
+    found = set(broad_genres(record.get("genres", []))) | set(broad_genres(record.get("infobox_genres", [])))
+    if links is not None and story is not None:
+        found |= set(links.get("genres_add", {}).get(story, []))
+        found -= set(links.get("genres_remove", {}).get(story, []))
+    broad = [name for name, _ in GENRE_GROUPS if name in found]
     return media, broad
 
 
@@ -1417,7 +1427,7 @@ def story_page(story_slug, context):
     count = len(members)
 
     eyebrow = '<span class="kindlabel">Story</span><span class="eyebrow-note">{} character{}</span><a class="eyebrow-action" href="{}">All stories</a>'.format(count, "" if count == 1 else "s", escape(linker.page("stories")))
-    media, genres = story_facets(context["story_links"]["wikidata"].get(story["source"], {}))
+    media, genres = story_facets(context["story_links"]["wikidata"].get(story["source"], {}), story["source"], context["story_links"])
     facets = ""
     if media or genres:
         facets = '<div class="story-facets">' + "".join('<span class="facet medium">{}</span>'.format(escape(name)) for name in media) + "".join('<span class="facet">{}</span>'.format(escape(name)) for name in genres) + "</div>"
@@ -1508,7 +1518,7 @@ def stories_index(context):
     facet_counts = {"medium": {}, "genre": {}}
     story_facet_map = {}
     for story_slug, story in stories.items():
-        media, genres = story_facets(context["story_links"]["wikidata"].get(story["source"], {}))
+        media, genres = story_facets(context["story_links"]["wikidata"].get(story["source"], {}), story["source"], context["story_links"])
         story_facet_map[story_slug] = (media, genres)
         for name in media:
             facet_counts["medium"][name] = facet_counts["medium"].get(name, 0) + 1
