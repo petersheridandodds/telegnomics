@@ -1382,20 +1382,54 @@ MEDIUM_GROUPS = [
 ]
 
 
+IMDB_GENRE_MAP = {
+    "Action": "Action and adventure",
+    "Adventure": "Action and adventure",
+    "War": "Action and adventure",
+    "Biography": "History and period",
+    "History": "History and period",
+    "Comedy": "Comedy",
+    "Crime": "Crime and mystery",
+    "Mystery": "Crime and mystery",
+    "Film-Noir": "Crime and mystery",
+    "Drama": "Drama",
+    "Fantasy": "Fantasy",
+    "Horror": "Horror",
+    "Music": "Musical",
+    "Musical": "Musical",
+    "Romance": "Romance",
+    "Sci-Fi": "Science fiction",
+    "Thriller": "Thriller",
+    "Western": "Western",
+}
+
+
+def imdb_broad_genres(story, links):
+    """IMDb's genres mapped to the site's groups. IMDb's Family, Animation,
+    Sport, Documentary, Reality-TV and the like have no group: Animation is a
+    medium here, and Family says who watches, not what it is."""
+    if links is None or story in links.get("not_screen", []):
+        return set()
+    record = links.get("imdb", {}).get(story, {})
+    return {IMDB_GENRE_MAP[label] for label in record.get("genres", []) if label in IMDB_GENRE_MAP}
+
+
 def broad_genres(labels):
     text = " | ".join(labels).lower()
     return [name for name, words in GENRE_GROUPS if any(word in text for word in words)]
 
 
 def story_facets(record, story=None, links=None):
-    """Broad media and genres for a story: Wikidata's genres and the Wikipedia
-    infobox's together, then any hand corrections from story_links.json."""
+    """Broad media and genres for a story: the genres from Wikidata, the
+    Wikipedia infobox, and IMDb together, then any hand corrections from
+    story_links.json."""
     types = " | ".join(record.get("types", [])).lower()
     media = [name for name, words in MEDIUM_GROUPS if any(word in types for word in words)]
     if "TV" in media and "Animation" in media and "Film" in media:
         media.remove("Film")
     found = set(broad_genres(record.get("genres", []))) | set(broad_genres(record.get("infobox_genres", [])))
     if links is not None and story is not None:
+        found |= imdb_broad_genres(story, links)
         found |= set(links.get("genres_add", {}).get(story, []))
         found -= set(links.get("genres_remove", {}).get(story, []))
     broad = [name for name, _ in GENRE_GROUPS if name in found]
@@ -1675,6 +1709,8 @@ def load_story_links():
     links = json.loads(read_text("config", "story_links.json"))
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "story_links_wikidata.json")
     links["wikidata"] = json.load(open(path, encoding="utf-8"))["stories"] if os.path.exists(path) else {}
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "story_genres_imdb.json")
+    links["imdb"] = json.load(open(path, encoding="utf-8"))["stories"] if os.path.exists(path) else {}
     return links
 
 
