@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "066"
+BUILD_VERSION = "067"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -817,20 +817,21 @@ def archetype_page(code, context):
         ranked = dominant_members[np.argsort(-computed["dominant_component"][dominant_members], kind="stable")]
         values = computed["dominant_component"]
         more = character_rows(ranked[TOP_COUNT:], values, people, linker, start=TOP_COUNT + 1) if len(ranked) > TOP_COUNT else None
-        lists.append(list_section("Its characters", character_rows(ranked[:TOP_COUNT], values, people, linker), advanced_note="Ranked by the component of their archetype tier.", more_rows=more, more_label="All {} characters".format(len(ranked)), people=True))
-    closest = {
-        "component": character_rows(np.argsort(-character_component, kind="stable")[:TOP_COUNT], character_component, people, linker),
-        "alignment": character_rows(np.argsort(-character_alignment, kind="stable")[:TOP_COUNT], 100 * character_alignment, people, linker),
-    }
-    lists.append(list_section("Closest characters", closest, note='<span class="by-component">Component size: how far each character goes in this direction.</span><span class="by-alignment">Alignment: how closely each character points in this direction, whatever their size.</span>', people=True))
+        lists.append(list_section("Characters with Primary Archetype", character_rows(ranked[:TOP_COUNT], values, people, linker), advanced_note="Ranked by the component of their archetype tier.", more_rows=more, more_label="All {} characters".format(len(ranked)), people=True))
     trait_order = np.argsort(-np.abs(trait_alignment), kind="stable")[:TOP_COUNT]
     top = max(1e-9, abs(trait_alignment[trait_order[0]]))
     rows = [trait_row_oriented(traits[trait], trait_alignment[trait] > 0, linker, 100 * abs(trait_alignment[trait]) / top, number(100 * abs(trait_alignment[trait])), position) for position, trait in enumerate(trait_order, start=1)]
     lists.append(list_section("Defining traits", rows, advanced_note="Alignment of each trait pair with this direction, times 100."))
+    closest = {
+        "component": character_rows(np.argsort(-character_component, kind="stable")[:TOP_COUNT], character_component, people, linker),
+        "alignment": character_rows(np.argsort(-character_alignment, kind="stable")[:TOP_COUNT], 100 * character_alignment, people, linker),
+    }
+    # Not marked as a people list, so it sits under Defining traits in the traits column.
+    lists.append(list_section("Characters adjacent", closest, note='<span class="by-component">Component size: how far each character goes in this direction.</span><span class="by-alignment">Alignment: how closely each character points in this direction, whatever their size.</span>', people=False))
     if len(secondary_members):
         ranked = secondary_members[np.argsort(-character_component[secondary_members], kind="stable")]
         more = character_rows(ranked[TOP_COUNT:], character_component, people, linker, start=TOP_COUNT + 1) if len(ranked) > TOP_COUNT else None
-        lists.append(list_section("As a sub-archetype", character_rows(ranked[:TOP_COUNT], character_component, people, linker), more_rows=more, more_label="All {} characters".format(len(ranked)), people=True))
+        lists.append(list_section("Characters with Secondary Archetype", character_rows(ranked[:TOP_COUNT], character_component, people, linker), more_rows=more, more_label="All {} characters".format(len(ranked)), people=True))
     if size <= 3 and len(v1_members):
         ranked = v1_members[np.argsort(-computed["v1_ratios"][v1_members], kind="stable")]
         bars = 100 * np.minimum(computed["v1_ratios"], 50) / 50
@@ -1253,7 +1254,9 @@ def archetypes_index(context):
             if code_size(code) <= 3:
                 meta += '<span class="adv"> · v1 {}</span>'.format(v1_counts.get(code, 0))
             alias_html = ' <span class="from">({})</span>'.format(escape(alias)) if alias else ""
-            lines.append('<li data-search="{}"><a href="{}"><span>{}{}</span><span class="meta">{}</span></a></li>'.format(escape(search), escape(linker.page("archetypes", archetype_slug(code))), inline_label(code), alias_html, meta))
+            names = [assignment.pole_name(dimension, digit) for dimension, digit in sorted(code_members(code).items(), key=lambda item: -item[0])]
+            pills = '<span class="parts small">' + joined_pills(names) + "</span>"
+            lines.append('<li data-search="{}"><a href="{}"><span>{}{}</span><span class="meta">{}</span></a></li>'.format(escape(search), escape(linker.page("archetypes", archetype_slug(code))), pills, alias_html, meta))
         lines.append("</ul></section>")
     lines.append("</div>")
     return {"title": "Archetypes", "description": "All archetypes and archetype combinations in the archetypome.", "content": "\n".join(lines), "footer_links": [("PDF index card", CARD_BASE + "archetypes-" + context["suffix"] + ".pdf")]}

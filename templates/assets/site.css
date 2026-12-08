@@ -889,3 +889,9 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .facet.medium { background: var(--ink); color: var(--surface); }
 .facetbar { margin-top: -6px; }
 .facet-note { font-size: 12px; color: var(--muted); }
+
+/* Archetypes index: capsules sized to the entry text, alias beside them */
+.entries .parts.small { vertical-align: middle; margin-right: 6px; }
+.entries .parts.small .part { font-size: 15px; padding-top: 1px; padding-bottom: 2px; }
+.entries .parts.small .part:first-child { padding-left: 10px; }
+.entries .parts.small .part:last-child { padding-right: 10px; }
