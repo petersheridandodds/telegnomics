@@ -168,7 +168,8 @@
 
   // Filter box on index pages.
   var filter = document.getElementById("filter");
-  if (filter) {
+  // the stories index runs its own filter, combining text, medium, and genre
+  if (filter && !document.getElementById("story-grid")) {
     var items = document.querySelectorAll("[data-search]");
     var groups = document.querySelectorAll("[data-group]");
     var counter = document.getElementById("filter-count");
@@ -383,10 +384,72 @@ document.addEventListener("click", function (event) {
       apply();
     });
   }
-  window.addEventListener("resize", paint);
+  // filtering: text, medium, and genre together
   var filter = document.getElementById("filter");
-  if (filter) {
-    filter.addEventListener("input", paint);
+  var medium = document.getElementById("story-medium");
+  var genre = document.getElementById("story-genre");
+  var counter = document.getElementById("filter-count");
+
+  function refilter() {
+    var words = filter ? filter.value.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    var wantMedium = medium ? medium.value : "";
+    var wantGenre = genre ? genre.value : "";
+    var shown = 0;
+    cells.forEach(function (cell) {
+      var text = cell.getAttribute("data-search");
+      var match = words.every(function (word) {
+        return text.indexOf(word) >= 0;
+      });
+      if (match && wantMedium) {
+        match = cell.getAttribute("data-medium").split("|").indexOf(wantMedium) >= 0;
+      }
+      if (match && wantGenre) {
+        match = cell.getAttribute("data-genre").split("|").indexOf(wantGenre) >= 0;
+      }
+      cell.hidden = !match;
+      if (match) {
+        shown += 1;
+      }
+    });
+    if (counter) {
+      counter.textContent = words.length || wantMedium || wantGenre ? shown + " shown" : "";
+    }
+    try {
+      var address = new URL(window.location.href);
+      if (wantMedium) {
+        address.searchParams.set("medium", wantMedium);
+      } else {
+        address.searchParams.delete("medium");
+      }
+      if (wantGenre) {
+        address.searchParams.set("genre", wantGenre);
+      } else {
+        address.searchParams.delete("genre");
+      }
+      window.history.replaceState(null, "", address.toString());
+    } catch (error) {
+      // the address cannot always be rewritten; the filter still applies
+    }
+    paint();
   }
+
+  try {
+    var facetParameters = new URL(window.location.href).searchParams;
+    if (medium && facetParameters.get("medium")) {
+      medium.value = facetParameters.get("medium");
+    }
+    if (genre && facetParameters.get("genre")) {
+      genre.value = facetParameters.get("genre");
+    }
+  } catch (error) {
+    // keep the defaults
+  }
+  window.addEventListener("resize", paint);
+  [filter, medium, genre].forEach(function (control) {
+    if (control) {
+      control.addEventListener(control.tagName === "SELECT" ? "change" : "input", refilter);
+    }
+  });
   apply();
+  refilter();
 })();

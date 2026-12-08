@@ -123,6 +123,20 @@ The plane is kept in the address (`?plane=1-2`, `?plane=upside-down`). The
 page loads `assets/ousiogram-data.js` (all characters' first six components)
 and `assets/ousiogram.js`.
 
+## Outside links and genres
+
+`build/fetch_story_links.py` finds each story's English Wikipedia article (the
+title in `config/story_links.json`'s `wikipedia` list if given, otherwise the
+story's corrected title, then common disambiguated forms) and its Wikidata
+item, and writes `config/story_links_wikidata.json`: IMDb ID (P345), TV Tropes
+identifier (P6839), Fandom wiki (P4073) or English Fandom article (P6262),
+genres (P136), and types (P31). The build reads that file, so it never needs
+the network. Run the script again after changing the `wikipedia` list; it waits
+whenever Wikimedia asks it to. Story pages show exact links where known, and
+searches otherwise. Genres and media are grouped broadly in `GENRE_GROUPS` and
+`MEDIUM_GROUPS` in `build/build_site.py` for the story tags and the stories
+index filters.
+
 ## Notes
 
 - Fonts (Fraunces and Schibsted Grotesk, both open licence) load from Google

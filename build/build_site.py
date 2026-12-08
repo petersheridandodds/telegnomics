@@ -40,7 +40,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "064"
+BUILD_VERSION = "065"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1311,8 +1311,9 @@ def story_query(story, links):
 
 
 def story_outside_links(story, links):
-    """Links for a story: exact addresses where known, otherwise searches."""
-    exact = links["exact"].get(story, {})
+    """Links for a story: exact addresses from Wikidata (or the exact list) where known, otherwise searches."""
+    exact = dict(links.get("wikidata", {}).get(story, {}))
+    exact.update(links["exact"].get(story, {}))
     query = story_query(story, links)
     result = []
     if story not in links["not_screen"]:
@@ -1320,8 +1321,11 @@ def story_outside_links(story, links):
             result.append(("IMDb", "https://www.imdb.com/title/{}/".format(exact["imdb"])))
         else:
             result.append(("IMDb", "https://www.imdb.com/find/?q={}&s=tt".format(quote_query(query))))
-    article = links["wikipedia"].get(story, query)
-    result.append(("Wikipedia", "https://en.wikipedia.org/wiki/Special:Search?search={}&go=Go".format(quote_query(article))))
+    if exact.get("wikipedia"):
+        result.append(("Wikipedia", "https://en.wikipedia.org/wiki/{}".format(urllib.parse.quote(exact["wikipedia"].replace(" ", "_"), safe="_()'!,:-"))))
+    else:
+        article = links["wikipedia"].get(story, query)
+        result.append(("Wikipedia", "https://en.wikipedia.org/wiki/Special:Search?search={}&go=Go".format(quote_query(article))))
     if exact.get("fandom"):
         result.append(("Fandom", exact["fandom"]))
     else:
@@ -1346,6 +1350,46 @@ def character_outside_links(name, story, links):
         if label == "IMDb":
             result.append(("IMDb", address))
     return result
+
+
+# Broad genres for filtering, from Wikidata's genres (P136) by keyword. A story
+# can have several. Order here is the order of the filter menu.
+GENRE_GROUPS = [
+    ("Drama", ("drama", "melodrama")),
+    ("Comedy", ("comedy", "sitcom", "satire", "parody", "comedic", "humor", "humour")),
+    ("Action and adventure", ("action", "adventure", "martial arts", "swashbuckler", "spy", "war ", "war film", "western", "heist", "disaster")),
+    ("Science fiction", ("science fiction", "sci-fi", "cyberpunk", "space opera", "dystopia", "post-apocalyptic", "speculative")),
+    ("Fantasy", ("fantasy", "fairy tale", "supernatural", "vampire", "sword and sorcery", "mythology", "mythological")),
+    ("Crime and mystery", ("crime", "police", "detective", "mystery", "legal", "gangster", "procedural", "noir", "courtroom")),
+    ("Thriller", ("thriller", "suspense", "psychological")),
+    ("Horror", ("horror", "slasher", "zombie", "splatter")),
+    ("Romance", ("romance", "romantic", "love")),
+    ("Musical", ("musical", "music", "dance")),
+    ("Teen and coming of age", ("teen", "coming-of-age", "coming of age", "youth", "high school", "children", "family")),
+    ("Superhero", ("superhero",)),
+    ("History and period", ("historical", "history", "period", "biographical", "costume")),
+]
+
+MEDIUM_GROUPS = [
+    ("Animation", ("animated", "anime", "animation")),
+    ("Film", ("film",)),
+    ("TV", ("television", "sitcom", "miniseries", "web series", "series of")),
+    ("Book", ("literary", "novel", "book", "poem", "epic", "trilogy", "heptalogy")),
+    ("Stage", ("dramatic work", "dramatico-musical", "play", "musical work", "opera")),
+    ("Comics", ("comic", "manga", "webcomic", "strip")),
+    ("Franchise", ("franchise", "shared universe", "film series")),
+]
+
+
+def story_facets(record):
+    """Broad media and genres for a story's Wikidata record."""
+    types = " | ".join(record.get("types", [])).lower()
+    genres = " | ".join(record.get("genres", [])).lower()
+    media = [name for name, words in MEDIUM_GROUPS if any(word in types for word in words)]
+    if "TV" in media and "Animation" in media and "Film" in media:
+        media.remove("Film")
+    broad = [name for name, words in GENRE_GROUPS if any(word in genres for word in words)]
+    return media, broad
 
 
 def outside_links_html(items, heading="Elsewhere"):
@@ -1373,7 +1417,11 @@ def story_page(story_slug, context):
     count = len(members)
 
     eyebrow = '<span class="kindlabel">Story</span><span class="eyebrow-note">{} character{}</span><a class="eyebrow-action" href="{}">All stories</a>'.format(count, "" if count == 1 else "s", escape(linker.page("stories")))
-    lines = ['<section class="story-head"><div class="eyebrow">{}</div><h1 class="story-title">{}</h1>{}</section>'.format(eyebrow, escape(story["name"]), outside_links_html(story_outside_links(story["source"], context["story_links"])))]
+    media, genres = story_facets(context["story_links"]["wikidata"].get(story["source"], {}))
+    facets = ""
+    if media or genres:
+        facets = '<div class="story-facets">' + "".join('<span class="facet medium">{}</span>'.format(escape(name)) for name in media) + "".join('<span class="facet">{}</span>'.format(escape(name)) for name in genres) + "</div>"
+    lines = ['<section class="story-head"><div class="eyebrow">{}</div><h1 class="story-title">{}</h1>{}{}</section>'.format(eyebrow, escape(story["name"]), facets, outside_links_html(story_outside_links(story["source"], context["story_links"])))]
     lines.append('<div class="story-layout">')
 
     lines.append('<section class="panel story-cast"><h2>Characters</h2><p class="sub">Ranked by relative size, how far each character sits from the centre of character space, where 100 is the largest of the {:,}.</p><ol class="cast">'.format(computed["character_count"]))
@@ -1457,13 +1505,30 @@ def stories_index(context):
         '<button type="button" class="smallbutton" id="story-reverse" aria-pressed="false">Reverse</button>'
         '<span id="filter-count"></span></div>'
     )
+    facet_counts = {"medium": {}, "genre": {}}
+    story_facet_map = {}
+    for story_slug, story in stories.items():
+        media, genres = story_facets(context["story_links"]["wikidata"].get(story["source"], {}))
+        story_facet_map[story_slug] = (media, genres)
+        for name in media:
+            facet_counts["medium"][name] = facet_counts["medium"].get(name, 0) + 1
+        for name in genres:
+            facet_counts["genre"][name] = facet_counts["genre"].get(name, 0) + 1
+    medium_options = "".join('<option value="{0}">{0} ({1})</option>'.format(escape(name), facet_counts["medium"][name]) for name, _ in MEDIUM_GROUPS if name in facet_counts["medium"])
+    genre_options = "".join('<option value="{0}">{0} ({1})</option>'.format(escape(name), facet_counts["genre"][name]) for name, _ in GENRE_GROUPS if name in facet_counts["genre"])
+    lines.append(
+        '<div class="filterbar sortbar facetbar">'
+        '<label class="sort-label">Medium <select id="story-medium"><option value="">All</option>' + medium_options + "</select></label>"
+        '<label class="sort-label">Genre <select id="story-genre"><option value="">All</option>' + genre_options + "</select></label>"
+        '<span class="facet-note">Media and genres from Wikidata, grouped broadly.</span></div>'
+    )
     lines.append('<p class="sub sort-note" id="sort-note"></p>')
     lines.append('<ul class="story-grid" id="story-grid">')
     for story_slug in sorted(stories, key=lambda slug: title_key(stories[slug]["name"])):
         story = stories[story_slug]
         sizes = [100 * computed["character_relative"][index] for index in story["members"]]
         lines.append(
-            '<li data-search="{search}" data-title="{title_key}" data-cast="{cast}" data-lead="{lead:.3f}" data-mean="{mean:.3f}">'
+            '<li data-search="{search}" data-title="{title_key}" data-cast="{cast}" data-lead="{lead:.3f}" data-mean="{mean:.3f}" data-medium="{media}" data-genre="{genres}">'
             '<a href="{href}"><span class="sheet-title">{name}</span><span class="count">{cast}</span></a></li>'.format(
                 search=escape(story["name"].lower()),
                 title_key=escape(title_key(story["name"])),
@@ -1472,6 +1537,8 @@ def stories_index(context):
                 mean=sum(sizes) / len(sizes),
                 href=escape(linker.page("stories", story_slug)),
                 name=escape(story["name"]),
+                media=escape("|".join(story_facet_map[story_slug][0])),
+                genres=escape("|".join(story_facet_map[story_slug][1])),
             )
         )
     lines.append("</ul>")
@@ -1594,6 +1661,13 @@ def slugify_story_source(person):
     return person["old_slug"][: len(person["old_slug"]) - (len(person["slug"]) - len(person["story_slug"]))]
 
 
+def load_story_links():
+    links = json.loads(read_text("config", "story_links.json"))
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "story_links_wikidata.json")
+    links["wikidata"] = json.load(open(path, encoding="utf-8"))["stories"] if os.path.exists(path) else {}
+    return links
+
+
 def stories_of(people):
     """Stories keyed by slug, with their member characters in data order."""
     stories = {}
@@ -1665,7 +1739,7 @@ def main():
         "archetype_codes": archetype_codes,
         "story_count": len(set(person["story"] for person in people)),
         "stories": stories_of(people),
-        "story_links": json.loads(read_text("config", "story_links.json")),
+        "story_links": load_story_links(),
         "offline": arguments.offline,
         "standalone": arguments.standalone,
         "version_line": "Telegnomics build {}, {}. Archetypes by the tiered method (in development); version 1 by method 500.".format(BUILD_VERSION, datetime.date.today().isoformat()),

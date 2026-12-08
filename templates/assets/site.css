@@ -882,3 +882,10 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .page:has(.character-list), .page:has(.story-grid) { max-width: 1660px; }
 .character-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
 .character-list .meta { margin-top: 3px; }
+
+/* story genres and media */
+.story-facets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.facet { font-size: 13px; padding: 2px 10px 3px; border-radius: 999px; background: var(--sheet-b); color: var(--ink); }
+.facet.medium { background: var(--ink); color: var(--surface); }
+.facetbar { margin-top: -6px; }
+.facet-note { font-size: 12px; color: var(--muted); }
