@@ -22,6 +22,7 @@ files in <out>/assets. Links between pages are relative. With --offline they
 end in index.html, so the site also works opened from a folder (as in a Zenodo
 snapshot); without it they end in a slash, for a web server.
 """
+import math
 import argparse
 import base64
 import csv
@@ -40,7 +41,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "073"
+BUILD_VERSION = "074"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -809,13 +810,18 @@ def archetype_page(code, context):
     else:
         advanced = '<div class="v1"><span>Version 1 stops at three archetypes, so this class exists only in the tiered method.</span></div>'
 
-    if len(dominant_members):
-        group = dominant_members
-        note = "Average profile of the {} characters with this archetype.".format(len(dominant_members))
+    # The pure archetype: overall magnitude 100, shared equally by its parts,
+    # so each part has component 100/sqrt(k) and k-th of the energy.
+    dimension_total = computed["character_components"].shape[1]
+    ideal_components = np.zeros(dimension_total)
+    ideal_energies = np.zeros(dimension_total)
+    for dimension, digit in ordered:
+        ideal_components[dimension] = (100.0 if digit == 1 else -100.0) / math.sqrt(size)
+        ideal_energies[dimension] = 100.0 / size
+    if size == 1:
+        note = "The pure archetype: overall magnitude 100, all of it {} (100% of the energy).".format(escape(names[0]))
     else:
-        group = np.argsort(-character_component, kind="stable")[:TOP_COUNT]
-        note = "No character has this as their archetype. Average profile of the {} characters closest to it.".format(len(group))
-
+        note = "The pure archetype: overall magnitude 100, shared equally by its {} parts, each {} ({}% of the energy).".format(size, number(100.0 / math.sqrt(size)), number(100.0 / size))
     lists = []
     if len(dominant_members):
         ranked = dominant_members[np.argsort(-computed["dominant_component"][dominant_members], kind="stable")]
@@ -847,7 +853,7 @@ def archetype_page(code, context):
         "archetype_html": "".join(archetype),
         "facts": facts,
         "advanced": advanced,
-        "panel": profile_panel(computed["character_components"][group].mean(axis=0), computed["character_energies"][group].mean(axis=0), context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["character_limits"], "{:,} characters".format(computed["character_components"].shape[0]), note=note),
+        "panel": profile_panel(ideal_components, ideal_energies, context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["character_limits"], "{:,} characters".format(computed["character_components"].shape[0]), note=note),
         "lists": lists,
     }
     footer = []
