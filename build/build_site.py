@@ -41,7 +41,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "075"
+BUILD_VERSION = "076"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -617,7 +617,7 @@ def character_page(index, context):
         near = int(robustness["dominant_adjacent_code"])
         share = float(robustness["dominant_adjacent_share"])
         if share >= ADJACENT_SHARE_SHOWN:
-            archetype.append('<div class="near">Also close to {} <span class="adv">({}% of resamples)</span></div>'.format(inline_label(near, cosine_row, linker), number(100 * share, 0)))
+            archetype.append('<div class="near adv">Also close to {} ({}% of resamples)</div>'.format(inline_label(near, cosine_row, linker), number(100 * share, 0)))
 
     measures = []
     if dominant:
