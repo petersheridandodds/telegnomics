@@ -11,6 +11,9 @@ in config/mappings/ (see build/import_dnd_results.py).
     mappings/                                       main page: one card per mapping
     mappings/dungeons-and-dragons/                  a scrolling story: from the archetype frame
                                                     to the alignment chart; ?step=3
+    mappings/dungeons-and-dragons/war-games/        from Prussian wargames to Chainmail and D&D
+    mappings/dungeons-and-dragons/alignment-chart/  a scrolling story: the chart from 1953 to the
+                                                    present, morphing edition to edition; ?step=5
     mappings/dungeons-and-dragons/sources/          Gygax (1976) and the Player's Handbook (2000)
     mappings/dungeons-and-dragons/gygax-pairs/      Gygax's 13 antonym pairs
     mappings/dungeons-and-dragons/method/           how the judges were asked, and what is computed
@@ -33,7 +36,7 @@ if HERE not in sys.path:
 import build_site as archetypome
 import site_shell
 
-MAPPINGS_BUILD_VERSION = "003"
+MAPPINGS_BUILD_VERSION = "004"
 ARCHETYPOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/archetypome/"
 OUSIOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/ousiome/"
 
@@ -279,7 +282,10 @@ def story_page(context):
         state["plane"] = bool(step.get("plane"))
         lines.append('<section class="oo-step" data-step="{}" id="step-{}" data-state="{}"><span class="kindlabel">{} of {}</span><h2>{}</h2>{}</section>'.format(
             position, position, escape(json.dumps(state)), position, len(steps), escape(step["heading"]), paragraphs))
-    lines.append('<section class="oo-step oo-step-end"><p>Next: <a class="textlink" href="{}">the two sources side by side</a>, '
+    lines.append('<section class="oo-step oo-step-end"><p>Where the chart came from: <a class="textlink" href="{}">from war games to D&amp;D</a> '
+                 'and <a class="textlink" href="{}">how the alignment chart grew</a>.</p>'.format(
+                     escape(linker.mapping("war-games")), escape(linker.mapping("alignment-chart"))))
+    lines.append('<p>Next: <a class="textlink" href="{}">the two sources side by side</a>, '
                  '<a class="textlink" href="{}">Gygax\'s thirteen antonym pairs</a>, or <a class="textlink" href="{}">how it was done</a>.</p>'
                  '<p>Every character in the Archetypome can be seen on the alignment chart: open any story\'s ousiogram, choose the D&amp;D cell, '
                  'and go down to <a class="textlink" href="{}">the Upside Down</a>.</p></section>'.format(
@@ -394,6 +400,228 @@ def method_page(context):
     }
 
 
+def rich(text):
+    """Escape text, then turn *words* into italics (book and game titles)."""
+    escaped = escape(text)
+    parts = escaped.split("*")
+    out = []
+    for index, part in enumerate(parts):
+        out.append("<i>{}</i>".format(part) if index % 2 == 1 else part)
+    return "".join(out)
+
+
+def war_games_page(context):
+    """From war games to D&D: the paper's history of wargaming, as dated entries."""
+    linker = context["linker"]
+    entries = [
+        ("c. 1780", "Prussia: chess grows into a wargame", [
+            "Chess served in part as the basis for modern tabletop wargames.",
+            "Originating in Prussia around 1780, wargames were designed to help instruct students in military strategy, but were also successfully marketed to the public.",
+            "The first wargame boards were square-tiled like chess, but much larger and coded for terrain (rivers, mountains). "
+            "Pieces were groups instead of individuals—coarse-grained—(infantry instead of a pawn), and movements were more realistic.",
+            "Over the next hundred years, Prussian wargames would become sophisticated and increasingly of value in real war.",
+        ], None),
+        ("1870–1871", "The Franco-Prussian War", [
+            "After Prussia's victory in the Franco-Prussian War, the practice of wargaming spread around the world.",
+        ], None),
+        ("1881", "Robert Louis Stevenson's attic", [
+            "Two famous authors would advance wargames outside of the military.",
+            "Robert Louis Stevenson is credited with introducing physical toy soldiers in 1881 with his friend Lloyd Osbourne.",
+            "With an attic as a board, attacks were now physical (popguns), troop morale was a variable, and Stevenson even created in-world newspapers "
+            "with blistering critiques of Generals Stevenson and Osbourne to form game narratives.",
+            "Toy soldiers still represented more than one in-game soldier but could be viewed as a partial move back to the individual characters of chess.",
+        ], None),
+        ("1913", "H. G. Wells, *Little Wars*", [
+            "H. G. Wells would later make each toy soldier an individual, codifying his own rules for miniature wargaming in *Little Wars*, which would become widely adopted.",
+            "The full title was “Little Wars: a game for boys from twelve years of age to one hundred and fifty and for that more intelligent sort of girl who likes boys' games and books.”",
+            "From there, miniature wargames would develop in modern and historic settings.",
+        ], None),
+        ("1950s–1960s", "Fantasy at the edges", [
+            "In the late 1950s and 1960s, notions and rule sets for fantasy based wargames with maps of, for example, ‘Tolkia’ and ‘Hyboria’ started to emerge, though much was unpublished.",
+        ], None),
+        ("1966", "*Middle Earth II*", [
+            "In the US, fantasy variants of *Diplomacy* were developed, and at least one was commercially realized: ‘Middle Earth II’ in 1966.",
+        ], None),
+        ("1970", "Leonard Patt's ‘Rules for Middle-earth’", [
+            "And in 1970, Leonard Patt wrote up ‘Rules for Middle-earth’ based on a highly successful Tolkien-based miniature wargame played at the New England Wargamer's Association's annual event.",
+        ], None),
+        ("1971", "Gygax and Perren, *Chainmail*", [
+            "All of these explorations presaged and influenced the 1971 miniature wargame *Chainmail* by Gary Gygax and Jeff Perren.",
+            "*Chainmail* was still primarily a medieval wargame with the rules optionally extended by “The fantasy supplement,” "
+            "with which a player could “refight the epic struggles related by J.R.R. Tolkien, Robert E. Howard, and other fantasy writers.”",
+            "While the creatures and mechanics described in *Chainmail* could be attributed to many authors and folklore traditions, four authors were explicitly invoked: "
+            "J. R. R. Tolkien, Robert E. Howard, Poul Anderson, and Michael Moorcock.",
+            "But it would be the stories of Anderson and Moorcock from which the concept of alignment would first arrive in a game. "
+            "Under the heading “GENERAL LINE UP,” Gygax and Perren grouped creatures into three categories:",
+        ], "lineup"),
+        ("1974", "*Dungeons & Dragons*", [
+            "Three years after *Chainmail*, Gygax and Arneson would publish *Dungeons & Dragons* (D&D).",
+            "Apart from the fantasy setting, D&D also departed from armies-at-war as a role-playing game oriented around a small group of players taking on heroic quests, "
+            "combining strategy and, famously, chance through many-sided dice.",
+            "This secondariness of fantasy had tracked with a general antipathy and derision directed by the traditional wargame community towards fantasy-based wargames. "
+            "D&D would show that with well constructed rules, non-reality wargames could and would thrive.",
+        ], "dnd"),
+    ]
+    asides = {
+        "lineup": [
+            '<div class="wg-lineup"><div class="law"><b>LAW</b>Hobbits, Dwarves, Gnomes, …</div>'
+            '<div class="neutral"><b>NEUTRAL</b>Sprites, Pixies, Elves, …</div>'
+            '<div class="chaos"><b>CHAOS</b>Goblins, Kobolds, Orcs, …</div></div>',
+            '<p>In the game, alignment governs general behavior and mostly holds at the level of species. '
+            'A few characters and creatures appear in two categories: wizards fall under LAW and CHAOS, and giants under NEUTRAL and CHAOS.</p>',
+            '<p class="wg-aside">In any group that endures for sufficiently long enough and formalizes its own rules and culture, an aversion to change will be entailed. '
+            'Even ones where grown people play miniature wargames with toy soldiers.</p>',
+        ],
+        "dnd": [
+            '<p class="wg-aside">In 1975, the third edition of <i>Chainmail</i>\'s fantasy supplement pointed to the by-then published D&amp;D: '
+            '<span class="wg-quote">“The dedicated fantasy enthusiast should consult the TSR publication.”</span> '
+            'The back page: <span class="wg-quote">“DUNGEONS &amp; DRAGONS … 3 booklets, boxed $10.00.”</span></p>',
+        ],
+    }
+    lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Dungeons &amp; Dragons</span><span class="eyebrow-note">History</span></div>'
+             '<h1 class="story-title">From war games to Dungeons &amp; Dragons</h1></section>']
+    lines.append('<section class="wg-intro"><p>Go and chess, two of the world\'s most popular games, are highly abstracted wargames. '
+                 'For physicists, these games can be viewed as toy models of war. '
+                 'One of the powers of toy models is to lay bare how system dynamics might emerge from simple rules of interaction.</p>'
+                 '<p class="wg-aside">Arguably, all competitive games are distilled versions of war. Players must defeat each other even if by being first to achieve a condition '
+                 'or simply outlasting their competitors. Mahjong, Monopoly, and Hungry Hippos.</p></section>')
+    lines.append('<div class="wg-timeline">')
+    for year, heading, paragraphs, aside in entries:
+        body = "".join("<p>{}</p>".format(rich(text)) for text in paragraphs)
+        if aside:
+            body += "".join(asides[aside])
+        lines.append('<div class="wg-entry"><div class="wg-year">{}</div><div class="wg-text"><h2>{}</h2>{}</div></div>'.format(escape(year), rich(heading), body))
+    lines.append("</div>")
+    lines.append('<section class="wg-intro"><p>Next: <a class="textlink" href="{}">how the alignment chart grew from <i>Chainmail</i>\'s three boxes</a>, '
+                 'and <a class="textlink" href="{}">where it sits in archetype space</a>.</p></section>'.format(
+                     escape(linker.mapping("alignment-chart")), escape(linker.mapping())))
+    sources = [
+        "J. C. L. Hellwig, the first Prussian wargame, 1780.",
+        "R. L. Stevenson, on the attic wargames with Lloyd Osbourne, published 1898.",
+        "H. G. Wells, <i>Little Wars</i>, 1913.",
+        "G. Gygax and J. Perren, <i>Chainmail</i>, 1971; third edition 1975.",
+        "G. Gygax and D. Arneson, <i>Dungeons &amp; Dragons</i>, 1974.",
+        "N. Freeman, <i>The Complete Book of Wargames</i>, 1980.",
+        "J. Peterson's histories of wargaming and the origins of D&amp;D.",
+    ]
+    lines.append('<section class="wg-sources"><b>Sources</b><ul>' + "".join("<li>{}</li>".format(item) for item in sources) + "</ul>"
+                 "<p>Text from the paper's history of wargames.</p></section>")
+    return {
+        "title": "From war games to D&D · Dungeons & Dragons",
+        "description": "From Prussian wargames and H. G. Wells's Little Wars to Chainmail and Dungeons & Dragons: where alignment came from.",
+        "content": "\n".join(lines),
+        "page_class": "dndpage",
+    }
+
+
+def alignment_chart_page(context):
+    """The alignment chart, 1953 to the present: a scrolling story whose chart
+    morphs from edition to edition (evolution.js), ending with all nine."""
+    linker = context["linker"]
+    evolution = context["evolution"]
+    texts = [
+        [
+            "Before D&D, two fantasy writers set Law against Chaos.",
+            "Poul Anderson, whose *Three Hearts and Three Lions* coupled a parallel universe fantasy with the Second World War, cast Law as ordered civilization "
+            "against Chaos, those who would want an individuated existence with no hierarchies of authority.",
+            "Michael Moorcock built a complex multiverse fantasy around Law and Chaos with a third mixed state: Cosmic Balance.",
+            "Taking inspiration from Anderson and Moorcock, and though they did not yet use the word, Gygax and Perren instantiated Law ⇔ Chaos alignment into *Chainmail*'s fantasy supplement: "
+            "every creature is LAW, NEUTRAL, or CHAOS.",
+        ],
+        [
+            "Three years after *Chainmail*, Gygax and Arneson published *Dungeons & Dragons*.",
+            "Now using the term alignment, the first edition of D&D required players to choose from three ‘stances’ in building their characters: “Law, Netrality [sic], or Chaos.”",
+            "Like *Chainmail*, creatures and monsters were given fixed alignments, with a few spanning two categories.",
+        ],
+        [
+            "Two years later, Gygax published a short essay in *The Strategic Review* where he first laid out the two dimensional plane of alignment, Law ⇔ Chaos across and Evil ⇔ Good up.",
+            "He observes a widespread conflation of ‘lawful’ with ‘good’ and ‘chaotic’ with ‘evil’, one he himself had shared. Law and Chaos, he writes, are “neither good nor evil in their definitions.”",
+            "But even though Gygax locates creatures throughout the 2-d alignment space, he sees only 5 alignments: lawful-good, chaotic-good, neutral, lawful-evil, and chaotic-evil. "
+            "Gygax did not register the axes themselves as alignments.",
+        ],
+        [
+            "In 1977, the D&D rules were revised for the first time, and the game split into basic and advanced.",
+            "John Eric Holmes, a speculative fiction author and associate professor of Neurology at the University of Southern California, edited the basic rule set, "
+            "and directly incorporated Gygax's 1976 5-category alignment.",
+            "The minor adjustment of the neutral square to a circle pushes away somewhat from being anchored by the axes.",
+        ],
+        [
+            "Gygax wrote the rules for Advanced D&D spread across three books, appearing over two years: *Monster Manual* (1977), *Players Handbook* (1978), and *Dungeon Masters Guide* (1979).",
+            "In tabulating alignment categories from the *Monster Manual*, we find neither 5 nor 9 alignment types but rather 7.",
+            "There are no lawful-neutral or chaotic-neutral creatures.",
+        ],
+        [
+            "In 1981, the Basic D&D rules were updated with the alignment space reverting to that of original D&D: lawful, neutral, and chaotic.",
+            "But rather than leave the good ⇔ evil dimension aside, the rules reverted to the conflations that Gygax had argued against, lawful with good and chaotic with evil.",
+            "So while the alignments were listed as lawful, neutral, and chaotic, they were effectively lawful-good, neutral, and chaotic-evil: a diagonal on Gygax's 2-d framework. "
+            "This conceptual collapse would remain in the basic rules over the next two decades.",
+        ],
+        [
+            "In 2000, the levels of basic and advanced rules were replaced by a single rule system.",
+            "It is at this stage that Gygax's 1976 alignment framework is finally realized in the modern 3 × 3 chart.",
+            "The nine alignments are given full descriptions with shorthand names such as “crusader” for lawful-good, “free spirit” for chaotic-neutral, and “malefactor” for neutral-evil.",
+        ],
+        [
+            "It would seem that D&D's alignment framework had been resolved and settled after 26 years. But the fourth edition introduced a strange new alignment framework, "
+            "tracing a disordered path through the background 2-d framework:",
+            "LIST",
+            "Distinguished among the D&D alignment charts, the 4e is one that could be identified as chaotic-evil. There can be no Leeroy Jenkins in a world without chaotic-good.",
+        ],
+        [
+            "After the excursion of the fourth edition into a peculiar place in the space of alignment charts, D&D returned once again, and seemingly finally, "
+            "to the full realization of Gygax's proposed 1976 framework,",
+            "the one which Gygax himself did not entirely comprehend.",
+        ],
+    ]
+    fourth = ["Good: freedom and kindness.", "Lawful good: civilization and order.", "Evil: tyranny and hatred.",
+              "Chaotic evil: entropy and destruction.", "Unaligned: having no alignment; not taking a stand."]
+
+    charts = evolution["charts"]
+    first = charts[0]
+    lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Story</span><span class="eyebrow-note">Scroll through seventy years</span></div>'
+             '<h1 class="story-title">How the alignment chart grew</h1></section>']
+    lines.append('<div class="oo-story evo-story">')
+    lines.append('<div class="oo-story-plot"><div class="evo-panel">'
+                 '<div class="evo-head"><span class="letter" id="evo-letter">{}</span><span id="evo-title">{}</span></div>'
+                 '<svg id="evo-time" aria-hidden="true"></svg>'
+                 '<svg id="evo-chart" role="img" aria-label="The D&amp;D alignment chart, changing from edition to edition"></svg>'
+                 "</div></div>".format(escape(first["letter"]), escape(first["title"])))
+    lines.append('<div class="oo-steps" id="evo-steps">')
+    for position, (chart, paragraphs) in enumerate(zip(charts, texts), start=1):
+        body = []
+        for text in paragraphs:
+            if text == "LIST":
+                body.append('<ul class="evo-list">' + "".join("<li>{}</li>".format(escape(item)) for item in fourth) + "</ul>")
+            else:
+                body.append("<p>{}</p>".format(rich(text)))
+        lines.append('<section class="oo-step" data-step="{}" id="step-{}"><span class="kindlabel">{} of {}</span><h2>{}</h2>{}</section>'.format(
+            position, position, position, len(charts), escape(chart["title"]), "".join(body)))
+    lines.append("</div></div>")
+
+    lines.append('<section class="evo-composite-wrap"><h2>Nine charts, 1953 to the present</h2>'
+                 '<p class="sub">Shaded boxes are the alignments an edition has; on the full grid, grey names are the ones it lacks. Choose a chart to go back to its step.</p>'
+                 '<div class="evo-composite" id="evo-composite">')
+    for index, chart in enumerate(charts):
+        lines.append('<a class="evo-cell" data-index="{}" href="?step={}" aria-label="{}">'
+                     '<div class="evo-cell-title"><span class="letter">{}</span><span>{}</span></div>'
+                     '<svg aria-hidden="true"></svg>'
+                     '<div class="evo-cell-short">{}<br>{}</div></a>'.format(
+                         index, index + 1, escape(chart["title"]), escape(chart["letter"]), escape(chart["title"]),
+                         escape(str(chart["years"][0])), escape(chart["short"])))
+    lines.append("</div></section>")
+    lines.append('<section class="dnd-prose"><p>Next: <a class="textlink" href="{}">where the chart sits in archetype space</a>, '
+                 'or back to <a class="textlink" href="{}">the war games it came from</a>.</p>'
+                 '<p class="sub">Text from the paper\'s history of alignment; the charts are its Figure, panels A to I.</p></section>'.format(
+                     escape(linker.mapping()), escape(linker.mapping("war-games"))))
+    return {
+        "title": "How the alignment chart grew · Dungeons & Dragons",
+        "description": "The D&D alignment chart from Anderson, Moorcock, and Chainmail to the fifth edition: nine charts, morphing from one to the next.",
+        "content": "\n".join(lines),
+        "scripts": ["mappings-evolution-data.js", "evolution.js"],
+        "page_class": "storypage dndpage",
+    }
+
+
 # ---------------------------------------------------------------------------
 # Rendering
 
@@ -411,6 +639,8 @@ def render(page, kind, depth, context, shell):
     links = [] if home else [
         ("Mappings", linker.home()),
         ("D&D story", linker.mapping()),
+        ("War games", linker.mapping("war-games")),
+        ("Alignment chart", linker.mapping("alignment-chart")),
         ("Sources", linker.mapping("sources")),
         ("Gygax's pairs", linker.mapping("gygax-pairs")),
         ("Method", linker.mapping("method")),
@@ -458,6 +688,8 @@ def build(out, offline, root=None, quiet=False):
         settings = json.load(handle)
     with open(os.path.join(root, "config", "mappings", "dungeons_and_dragons_results.json"), encoding="utf-8") as handle:
         results = json.load(handle)
+    with open(os.path.join(root, "config", "mappings", "alignment_evolution.json"), encoding="utf-8") as handle:
+        evolution = json.load(handle)
 
     template = read_text("templates", "page.html")
     shell = site_shell.part_shell(template, "mappings")
@@ -466,19 +698,24 @@ def build(out, offline, root=None, quiet=False):
     context = {
         "settings": settings,
         "results": results,
+        "evolution": evolution,
         "offline": offline,
         "archetypome_present": os.path.exists(os.path.join(out, "archetypome", "index.html")),
         "footer": site_shell.footer_html(about, [("Archetypometrics", "https://compstorylab.org/archetypometrics/"), ("Computational Story Lab", "https://compstorylab.org/")], version_line),
     }
 
-    for name in ("site.css", "site.js", "telegnomics.css", "mappings.css", "mappings.js"):
+    for name in ("site.css", "site.js", "telegnomics.css", "mappings.css", "mappings.js", "evolution.js"):
         write_text(os.path.join(out, "assets", name), read_text("templates", "assets", name))
     write_text(os.path.join(out, "assets", "mappings-dnd-data.js"), data_file(settings, results))
+    write_text(os.path.join(out, "assets", "mappings-evolution-data.js"),
+               "window.EVOLUTION_DATA = " + json.dumps({key: evolution[key] for key in ("time_axis", "names", "charts")}, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
     slug = settings["slug"]
     pages = [
         (["mappings", "index.html"], "", 1, lambda: mappings_home(context)),
         (["mappings", slug, "index.html"], "mapping", 2, lambda: story_page(context)),
+        (["mappings", slug, "war-games", "index.html"], "mapping", 3, lambda: war_games_page(context)),
+        (["mappings", slug, "alignment-chart", "index.html"], "mapping", 3, lambda: alignment_chart_page(context)),
         (["mappings", slug, "sources", "index.html"], "mapping", 3, lambda: sources_page(context)),
         (["mappings", slug, "gygax-pairs", "index.html"], "mapping", 3, lambda: pairs_page(context)),
         (["mappings", slug, "method", "index.html"], "mapping", 3, lambda: method_page(context)),

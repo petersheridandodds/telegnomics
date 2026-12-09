@@ -279,6 +279,7 @@ Files:
     build/import_dnd_results.py                     the D&D paper's judge tables into config
     config/mappings/dungeons_and_dragons.json       judges, sources, Gygax's word lists, what is to come
     config/mappings/dungeons_and_dragons_results.json   the judges' vectors (made by the importer)
+    config/mappings/alignment_evolution.json        the nine alignment charts, 1953 to the present
     templates/assets/mappings.css                   additions to site.css; changes no other part's page
     templates/assets/mappings.js                    the turning view and the compasses
 
@@ -292,6 +293,9 @@ Addresses:
 
     mappings/                                       one card per mapping
     mappings/dungeons-and-dragons/                  the story, scrolled; ?step=4
+    mappings/dungeons-and-dragons/war-games/        from Prussian wargames to Chainmail and D&D
+    mappings/dungeons-and-dragons/alignment-chart/  the chart from 1953 on, morphing edition to
+                                                    edition (evolution.js); ends with all nine
     mappings/dungeons-and-dragons/sources/          Gygax (1976) and the Player's Handbook (2000)
     mappings/dungeons-and-dragons/gygax-pairs/      Gygax's 13 antonym pairs
     mappings/dungeons-and-dragons/method/           how the judges were asked, and what is computed

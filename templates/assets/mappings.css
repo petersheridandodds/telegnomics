@@ -115,3 +115,89 @@
 /* Mappings pages run in one column at every width */
 body[data-part="mappings"] .page { grid-template-columns: minmax(0, 1fr); }
 body[data-part="mappings"] .page > * { grid-column: 1 / -1; }
+
+/* ------------------------------------------------------------------------
+   The alignment chart's history (evolution.js) and the war-games history */
+
+:root {
+  --evo-box: #dff2f4;
+  --evo-pre: #ffd5d4;
+  --evo-edge: #2b2b2b;
+  --evo-ink: #262626;
+  --evo-absent: #b3b3b3;
+  --evo-grid: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --evo-box: #24465a;
+    --evo-pre: #5a2c3a;
+    --evo-edge: #c9c8dc;
+    --evo-ink: #ededf8;
+    --evo-absent: #5f5d80;
+    --evo-grid: #8d8bb0;
+  }
+}
+:root[data-theme="dark"] {
+  --evo-box: #24465a;
+  --evo-pre: #5a2c3a;
+  --evo-edge: #c9c8dc;
+  --evo-ink: #ededf8;
+  --evo-absent: #5f5d80;
+  --evo-grid: #8d8bb0;
+}
+
+.evo-panel { width: min(100%, 38vh); margin: 0 auto; }
+@media (min-width: 900px) {
+  .evo-panel { width: min(100%, 64vh); }
+}
+.evo-head { display: flex; gap: 10px; align-items: center; font-family: var(--display); font-weight: 700; font-size: clamp(17px, 2.4vw, 22px); margin-bottom: 2px; }
+.evo-head .letter { display: inline-grid; place-items: center; min-width: 1.45em; height: 1.45em; font-size: 0.8em; border: 1px solid var(--ink); background: var(--tint); }
+#evo-time { display: block; width: 100%; height: auto; margin-bottom: 4px; }
+#evo-chart { display: block; width: 100%; height: auto; }
+.evo-time-bar { fill: var(--rule); }
+.evo-time-range { fill: var(--muted); }
+.evo-time-tick { stroke: var(--muted); stroke-width: 0.5; }
+.evo-time-label { font-family: var(--body); font-size: 8px; fill: var(--muted); }
+.evo-label { font-family: var(--display); font-weight: 600; letter-spacing: 0.03em; }
+.evo-work { font-family: var(--display); }
+.evo-grid { stroke-width: 1; stroke-dasharray: 5 4; }
+.oo-step .evo-quote { font-family: var(--display); font-style: italic; color: var(--muted); }
+.oo-step ul.evo-list { margin: 0; padding-left: 1.1em; font-size: 16px; line-height: 1.4; }
+
+/* the composite: 3 x 3 with labels on a wide screen; small, unlabelled, five to a row on a narrow one */
+.evo-composite-wrap { margin: 28px 0 10px; padding-top: 14px; border-top: 1px dotted var(--muted); }
+.evo-composite-wrap h2 { font-family: var(--display); font-size: clamp(24px, 4vw, 32px); margin: 0 0 4px; }
+.evo-composite { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 28px; max-width: 980px; }
+.evo-cell { display: block; color: inherit; text-decoration: none; }
+.evo-cell svg { display: block; width: 100%; height: auto; }
+.evo-cell-title { display: flex; gap: 8px; align-items: center; font-family: var(--display); font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+.evo-cell-title .letter { display: inline-grid; place-items: center; min-width: 1.45em; height: 1.45em; font-size: 0.8em; border: 1px solid var(--ink); background: var(--tint); }
+.evo-cell:hover .evo-cell-title span:last-child, .evo-cell:focus .evo-cell-title span:last-child { text-decoration: underline; }
+.evo-cell-short { display: none; }
+@media (max-width: 699px) {
+  .evo-composite { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 8px; }
+  .evo-cell-title { display: none; }
+  .evo-cell-short { display: block; text-align: center; font-size: 11px; line-height: 1.2; color: var(--muted); margin-top: 3px; }
+}
+
+/* war games: a column of dated entries */
+.wg-intro { max-width: 68ch; font-size: 17px; line-height: 1.5; }
+.wg-timeline { max-width: 820px; margin: 18px 0; border-left: 2px solid var(--rule); }
+.wg-entry { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 0 18px; padding: 10px 0 14px 16px; position: relative; }
+.wg-entry::before { content: ""; position: absolute; left: -6px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+.wg-year { font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.3; }
+.wg-text h2 { font-family: var(--display); font-size: 22px; margin: 0 0 4px; line-height: 1.2; }
+.wg-text p { margin: 0 0 8px; font-size: 17px; line-height: 1.5; max-width: 62ch; }
+.wg-aside { font-size: 15px !important; color: var(--muted); border-left: 3px solid var(--rule); padding-left: 10px; }
+.wg-quote { font-family: var(--display); font-style: italic; }
+.wg-lineup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; max-width: 520px; margin: 6px 0 10px; }
+.wg-lineup div { border: 1px solid var(--evo-edge); padding: 8px 10px; font-size: 14px; }
+.wg-lineup div + div { border-left: 0; }
+.wg-lineup b { display: block; font-family: var(--display); letter-spacing: 0.04em; }
+.wg-lineup .law, .wg-lineup .chaos { background: var(--evo-pre); }
+.wg-lineup .neutral { background: var(--evo-box); }
+@media (max-width: 640px) {
+  .wg-entry { grid-template-columns: minmax(0, 1fr); }
+}
+.wg-sources { max-width: 68ch; font-size: 14px; color: var(--muted); margin-top: 18px; }
+.wg-sources li { margin-bottom: 4px; }
