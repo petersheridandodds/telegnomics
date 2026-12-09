@@ -92,3 +92,27 @@
 /* advanced measures: long lines wrap on a phone; capsules inside them stay whole */
 body[data-part="ousiome"] .measures > span { white-space: normal; }
 body[data-part="ousiome"] .measures .parts { white-space: nowrap; }
+
+/* the emergence story: the ousiogram stays in view while the steps scroll past */
+.oo-story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 44px; align-items: start; }
+.oo-story-plot { position: sticky; top: 0; z-index: 5; background: var(--ground); padding: 8px 0 4px; }
+.oo-story-plot .ousiogram { width: min(100%, 46vh); margin: 0 auto; }
+.oo-story-plot .og-head { margin-bottom: 14px; }
+.oo-story-plot .og-caption { display: none; }
+.oo-step { min-height: 62vh; display: grid; align-content: center; gap: 8px; max-width: 46ch; opacity: 0.35; transition: opacity 0.3s ease-out; cursor: pointer; }
+.oo-step.active, .oo-step-end { opacity: 1; cursor: auto; }
+.oo-step h2 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 5vw, 32px); line-height: 1.1; letter-spacing: -0.01em; margin: 0; }
+.oo-step p { margin: 0; font-size: 17px; line-height: 1.45; }
+.oo-step p.sub { font-size: 14px; color: var(--muted); }
+.oo-step-end { min-height: 30vh; }
+@media (min-width: 900px) {
+  .oo-story { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .oo-story-plot { top: 12px; padding: 0; }
+  .oo-story-plot .ousiogram { width: min(100%, 72vh); }
+  .oo-story-plot .og-head { margin-bottom: 30px; }
+  .oo-story-plot .og-caption { display: block; }
+  .oo-step { min-height: 78vh; }
+}
+@media (max-width: 899px) {
+  .oo-story-plot .plane-chooser { display: none; }
+}

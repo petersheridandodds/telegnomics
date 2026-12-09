@@ -198,6 +198,7 @@ Addresses:
     ousiome/words/                        ?q=, ?sort=size|power|danger|structure|goodness|aggression, ?direction=, ?reverse=1
     ousiome/directions/<Direction>/       Powerful, Aggressive, ..., Structured, Unstructured-Gentle, ...
     ousiome/dimensions/<name>/            power, danger, structure, goodness, aggression
+    ousiome/emergence/                    the scrolling story; ?step=4
     ousiome/ousiogram/                    ?plane=1-3, ?plane=goodness-aggression, ?turn=x,y,z,w, ?words=calm,storm
 
 How it is put together:
@@ -233,6 +234,15 @@ How it is put together:
   `?plane=goodness-aggression`); any other view is `?turn=x,y,z,w`, a
   rotation as a quaternion. On a touch screen an up-or-down swipe still
   scrolls the page; a drag that starts sideways turns the space.
+- The emergence page is a story told by scrolling: one ousiogram stays in
+  view while six steps scroll past, and each step turns the same cloud of
+  words to a new view. It starts in valence, arousal, and dominance, whose
+  correlations show as a cloud stretched off its axes, turns to goodness and
+  aggression (the singular value decomposition), then by 45° to power and
+  danger, and ends edge on to show structure. The original scores are the
+  same cloud seen from another angle, because power, danger, and structure
+  are a rotation of them. The steps and their numbers are in
+  `emergence_page` in `build_ousiome.py`; it needs `VAD_GAS_PDSdata.txt`.
 - The words index is drawn in the browser from `assets/ousiome-words.js` and
   `assets/ousiome-points.js`, since 20,000 rows are too many for one page of
   HTML. "Random word" loads the word list only when clicked.

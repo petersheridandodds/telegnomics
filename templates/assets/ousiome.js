@@ -215,6 +215,8 @@
     var members = setup.members.slice();
     var customWords = [];
     var explorer = Boolean(setup.explorer);
+    var story = setup.story || null;
+    var storyTitle = null;
     var landmarkSectors = 16;
     var randomWordCount = 12;
     // letting go within this many degrees of a plane settles the view onto it
@@ -534,6 +536,10 @@
     }
 
     function writeAddress() {
+      if (story) {
+        // the story keeps its step in the address, not the view
+        return;
+      }
       try {
         var address = new URL(window.location.href);
         address.searchParams.delete("plane");
@@ -565,6 +571,9 @@
     // ---- title, caption, and the selector matrix ----
 
     function viewTitle() {
+      if (storyTitle) {
+        return "Ousiogram: " + storyTitle;
+      }
       if (!settled) {
         return "Ousiogram: Between planes";
       }
@@ -582,6 +591,8 @@
           text += "This is the power-danger plane turned by 45°. ";
         }
         text += words + "; the alternating wedges are the eight directions of the compass; each number is a word’s distance from the centre in this plane. Drag to turn the space in three dimensions.";
+      } else if (axisSet === originalAxes) {
+        text = "The three lines are valence, arousal, and dominance, the scores the words were given. " + words + "; each number is a word’s distance from the centre in this view. Drag to turn the space yourself.";
       } else {
         text = "A view between planes. The three lines are power, danger, and structure, each running between its two poles. " + words + ", larger when nearer; each number is a word’s distance from the centre in this view. Let go near a plane and the view settles onto it.";
       }
@@ -635,6 +646,8 @@
       var plane = planeNamed(button.getAttribute("data-plane"));
       closePopup();
       if (plane) {
+        storyTitle = null;
+        axisSet = ownAxes;
         glideTo(plane, 800);
       }
     });
@@ -927,21 +940,41 @@
     // straight capsules that ride on the line ends, so nothing has to bend as
     // the space turns. On a plane the compass ring takes over.
     var axisParts = [];
+    // Which three lines are drawn: power, danger, and structure, or (in the
+    // emergence story) the original scores, which have no pole names or colours.
+    var ownAxes = [0, 1, 2].map(function (dimension) {
+      return {
+        vector: unitVector(dimension, 1),
+        ends: [0, 1].map(function (side) {
+          return {
+            text: catalog.poles[dimension][side].toLowerCase(),
+            colour: catalog.directions[String((side === 1 ? 1 : 2) * Math.pow(3, dimension))].segments[0].colours[0],
+          };
+        }),
+      };
+    });
+    var originalAxes = story ? story.original.map(function (axis) {
+      return {
+        vector: normalised(axis.vector),
+        ends: [{ text: "low " + axis.name, colour: "dx" }, { text: "high " + axis.name, colour: "dx" }],
+      };
+    }) : [];
+    var axisSet = ownAxes;
 
     function drawAxes() {
       axisParts = [];
       var layer = make("g", { class: "oo-axes", "aria-hidden": "true" }, svg);
       var font = geometry.narrow ? 11 : 13;
-      for (var dimension = 0; dimension < 3; dimension += 1) {
+      for (var dimension = 0; dimension < axisSet.length; dimension += 1) {
         var line = make("line", { class: "oo-axis" }, layer);
         var ends = [];
         for (var side = 0; side < 2; side += 1) {
-          var name = catalog.poles[dimension][side];
-          var colour = catalog.directions[String((side === 1 ? 1 : 2) * Math.pow(3, dimension))].segments[0].colours[0];
+          var name = axisSet[dimension].ends[side].text;
+          var colour = axisSet[dimension].ends[side].colour;
           var tag = make("g", { class: "oo-tag" }, layer);
           var box = make("rect", { rx: (font * 0.85).toFixed(1), style: "fill: color-mix(in srgb, var(--" + colour + ") 34%, var(--surface)); stroke: var(--" + colour + ")" }, tag);
           var text = make("text", { "font-size": font, "text-anchor": "middle" }, tag);
-          text.textContent = name.toLowerCase();
+          text.textContent = name;
           var width = textWidth(text) + font * 1.2;
           var height = font * 1.7;
           box.setAttribute("x", (-width / 2).toFixed(1));
@@ -953,7 +986,7 @@
           tag.tagHeight = height;
           ends.push(tag);
         }
-        axisParts.push({ line: line, ends: ends });
+        axisParts.push({ line: line, ends: ends, vector: axisSet[dimension].vector });
       }
       placeAxes();
     }
@@ -961,9 +994,9 @@
     function placeAxes() {
       var half = geometry.half;
       var reach = geometry.reach;
-      axisParts.forEach(function (part, dimension) {
-        var across = view[0][dimension];
-        var up = view[1][dimension];
+      axisParts.forEach(function (part) {
+        var across = dot(view[0], part.vector);
+        var up = dot(view[1], part.vector);
         var length = Math.hypot(across, up);
         // an axis pointing at the viewer has nothing to show
         var strength = Math.max(0, Math.min(1, (length - 0.2) / 0.3));
@@ -1224,7 +1257,7 @@
         animation = null;
         moving = false;
         view = plane.orientation;
-        settled = plane;
+        settled = plane.free ? null : plane;
         writeAddress();
         rest();
       }
@@ -1314,6 +1347,7 @@
           return;
         }
         drag.turning = true;
+        storyTitle = null;
         try {
           plot.setPointerCapture(drag.id);
         } catch (error) {
@@ -1383,6 +1417,7 @@
         return;
       }
       event.preventDefault();
+      storyTitle = null;
       startTurning();
       view = turned(rotation, view);
       stopTurning();
@@ -1644,7 +1679,87 @@
       }
     }
 
+    // ---- the emergence story: each step turns the cloud to its view ----
+
+    function startStory() {
+      var sections = Array.prototype.slice.call(document.querySelectorAll(".oo-step[data-step]"));
+      var current = 0;
+
+      function targetOf(step) {
+        if (step.view.plane) {
+          return planeNamed(step.view.plane);
+        }
+        return { orientation: tidied(orientationOf(normalised(step.view.across), step.view.up)), name: null, free: true };
+      }
+
+      function show(number, animate) {
+        if (number === current) {
+          return;
+        }
+        current = number;
+        var step = story.steps[number - 1];
+        sections.forEach(function (section) {
+          section.classList.toggle("active", section.getAttribute("data-step") === String(number));
+        });
+        storyTitle = step.title;
+        axisSet = step.view.axes === "original" ? originalAxes : ownAxes;
+        try {
+          var address = new URL(window.location.href);
+          if (number === 1) {
+            address.searchParams.delete("step");
+          } else {
+            address.searchParams.set("step", String(number));
+          }
+          window.history.replaceState(null, "", address.toString());
+        } catch (error) {
+          // the step still shows
+        }
+        var target = targetOf(step);
+        if (animate && geometry) {
+          glideTo(target, 900);
+        } else {
+          view = target.orientation;
+          settled = target.free ? null : target;
+        }
+      }
+
+      var wanted = 1;
+      try {
+        var parameter = parseInt(new URL(window.location.href).searchParams.get("step"), 10);
+        if (parameter >= 1 && parameter <= story.steps.length) {
+          wanted = parameter;
+        }
+      } catch (error) {
+        // start at the first step
+      }
+      show(wanted, false);
+      if (wanted > 1) {
+        document.getElementById("step-" + wanted).scrollIntoView({ block: "center" });
+      }
+      // the step crossing the middle of the window is the one shown
+      if (window.IntersectionObserver) {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              show(parseInt(entry.target.getAttribute("data-step"), 10), true);
+            }
+          });
+        }, { rootMargin: "-45% 0px -45% 0px" });
+        sections.forEach(function (section) {
+          observer.observe(section);
+        });
+      }
+      sections.forEach(function (section) {
+        section.addEventListener("click", function () {
+          show(parseInt(section.getAttribute("data-step"), 10), true);
+        });
+      });
+    }
+
     readAddress();
+    if (story) {
+      startStory();
+    }
     if (explorer) {
       withLexicon(function () {
         startExplorer();

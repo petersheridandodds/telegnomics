@@ -241,6 +241,16 @@ def compute(data, framework):
             stats["loadings"] = [float(value) for value in solution]
         axis_stats.append(stats)
     singular = np.linalg.svd(components / SCALE, compute_uv=False)
+    original_stats = None
+    if data["original"] is not None:
+        original = data["original"]
+        # power, danger, and structure are the original scores turned: components = original times rotation, transposed
+        rotation = np.linalg.lstsq(original * SCALE, components, rcond=None)[0].T
+        original_stats = {
+            "variance": [float(value) for value in (original ** 2).sum(axis=0) / (original ** 2).sum()],
+            "correlation": np.corrcoef(original.T),
+            "rotation": rotation,
+        }
 
     return {
         "count": count,
@@ -274,6 +284,7 @@ def compute(data, framework):
         ),
         "correlation_power_danger": float(np.corrcoef(components[:, 0], components[:, 1])[0, 1]),
         "singular": [float(value) for value in singular],
+        "original_stats": original_stats,
     }
 
 

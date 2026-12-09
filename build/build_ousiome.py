@@ -21,6 +21,8 @@ the same card layout, profile bars, capsules, ranked lists, and compass.
                                           structure poles, and their combinations
     ousiome/dimensions/                   index
     ousiome/dimensions/<name>/            power, danger, structure; goodness, aggression
+    ousiome/emergence/                    a scrolling story: from valence, arousal, and dominance
+                                          to power, danger, and structure; ?step=4
     ousiome/ousiogram/                    all words in three dimensions; ?plane=1-3, ?turn=x,y,z,w, ?words=a,b
 """
 import argparse
@@ -40,7 +42,7 @@ import build_site as archetypome
 import ousiome_data
 import site_shell
 
-OUSIOME_BUILD_VERSION = "003"
+OUSIOME_BUILD_VERSION = "004"
 TOP_COUNT = 20
 MORE_COUNT = 100
 LANDMARK_SECTORS = 16
@@ -824,6 +826,8 @@ def home_page(context):
         ("directions", "Directions", "The eight compass directions of power and danger, and their combinations with structure."),
         ("dimensions", "Dimensions", "Power, danger, and structure, with goodness and aggression on the diagonals."),
     ]
+    if computed["original_stats"] is not None:
+        cards.append(("emergence", "Emergence", "A story to scroll: how the three dimensions emerge from valence, arousal, and dominance."))
     lines.append('<div class="story-layout home-layout">')
     lines.append('<div class="cards home-cards">')
     for kind, title, text in cards:
@@ -834,6 +838,125 @@ def home_page(context):
     members = [member(index, context, linker) for index in landmarks(context, 0, 1, sectors=8)]
     lines.append(ousiogram_script(members, context, linker))
     return {"title": "The Ousiome", "description": "Words in a three-dimensional space of essential meaning: power, danger, and structure.", "content": "\n".join(lines), "home": True, "scripts": ["ousiome-points.js"]}
+
+
+# ---------------------------------------------------------------------------
+# From valence, arousal, and dominance to power, danger, and structure: a
+# story told by scrolling. One ousiogram stays in view while the steps scroll
+# past; each step turns the same cloud of words to a new view (ousiome.js).
+
+def emergence_page(context):
+    computed = context["computed"]
+    framework = context["framework"]
+    linker = context["linker"]
+    stats = computed["original_stats"]
+    names = [item["name"] for item in framework["original"]]
+    variance = [100 * value for value in stats["variance"]]
+    correlation = stats["correlation"]
+    rotation = stats["rotation"]
+    axis_variance = [100 * item["variance"] for item in computed["axis_stats"]]
+    power, danger, structure, goodness, aggression = axis_variance
+    # each original score as a direction in power-danger-structure space
+    directions = [[float(value) for value in rotation[:, position]] for position in range(3)]
+    count = "{:,}".format(computed["count"])
+
+    def pair_view(first, second):
+        return {"across": directions[first], "up": directions[second], "axes": "original"}
+
+    steps = [
+        {
+            "heading": "Three scores for every word",
+            "title": "Valence vs arousal",
+            "view": pair_view(0, 1),
+            "text": [
+                "For decades the meaning of a word has been boiled down to three scores: valence (bad to good), arousal (calm to excited), and dominance (controlled to in control). Here are {} English words and phrases, scored by people, with valence across and arousal up.".format(count),
+                "If the three were separate dimensions of meaning, this cloud would be round, or stretched along the lines. It is stretched along a diagonal instead.",
+            ],
+            "numbers": "Share of variance: valence {}%, arousal {}%, dominance {}%. Correlation of valence and arousal {}.".format(number(variance[0]), number(variance[1]), number(variance[2]), signed(correlation[0, 1], 2)),
+        },
+        {
+            "heading": "Valence and dominance move together",
+            "title": "Valence vs dominance",
+            "view": pair_view(0, 2),
+            "text": [
+                "Turn the cloud so dominance runs up. Words that people score as good they also tend to score as in control, and bad words as controlled. The two scores are not telling us two separate things.",
+            ],
+            "numbers": "Correlation of valence and dominance {}.".format(signed(correlation[0, 2], 2)),
+        },
+        {
+            "heading": "So do arousal and dominance",
+            "title": "Arousal vs dominance",
+            "view": pair_view(1, 2),
+            "text": [
+                "The same holds, more weakly, for arousal and dominance. All three scores are tangled together, so the three lines are not the natural axes of this cloud.",
+            ],
+            "numbers": "Correlation of arousal and dominance {}.".format(signed(correlation[1, 2], 2)),
+        },
+        {
+            "heading": "Let the words choose the axes",
+            "title": "Goodness vs aggression",
+            "view": {"plane": "goodness-aggression"},
+            "text": [
+                "A singular value decomposition finds the directions along which the cloud is longest, with no tangling left between them. Turned that way, the cloud lines up with its axes. The words at the ends say what the axes mean: bad to good across, gentle to aggressive up.",
+                "These two carry nearly all of the variation. Dominance was never a third dimension: it lies inside this plane.",
+            ],
+            "numbers": "Share of variance: goodness {}%, aggression {}%, and a third dimension {}%. The first two together carry {}%, against {}% for valence and arousal.".format(number(goodness), number(aggression), number(structure), number(goodness + aggression), number(variance[0] + variance[1])),
+        },
+        {
+            "heading": "Turn the plane by 45°",
+            "title": "Power vs danger",
+            "view": {"plane": "1-2"},
+            "text": [
+                "The same plane can be read along its diagonals. Good and aggressive together is powerful; bad and aggressive together is dangerous. Turned by 45°, the plane runs from weak to powerful across and from safe to dangerous up.",
+                "Goodness and aggression, power and danger: four axes of one plane, each the sum or difference of its neighbours. The strongest words now sit on the axes: success at powerful, murderer at dangerous.",
+            ],
+            "numbers": "Share of variance: power {}%, danger {}%. Correlation of power and danger {}.".format(number(power), number(danger), signed(computed["correlation_power_danger"], 2)),
+        },
+        {
+            "heading": "And the third dimension is structure",
+            "title": "Power vs structure",
+            "view": {"plane": "1-3"},
+            "text": [
+                "Seen edge on, the cloud is thin. The third dimension runs from structured (stone, protocol, corporation) to unstructured (jest, confetti, popcorn). It matters far less than the other two.",
+                "Power, danger, and structure: the three dimensions of essential meaning. Drag the cloud to turn it yourself.",
+            ],
+            "numbers": "Share of variance: structure {}%.".format(number(structure)),
+        },
+    ]
+
+    lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Story</span><span class="eyebrow-note">Scroll to turn the words</span></div><h1 class="story-title">How power, danger, and structure emerge</h1></section>']
+    lines.append('<div class="oo-story">')
+    lines.append('<div class="oo-story-plot">' + ousiogram_panel("story-plot") + "</div>")
+    lines.append('<div class="oo-steps" id="oo-steps">')
+    script_steps = []
+    for position, step in enumerate(steps, start=1):
+        paragraphs = "".join("<p>{}</p>".format(escape(text)) for text in step["text"])
+        lines.append('<section class="oo-step" data-step="{}" id="step-{}"><span class="kindlabel">{} of {}</span><h2>{}</h2>{}<p class="sub adv">{}</p></section>'.format(position, position, position, len(steps), escape(step["heading"]), paragraphs, escape(step["numbers"])))
+        script_steps.append({"title": step["title"], "view": step["view"]})
+    lines.append('<section class="oo-step oo-step-end"><p>Next: <a class="textlink" href="{}">open the ousiogram</a>, or <a class="textlink" href="{}">look up a word</a>.</p></section>'.format(escape(linker.page("ousiogram")), escape(linker.page("words"))))
+    lines.append("</div>")
+    lines.append("</div>")
+    members = [member(index, context, linker) for index in landmarks(context, 0, 1, sectors=8)]
+    payload = {
+        "members": members,
+        "plane": "1-2",
+        "explorer": False,
+        "story": {
+            "steps": script_steps,
+            "original": [{"vector": directions[position], "name": names[position].lower()} for position in range(3)],
+        },
+        "wordPrefix": linker.prefix + "ousiome/words/",
+        "directionPrefix": linker.prefix + "ousiome/directions/",
+        "pageSuffix": "index.html" if context["offline"] else "",
+    }
+    lines.append("<script>window.OUSIOGRAM = " + json.dumps(payload, separators=(",", ":")).replace("</", "<\\/") + ";</script>")
+    return {
+        "title": "How power, danger, and structure emerge",
+        "description": "From valence, arousal, and dominance to power, danger, and structure: how the three dimensions of essential meaning emerge from {} words.".format(count),
+        "content": "\n".join(lines),
+        "scripts": ["ousiome-points.js"],
+        "page_class": "storiespage",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -907,7 +1030,7 @@ def render(page, kind, depth, context, shell):
             ("Ousiogram", linker.page("ousiogram")),
             ("Directions", linker.page("directions")),
             ("Dimensions", linker.page("dimensions")),
-        ],
+        ] + ([("Emergence", linker.page("emergence"))] if context["computed"]["original_stats"] is not None else []),
         extra='<button type="button" class="linkbutton" id="ousiome-random" data-random-kind="{}">{}</button>'.format(random_kind, random_label),
     )
     home = bool(built.get("home"))
@@ -1031,6 +1154,8 @@ def build(data_folder, out, offline, root=None, quiet=False):
     emit(["ousiome", "directions", "index.html"], "directions", 2, lambda: directions_index(context))
     emit(["ousiome", "dimensions", "index.html"], "dimensions", 2, lambda: dimensions_index(context))
     emit(["ousiome", "ousiogram", "index.html"], "ousiogram", 2, lambda: ousiogram_page(context))
+    if computed["original_stats"] is not None:
+        emit(["ousiome", "emergence", "index.html"], "emergence", 2, lambda: emergence_page(context))
     for code in computed["codes"]:
         emit(["ousiome", "directions", table[code]["slug"], "index.html"], "directions", 3, lambda code=code: direction_page(code, context))
     for axis in context["axes"]:
