@@ -42,7 +42,7 @@ import build_site as archetypome
 import ousiome_data
 import site_shell
 
-OUSIOME_BUILD_VERSION = "004"
+OUSIOME_BUILD_VERSION = "005"
 TOP_COUNT = 20
 MORE_COUNT = 100
 LANDMARK_SECTORS = 16
@@ -50,7 +50,6 @@ OUSIOGRAM_MEMBER_COUNT = 10
 LABEL_GAP = 9.0
 DIMENSION_MEMBER_COUNT = 5
 WORD_OUSIOGRAM_NEIGHBOURS = 5
-POLE_WORD_COUNT = 4
 POINT_SCALE = 100
 HISTOGRAM_BINS = 40
 
@@ -209,9 +208,6 @@ def profile_panel(index, context, linker):
         lines.append('<div class="poles"><a class="pole left{}" href="{}">{}</a><a class="pole right{}" href="{}">{}</a></div>'.format(on_left, escape(address_negative), escape(negative["name"]), on_right, escape(address_positive), escape(positive["name"])))
         lines.append('<div class="track"><span class="bar"></span><span class="value">{}</span></div>'.format(number(abs(component))))
         lines.append('<div class="track energy adv"><span class="bar"></span><span class="value">{}%</span></div>'.format(number(energies[position])))
-        words_negative = archetypome.or_words(context["pole_words"][negative["name"]])
-        words_positive = archetypome.or_words(context["pole_words"][positive["name"]])
-        lines.append('<div class="words"><a class="left{}" href="{}">{}</a><a class="right{}" href="{}">{}</a></div>'.format(on_left, escape(address_negative), words_negative, on_right, escape(address_positive), words_positive))
         lines.append("</div>")
     lines.append('<div class="dimension-group adv"><h3>The diagonals</h3><span class="group-span">Goodness and aggression</span><span class="group-note">The same power-danger plane, read along its diagonals.</span></div>')
     for position, diagonal in enumerate(framework["diagonals"]):
@@ -463,12 +459,6 @@ def direction_page(code, context):
 
     archetype = ['<span class="kind">Made of</span>']
     archetype.append('<div class="tier"><span class="parts">' + pills(pole_segments(record, context["colour_of"])) + "</span></div>")
-    word_lines = []
-    for pole in reversed(record["poles"]):
-        pole_record = table[context["pole_code"][pole]]
-        single = capsule(pole_record, linker, "inline")
-        word_lines.append("<span>{}: {}</span>".format(single, archetypome.or_words(context["pole_words"][pole])))
-    archetype.append('<div class="tierlist">' + "".join(word_lines) + "</div>")
     match = framework["archetypes"].get(record["label"])
     if match:
         archetype.append('<div class="near">Matches the <a class="textlink" href="{}">{}</a> in the Archetypome.</div>'.format(escape(linker.archetype(match["slug"])), escape(match["name"])))
@@ -655,8 +645,8 @@ def dimension_page(axis, context):
 
     title_html = '{}<span class="vs">⇔</span>{}'.format(escape(axis["negative"]), escape(axis["positive"]))
     archetype = ['<span class="kind">Ends</span>']
-    for record, pole in ((negative_record, axis["negative"]), (positive_record, axis["positive"])):
-        archetype.append('<div class="tier endline">{}<span class="words-inline">{}</span></div>'.format(capsule(record, linker), archetypome.or_words(context["pole_words"][pole])))
+    for record in (negative_record, positive_record):
+        archetype.append('<div class="tier">{}</div>'.format(capsule(record, linker)))
     facts = ["Share of variance <b>{}%</b>".format(number(100 * stats["variance"]))]
     if axis["primary"]:
         together = 100 * sum(computed["axis_stats"][position]["variance"] for position in range(axis["number"]))
@@ -1056,19 +1046,6 @@ def render(page, kind, depth, context, shell):
     return site_shell.fill(shell, values)
 
 
-def pole_words(context):
-    """A few words for each pole and compass name: the strongest words pointing that way."""
-    computed = context["computed"]
-    found = {}
-    for code, record in computed["table"].items():
-        if record["structure_pole"] and record["plane_name"]:
-            continue
-        members = np.where(computed["direction"] == code)[0]
-        ranked = members[np.argsort(-computed["direction_component"][members], kind="stable")]
-        found[record["label"]] = [context["data"]["words"][index] for index in ranked[:POLE_WORD_COUNT]]
-    return found
-
-
 def build(data_folder, out, offline, root=None, quiet=False):
     """Write the Ousiome pages and the Telegnomics main page into out."""
     root = root or archetypome.ROOT
@@ -1113,7 +1090,6 @@ def build(data_folder, out, offline, root=None, quiet=False):
         "alphabetical_next": alphabetical_next,
     }
     context["axes"] = axis_records(context)
-    context["pole_words"] = pole_words(context)
     ring = compass_order(context)
     structure_names = [framework["dimensions"][2]["negative"]["name"], framework["dimensions"][2]["positive"]["name"]]
     direction_order = list(ring) + [pole_code[name] for name in structure_names]

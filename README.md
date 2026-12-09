@@ -215,6 +215,9 @@ How it is put together:
   Fool's and the Hero's, safe and dangerous the Angel's and the Demon's,
   structured and unstructured the Traditionalist's and the Adventurer's. A
   compass diagonal is one capsule segment blending its two poles' colours.
+- The poles carry their names alone. The Ousiome has no complex semantic
+  differentials (the Archetypome's slash-joined descriptor words): none
+  have been defined for the word axes.
 - "Closest in essential meaning" (synousionyms) are a word's nearest
   neighbours in power-danger-structure space; "opposite" (antousionyms) are
   the words nearest its mirror image through the centre. Percentiles compare
