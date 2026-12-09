@@ -1,0 +1,923 @@
+{
+ "sources": {
+  "gygax1976text": {
+   "differentials": [
+    {
+     "axis": "LAW_CHAOS",
+     "law_good": "Law",
+     "chaos_evil": "Chaos",
+     "mean": [
+      0.241,
+      -0.039,
+      -0.97
+     ],
+     "judges": {
+      "chatgpt": [
+       0.148,
+       0.098,
+       -0.984
+      ],
+      "claude": [
+       0.262,
+       -0.143,
+       -0.954
+      ],
+      "gemini": [
+       0.308,
+       -0.07,
+       -0.949
+      ]
+     },
+     "plane_angle": 2.3,
+     "hero_share": 0.058,
+     "min_pairwise_cos": 0.964,
+     "judge_angles": {
+      "chatgpt": 174.3,
+      "claude": 8.5,
+      "gemini": 4.2
+     },
+     "without_judge_angles": {
+      "chatgpt": 6.4,
+      "claude": 179.2,
+      "gemini": 1.3
+     },
+     "status": "description"
+    },
+    {
+     "axis": "GOOD_EVIL",
+     "law_good": "Good",
+     "chaos_evil": "Evil",
+     "mean": [
+      0.074,
+      -0.994,
+      -0.083
+     ],
+     "judges": {
+      "chatgpt": [
+       0.025,
+       -0.999,
+       -0.025
+      ],
+      "claude": [
+       0.123,
+       -0.985,
+       -0.123
+      ],
+      "gemini": [
+       0.074,
+       -0.992,
+       -0.099
+      ]
+     },
+     "plane_angle": 85.3,
+     "hero_share": 0.005,
+     "min_pairwise_cos": 0.99,
+     "judge_angles": {
+      "chatgpt": 88.6,
+      "claude": 82.9,
+      "gemini": 84.3
+     },
+     "without_judge_angles": {
+      "chatgpt": 83.6,
+      "claude": 86.4,
+      "gemini": 85.7
+     },
+     "status": "description"
+    }
+   ],
+   "poles": [
+    {
+     "name": "Law",
+     "axis": "LAW_CHAOS",
+     "mean": [
+      0.226,
+      0.034,
+      -0.973
+     ],
+     "judges": {
+      "chatgpt": [
+       0.098,
+       0.195,
+       -0.976
+      ],
+      "claude": [
+       0.286,
+       -0.095,
+       -0.953
+      ],
+      "gemini": [
+       0.287,
+       0.0,
+       -0.958
+      ]
+     }
+    },
+    {
+     "name": "Chaos",
+     "axis": "LAW_CHAOS",
+     "mean": [
+      -0.255,
+      0.111,
+      0.961
+     ],
+     "judges": {
+      "chatgpt": [
+       -0.196,
+       0.0,
+       0.981
+      ],
+      "claude": [
+       -0.238,
+       0.19,
+       0.952
+      ],
+      "gemini": [
+       -0.327,
+       0.14,
+       0.935
+      ]
+     }
+    },
+    {
+     "name": "Good",
+     "axis": "GOOD_EVIL",
+     "mean": [
+      0.099,
+      -0.993,
+      -0.066
+     ],
+     "judges": {
+      "chatgpt": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "claude": [
+       0.148,
+       -0.984,
+       -0.098
+      ],
+      "gemini": [
+       0.148,
+       -0.984,
+       -0.098
+      ]
+     }
+    },
+    {
+     "name": "Evil",
+     "axis": "GOOD_EVIL",
+     "mean": [
+      -0.05,
+      0.994,
+      0.099
+     ],
+     "judges": {
+      "chatgpt": [
+       -0.05,
+       0.998,
+       0.05
+      ],
+      "claude": [
+       -0.098,
+       0.984,
+       0.148
+      ],
+      "gemini": [
+       0.0,
+       0.995,
+       0.1
+      ]
+     }
+    }
+   ]
+  },
+  "phb3e2000": {
+   "differentials": [
+    {
+     "axis": "LAW_CHAOS",
+     "law_good": "Law",
+     "chaos_evil": "Chaos",
+     "mean": [
+      -0.009,
+      -0.194,
+      -0.981
+     ],
+     "judges": {
+      "chatgpt": [
+       -0.098,
+       -0.073,
+       -0.993
+      ],
+      "claude": [
+       0.022,
+       -0.242,
+       -0.97
+      ],
+      "gemini": [
+       0.048,
+       -0.265,
+       -0.963
+      ]
+     },
+     "plane_angle": 11.2,
+     "hero_share": 0.0,
+     "min_pairwise_cos": 0.971,
+     "judge_angles": {
+      "chatgpt": 4.2,
+      "claude": 14.0,
+      "gemini": 15.4
+     },
+     "without_judge_angles": {
+      "chatgpt": 14.7,
+      "claude": 9.8,
+      "gemini": 9.1
+     },
+     "status": "description"
+    },
+    {
+     "axis": "GOOD_EVIL",
+     "law_good": "Good",
+     "chaos_evil": "Evil",
+     "mean": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "judges": {
+      "chatgpt": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "claude": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "gemini": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "plane_angle": 90.0,
+     "hero_share": 0.0,
+     "min_pairwise_cos": 1.0,
+     "judge_angles": {
+      "chatgpt": 90.0,
+      "claude": 90.0,
+      "gemini": 90.0
+     },
+     "without_judge_angles": {
+      "chatgpt": 90.0,
+      "claude": 90.0,
+      "gemini": 90.0
+     },
+     "status": "description"
+    }
+   ],
+   "poles": [
+    {
+     "name": "Law",
+     "axis": "LAW_CHAOS",
+     "mean": [
+      -0.017,
+      -0.227,
+      -0.974
+     ],
+     "judges": {
+      "chatgpt": [
+       -0.194,
+       -0.146,
+       -0.97
+      ],
+      "claude": [
+       0.142,
+       -0.284,
+       -0.948
+      ],
+      "gemini": [
+       0.0,
+       -0.243,
+       -0.97
+      ]
+     }
+    },
+    {
+     "name": "Chaos",
+     "axis": "LAW_CHAOS",
+     "mean": [
+      0.001,
+      0.162,
+      0.987
+     ],
+     "judges": {
+      "chatgpt": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "claude": [
+       0.098,
+       0.195,
+       0.976
+      ],
+      "gemini": [
+       -0.095,
+       0.286,
+       0.953
+      ]
+     }
+    },
+    {
+     "name": "Good",
+     "axis": "GOOD_EVIL",
+     "mean": [
+      0.066,
+      -0.998,
+      0.0
+     ],
+     "judges": {
+      "chatgpt": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "claude": [
+       0.196,
+       -0.981,
+       0.0
+      ],
+      "gemini": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     }
+    },
+    {
+     "name": "Evil",
+     "axis": "GOOD_EVIL",
+     "mean": [
+      0.066,
+      0.998,
+      0.0
+     ],
+     "judges": {
+      "chatgpt": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "claude": [
+       0.196,
+       0.981,
+       0.0
+      ],
+      "gemini": [
+       0.0,
+       1.0,
+       0.0
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "gygax_pairs": [
+  {
+   "axis": "LAW_CHAOS",
+   "law_good": "Methodical",
+   "chaos_evil": "Unmethodical",
+   "mean": [
+    0.446,
+    -0.014,
+    -0.895
+   ],
+   "judges": {
+    "chatgpt": [
+     0.196,
+     0.0,
+     -0.981
+    ],
+    "claude": [
+     0.545,
+     -0.042,
+     -0.838
+    ],
+    "gemini": [
+     0.573,
+     0.0,
+     -0.819
+    ]
+   },
+   "plane_angle": 0.9,
+   "hero_share": 0.199,
+   "min_pairwise_cos": 0.916,
+   "judge_angles": {
+    "chatgpt": 0.0,
+    "claude": 2.9,
+    "gemini": 0.0
+   },
+   "without_judge_angles": {
+    "chatgpt": 1.4,
+    "claude": 0.0,
+    "gemini": 1.3
+   },
+   "status": "as printed"
+  },
+  {
+   "axis": "LAW_CHAOS",
+   "law_good": "Prescribed Rules",
+   "chaos_evil": "Lawless",
+   "mean": [
+    0.015,
+    -0.317,
+    -0.948
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "claude": [
+     0.043,
+     -0.514,
+     -0.857
+    ],
+    "gemini": [
+     0.0,
+     -0.41,
+     -0.912
+    ]
+   },
+   "plane_angle": 18.5,
+   "hero_share": 0.0,
+   "min_pairwise_cos": 0.857,
+   "judge_angles": {
+    "chatgpt": 0.0,
+    "claude": 31.0,
+    "gemini": 24.2
+   },
+   "without_judge_angles": {
+    "chatgpt": 27.6,
+    "claude": 12.1,
+    "gemini": 15.5
+   },
+   "status": "as printed"
+  },
+  {
+   "axis": "LAW_CHAOS",
+   "law_good": "Order",
+   "chaos_evil": "Anarchy",
+   "mean": [
+    0.17,
+    -0.217,
+    -0.961
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "claude": [
+     0.268,
+     -0.358,
+     -0.894
+    ],
+    "gemini": [
+     0.233,
+     -0.279,
+     -0.931
+    ]
+   },
+   "plane_angle": 12.7,
+   "hero_share": 0.029,
+   "min_pairwise_cos": 0.894,
+   "judge_angles": {
+    "chatgpt": 0.0,
+    "claude": 21.8,
+    "gemini": 16.7
+   },
+   "without_judge_angles": {
+    "chatgpt": 19.2,
+    "claude": 8.2,
+    "gemini": 10.7
+   },
+   "status": "as printed"
+  },
+  {
+   "axis": "LAW_CHAOS",
+   "law_good": "Predictable",
+   "chaos_evil": "Unpredictable",
+   "mean": [
+    0.0,
+    -0.083,
+    -0.997
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "claude": [
+     0.0,
+     -0.148,
+     -0.989
+    ],
+    "gemini": [
+     0.0,
+     -0.1,
+     -0.995
+    ]
+   },
+   "plane_angle": 4.7,
+   "hero_share": 0.0,
+   "min_pairwise_cos": 0.989,
+   "judge_angles": {
+    "chatgpt": 0.0,
+    "claude": 8.5,
+    "gemini": 5.7
+   },
+   "without_judge_angles": {
+    "chatgpt": 7.1,
+    "claude": 2.9,
+    "gemini": 4.3
+   },
+   "status": "re-paired"
+  },
+  {
+   "axis": "LAW_CHAOS",
+   "law_good": "Regularity",
+   "chaos_evil": "Irregular",
+   "mean": [
+    0.163,
+    -0.032,
+    -0.986
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "claude": [
+     0.241,
+     -0.097,
+     -0.966
+    ],
+    "gemini": [
+     0.243,
+     0.0,
+     -0.97
+    ]
+   },
+   "plane_angle": 1.9,
+   "hero_share": 0.026,
+   "min_pairwise_cos": 0.966,
+   "judge_angles": {
+    "chatgpt": 0.0,
+    "claude": 5.7,
+    "gemini": 0.0
+   },
+   "without_judge_angles": {
+    "chatgpt": 2.9,
+    "claude": 0.0,
+    "gemini": 2.8
+   },
+   "status": "re-paired"
+  },
+  {
+   "axis": "LAW_CHAOS",
+   "law_good": "Regulation",
+   "chaos_evil": "Unrestrained",
+   "mean": [
+    0.093,
+    -0.262,
+    -0.96
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "claude": [
+     0.133,
+     -0.443,
+     -0.886
+    ],
+    "gemini": [
+     0.14,
+     -0.327,
+     -0.935
+    ]
+   },
+   "plane_angle": 15.3,
+   "hero_share": 0.009,
+   "min_pairwise_cos": 0.886,
+   "judge_angles": {
+    "chatgpt": 0.0,
+    "claude": 26.6,
+    "gemini": 19.3
+   },
+   "without_judge_angles": {
+    "chatgpt": 22.9,
+    "claude": 9.6,
+    "gemini": 13.2
+   },
+   "status": "re-paired"
+  },
+  {
+   "axis": "LAW_CHAOS",
+   "law_good": "Propriety",
+   "chaos_evil": "Unruly",
+   "mean": [
+    0.028,
+    -0.439,
+    -0.898
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     -0.243,
+     -0.97
+    ],
+    "claude": [
+     0.084,
+     -0.543,
+     -0.836
+    ],
+    "gemini": [
+     0.0,
+     -0.514,
+     -0.857
+    ]
+   },
+   "plane_angle": 26.0,
+   "hero_share": 0.001,
+   "min_pairwise_cos": 0.942,
+   "judge_angles": {
+    "chatgpt": 14.0,
+    "claude": 33.0,
+    "gemini": 31.0
+   },
+   "without_judge_angles": {
+    "chatgpt": 32.0,
+    "claude": 22.5,
+    "gemini": 23.5
+   },
+   "status": "re-paired"
+  },
+  {
+   "axis": "LAW_CHAOS",
+   "law_good": "Uniform",
+   "chaos_evil": "Random",
+   "mean": [
+    0.066,
+    -0.016,
+    -0.998
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "claude": [
+     0.196,
+     -0.049,
+     -0.979
+    ],
+    "gemini": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   },
+   "plane_angle": 0.9,
+   "hero_share": 0.004,
+   "min_pairwise_cos": 0.979,
+   "judge_angles": {
+    "chatgpt": 0.0,
+    "claude": 2.9,
+    "gemini": 0.0
+   },
+   "without_judge_angles": {
+    "chatgpt": 1.4,
+    "claude": 0.0,
+    "gemini": 1.4
+   },
+   "status": "re-paired"
+  },
+  {
+   "axis": "GOOD_EVIL",
+   "law_good": "Honest",
+   "chaos_evil": "Dishonest",
+   "mean": [
+    0.032,
+    -0.989,
+    -0.147
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "claude": [
+     0.097,
+     -0.966,
+     -0.241
+    ],
+    "gemini": [
+     0.0,
+     -0.981,
+     -0.196
+    ]
+   },
+   "plane_angle": 81.6,
+   "hero_share": 0.001,
+   "min_pairwise_cos": 0.966,
+   "judge_angles": {
+    "chatgpt": 90.0,
+    "claude": 76.0,
+    "gemini": 78.7
+   },
+   "without_judge_angles": {
+    "chatgpt": 77.3,
+    "claude": 84.3,
+    "gemini": 83.0
+   },
+   "status": "as printed"
+  },
+  {
+   "axis": "GOOD_EVIL",
+   "law_good": "Pure",
+   "chaos_evil": "Corrupt",
+   "mean": [
+    -0.033,
+    -0.998,
+    -0.049
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "claude": [
+     -0.098,
+     -0.984,
+     -0.148
+    ],
+    "gemini": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "plane_angle": 87.2,
+   "hero_share": 0.001,
+   "min_pairwise_cos": 0.984,
+   "judge_angles": {
+    "chatgpt": 90.0,
+    "claude": 81.5,
+    "gemini": 90.0
+   },
+   "without_judge_angles": {
+    "chatgpt": 85.7,
+    "claude": 90.0,
+    "gemini": 85.7
+   },
+   "status": "as printed"
+  },
+  {
+   "axis": "GOOD_EVIL",
+   "law_good": "Harmless",
+   "chaos_evil": "Injurious",
+   "mean": [
+    -0.278,
+    -0.96,
+    -0.015
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "claude": [
+     -0.447,
+     -0.894,
+     -0.045
+    ],
+    "gemini": [
+     -0.371,
+     -0.928,
+     0.0
+    ]
+   },
+   "plane_angle": 89.1,
+   "hero_share": 0.078,
+   "min_pairwise_cos": 0.894,
+   "judge_angles": {
+    "chatgpt": 90.0,
+    "claude": 87.1,
+    "gemini": 90.0
+   },
+   "without_judge_angles": {
+    "chatgpt": 88.6,
+    "claude": 90.0,
+    "gemini": 88.6
+   },
+   "status": "re-paired"
+  },
+  {
+   "axis": "GOOD_EVIL",
+   "law_good": "Friendly",
+   "chaos_evil": "Unpleasant",
+   "mean": [
+    0.016,
+    -0.984,
+    0.178
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "claude": [
+     0.048,
+     -0.957,
+     0.287
+    ],
+    "gemini": [
+     0.0,
+     -0.97,
+     0.243
+    ]
+   },
+   "plane_angle": 100.3,
+   "hero_share": 0.0,
+   "min_pairwise_cos": 0.957,
+   "judge_angles": {
+    "chatgpt": 90.0,
+    "claude": 106.7,
+    "gemini": 104.0
+   },
+   "without_judge_angles": {
+    "chatgpt": 105.4,
+    "claude": 97.0,
+    "gemini": 98.3
+   },
+   "status": "re-paired"
+  },
+  {
+   "axis": "GOOD_EVIL",
+   "law_good": "Kind",
+   "chaos_evil": "Wicked",
+   "mean": [
+    0.0,
+    -0.998,
+    -0.066
+   ],
+   "judges": {
+    "chatgpt": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "claude": [
+     0.0,
+     -0.981,
+     -0.196
+    ],
+    "gemini": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   },
+   "plane_angle": 86.2,
+   "hero_share": 0.0,
+   "min_pairwise_cos": 0.981,
+   "judge_angles": {
+    "chatgpt": 90.0,
+    "claude": 78.7,
+    "gemini": 90.0
+   },
+   "without_judge_angles": {
+    "chatgpt": 84.3,
+    "claude": 90.0,
+    "gemini": 84.3
+   },
+   "status": "re-paired"
+  }
+ ]
+}

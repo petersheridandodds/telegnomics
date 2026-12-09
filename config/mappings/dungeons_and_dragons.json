@@ -1,0 +1,46 @@
+{
+  "note": "Hand-written settings for the Dungeons & Dragons mapping pages (build/build_mappings.py). The judges' numbers are in dungeons_and_dragons_results.json, made by build/import_dnd_results.py from the paper's tables.",
+  "slug": "dungeons-and-dragons",
+  "title": "Dungeons & Dragons",
+  "run_date": "2026-12-01",
+  "judges": [
+    {"key": "chatgpt", "name": "ChatGPT Astra 6 (High)", "short": "ChatGPT", "symbol": "circle"},
+    {"key": "claude", "name": "Claude Fable 5.2 (High)", "short": "Claude", "symbol": "triangle"},
+    {"key": "gemini", "name": "Gemini 4 Neon (High)", "short": "Gemini", "symbol": "square"}
+  ],
+  "differentials": {
+    "LAW_CHAOS": {"name": "Law-Chaos", "first": "Law", "second": "Chaos", "law_good_first": true},
+    "GOOD_EVIL": {"name": "Evil-Good", "first": "Evil", "second": "Good", "law_good_first": false}
+  },
+  "sources": [
+    {
+      "key": "gygax1976text",
+      "title": "Gygax, 1976",
+      "long_title": "Gary Gygax, “The meaning of Law and Chaos in Dungeons & Dragons and their relationships to Good and Evil,” The Strategic Review 2(1), February 1976, pp. 3–5",
+      "what": "the essay’s four poles, each a list of words and a few sentences",
+      "words": {
+        "Law": ["Reliability", "Propriety", "Principled", "Righteous", "Regularity", "Regulation", "Methodical", "Uniform", "Predictable", "Prescribed Rules", "Order"],
+        "Chaos": ["Unruly", "Confusion", "Turmoil", "Unrestrained", "Random", "Irregular", "Unmethodical", "Unpredictable", "Disordered", "Lawless", "Anarchy"],
+        "Good": ["Harmless", "Friendly", "Kind", "Honest", "Sincere", "Helpful", "Beneficial", "Pure"],
+        "Evil": ["Unfit", "Mischievous", "Unpleasant", "Dishonest", "Bad", "Injurious", "Wicked", "Corrupt"]
+      }
+    },
+    {
+      "key": "phb3e2000",
+      "title": "Player’s Handbook, 3e, 2000",
+      "long_title": "Jonathan Tweet, Monte Cook, and Skip Williams, Dungeons & Dragons Player’s Handbook, 3rd edition, Wizards of the Coast, 2000",
+      "what": "the handbook’s four paragraphs saying what Good, Evil, Law, and Chaos imply"
+    }
+  ],
+  "chart": {
+    "lawful good": [-1, -1], "neutral good": [0, -1], "chaotic good": [1, -1],
+    "lawful neutral": [-1, 0], "neutral": [0, 0], "chaotic neutral": [1, 0],
+    "lawful evil": [-1, 1], "neutral evil": [0, 1], "chaotic evil": [1, 1]
+  },
+  "coming": [
+    {"title": "Cipolla’s laws of human stupidity", "text": "Four kinds of people on two axes, matched to power and goodness."},
+    {"title": "Myers-Briggs", "text": "The sixteen types, from their descriptions alone."},
+    {"title": "The Big Five", "text": "Openness, conscientiousness, extraversion, agreeableness, and neuroticism."},
+    {"title": "HEXACO", "text": "Six factors of personality."}
+  ]
+}
