@@ -33,7 +33,7 @@ if HERE not in sys.path:
 import build_site as archetypome
 import site_shell
 
-MAPPINGS_BUILD_VERSION = "002"
+MAPPINGS_BUILD_VERSION = "003"
 ARCHETYPOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/archetypome/"
 OUSIOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/ousiome/"
 
@@ -406,13 +406,16 @@ def render(page, kind, depth, context, shell):
         linker.asset("site.css"), linker.asset("telegnomics.css"), linker.asset("mappings.css"))
     names = ["site.js"] + built.get("scripts", []) + ["mappings.js"]
     body_assets = "\n".join('<script src="{}"></script>'.format(linker.asset(name)) for name in names)
-    nav = site_shell.nav_html([
+    # The D&D pages' section links belong to the D&D pages; the Mappings main
+    # page, a list of mappings, has none.
+    links = [] if home else [
         ("Mappings", linker.home()),
         ("D&D story", linker.mapping()),
         ("Sources", linker.mapping("sources")),
         ("Gygax's pairs", linker.mapping("gygax-pairs")),
         ("Method", linker.mapping("method")),
-    ])
+    ]
+    nav = site_shell.nav_html(links)
     values = {
         "title": escape(built["title"] + ("" if home else " · Mappings")),
         "description": escape(built["description"]),
