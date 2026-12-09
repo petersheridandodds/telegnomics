@@ -590,6 +590,9 @@
         if (across.diagonal) {
           text += "This is the power-danger plane turned by 45°. ";
         }
+        if (axesOverPlane) {
+          text += "The grey lines are valence, arousal, and dominance, laid over the plane. ";
+        }
         text += words + "; the alternating wedges are the eight directions of the compass; each number is a word’s distance from the centre in this plane. Drag to turn the space in three dimensions.";
       } else if (axisSet === originalAxes) {
         text = "The three lines are valence, arousal, and dominance, the scores the words were given. " + words + "; each number is a word’s distance from the centre in this view. Drag to turn the space yourself.";
@@ -648,6 +651,7 @@
       if (plane) {
         storyTitle = null;
         axisSet = ownAxes;
+        axesOverPlane = false;
         glideTo(plane, 800);
       }
     });
@@ -960,6 +964,8 @@
       };
     }) : [];
     var axisSet = ownAxes;
+    // In the emergence story, the lines of the original scores can be laid over a plane and its ring.
+    var axesOverPlane = false;
 
     function drawAxes() {
       axisParts = [];
@@ -1117,7 +1123,7 @@
       }
       memberDots = [];
       axisParts = [];
-      if (turning || !settled) {
+      if (turning || !settled || axesOverPlane) {
         drawAxes();
       }
       make("line", { x1: half - 14, y1: half, x2: half + 14, y2: half, class: "og-cross" }, svg);
@@ -1348,6 +1354,7 @@
         }
         drag.turning = true;
         storyTitle = null;
+        axesOverPlane = false;
         try {
           plot.setPointerCapture(drag.id);
         } catch (error) {
@@ -1418,6 +1425,7 @@
       }
       event.preventDefault();
       storyTitle = null;
+      axesOverPlane = false;
       startTurning();
       view = turned(rotation, view);
       stopTurning();
@@ -1703,6 +1711,7 @@
         });
         storyTitle = step.title;
         axisSet = step.view.axes === "original" ? originalAxes : ownAxes;
+        axesOverPlane = Boolean(step.view.plane) && step.view.axes === "original";
         try {
           var address = new URL(window.location.href);
           if (number === 1) {

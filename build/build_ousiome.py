@@ -42,7 +42,7 @@ import build_site as archetypome
 import ousiome_data
 import site_shell
 
-OUSIOME_BUILD_VERSION = "005"
+OUSIOME_BUILD_VERSION = "006"
 TOP_COUNT = 20
 MORE_COUNT = 100
 LANDMARK_SECTORS = 16
@@ -850,6 +850,10 @@ def emergence_page(context):
     directions = [[float(value) for value in rotation[:, position]] for position in range(3)]
     count = "{:,}".format(computed["count"])
 
+    examples = [context["data"]["words"].index(word) for word in ("homicide", "great surprise")]
+    example_original = [context["data"]["original"][index][1] for index in examples]
+    example_danger = [context["data"]["components"][index][1] for index in examples]
+
     def pair_view(first, second):
         return {"across": directions[first], "up": directions[second], "axes": "original"}
 
@@ -901,6 +905,20 @@ def emergence_page(context):
                 "Goodness and aggression, power and danger: four axes of one plane, each the sum or difference of its neighbours. The strongest words now sit on the axes: success at powerful, murderer at dangerous.",
             ],
             "numbers": "Share of variance: power {}%, danger {}%. Correlation of power and danger {}.".format(number(power), number(danger), signed(computed["correlation_power_danger"], 2)),
+        },
+        {
+            "heading": "What the three scores missed: danger",
+            "title": "Power vs danger, with the old lines",
+            "view": {"plane": "1-2", "axes": "original"},
+            "text": [
+                "Lay the three old lines back over this plane. None of them runs from safe to dangerous. Danger sits between two of them: it is low valence and high arousal together, in nearly equal parts.",
+                "So valence, arousal, and dominance had no place for danger and safety. Part of danger was read as arousal: dangerous as high energy, safe as low energy. But arousal is a blend of danger with power and with lack of structure. Homicide and great surprise score almost the same for arousal; one is among the most dangerous words, the other is not dangerous at all.",
+            ],
+            "numbers": "Danger = {} valence {} arousal {} dominance. Arousal = {} power {} danger {} structure. Arousal scores: homicide {}, great surprise {}; danger: {} and {}.".format(
+                signed(rotation[1, 0], 2), signed(rotation[1, 1], 2), signed(rotation[1, 2], 2),
+                signed(rotation[0, 1], 2), signed(rotation[1, 1], 2), signed(rotation[2, 1], 2),
+                signed(100 * example_original[0], 0), signed(100 * example_original[1], 0), signed(example_danger[0], 0), signed(example_danger[1], 0),
+            ),
         },
         {
             "heading": "And the third dimension is structure",

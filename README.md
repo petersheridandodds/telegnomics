@@ -238,11 +238,12 @@ How it is put together:
   rotation as a quaternion. On a touch screen an up-or-down swipe still
   scrolls the page; a drag that starts sideways turns the space.
 - The emergence page is a story told by scrolling: one ousiogram stays in
-  view while six steps scroll past, and each step turns the same cloud of
+  view while seven steps scroll past, and each step turns the same cloud of
   words to a new view. It starts in valence, arousal, and dominance, whose
   correlations show as a cloud stretched off its axes, turns to goodness and
   aggression (the singular value decomposition), then by 45° to power and
-  danger, and ends edge on to show structure. The original scores are the
+  danger, lays the old lines back over that plane to show that none of them
+  runs from safe to dangerous, and ends edge on to show structure. The original scores are the
   same cloud seen from another angle, because power, danger, and structure
   are a rotation of them. The steps and their numbers are in
   `emergence_page` in `build_ousiome.py`; it needs `VAD_GAS_PDSdata.txt`.
