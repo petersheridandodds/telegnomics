@@ -18,10 +18,6 @@ in config/mappings/ (see build/import_dnd_results.py).
 The page shell, stylesheet, and script are the Archetypome's (templates/page.html,
 site.css, site.js); the Mappings add mappings.css and mappings.js.
 
-Work in progress (build 001): the pages build and carry their text and tables,
-but mappings.js (the turning view and the compasses) and mappings.css are not
-written yet, the Telegnomics main page does not list the Mappings yet, and
-build/build_site.py does not call this build yet.
 """
 import argparse
 import datetime
@@ -37,7 +33,7 @@ if HERE not in sys.path:
 import build_site as archetypome
 import site_shell
 
-MAPPINGS_BUILD_VERSION = "001"
+MAPPINGS_BUILD_VERSION = "002"
 ARCHETYPOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/archetypome/"
 OUSIOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/ousiome/"
 

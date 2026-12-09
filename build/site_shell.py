@@ -90,6 +90,12 @@ PARTS = [
         "chip": "Archetypome",
         "text": "Characters. Where fictional characters sit in a space of archetypes with six dimensions.",
     },
+    {
+        "folder": "mappings",
+        "title": "Mappings",
+        "chip": "Mappings",
+        "text": "Frameworks. Other ways of sorting people and characters, mapped into the Ousiome and the Archetypome, Dungeons & Dragons first.",
+    },
 ]
 COMING = [
     {

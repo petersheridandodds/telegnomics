@@ -1954,9 +1954,11 @@ def main():
     if arguments.ousiome_data:
         import build_ousiome
         build_ousiome.build(arguments.ousiome_data, out, arguments.offline)
-    else:
-        import site_shell
-        site_shell.main_page(out, shell, read_text("templates", "assets", "telegnomics.css"), arguments.offline, context["version_line"], {})
+    # The Mappings need no data folder (their numbers are in config/mappings/),
+    # so they are always built. They go last and write the main page, which
+    # then lists every part that is in the folder.
+    import build_mappings
+    build_mappings.build(out, arguments.offline)
 
 
 if __name__ == "__main__":

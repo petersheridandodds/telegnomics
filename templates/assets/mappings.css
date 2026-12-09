@@ -1,2 +1,117 @@
 /* Mappings: additions to site.css for the Mappings pages (build/build_mappings.py).
-   Work in progress: the turning view and the compasses are still to be styled. */
+   Changes no Archetypome or Ousiome page: everything here is under the Mappings'
+   own classes. */
+
+:root {
+  --dnd-law: #3a3950;
+  --dnd-good: #b3162a;
+  --judge-chatgpt: #33367d;
+  --judge-claude: #b32121;
+  --judge-gemini: #3f6a78;
+  --dnd-cone-a: #faf7ee;
+  --dnd-cone-b: #f0ebdc;
+  --dnd-band: #e9e6f2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --dnd-law: #d9d7ea;
+    --dnd-good: #ff6b6b;
+    --judge-chatgpt: #a3a8ff;
+    --judge-claude: #ff8a7a;
+    --judge-gemini: #7fc4d6;
+    --dnd-cone-a: #1c1c3d;
+    --dnd-cone-b: #24244a;
+    --dnd-band: #2a2950;
+  }
+}
+:root[data-theme="dark"] {
+  --dnd-law: #d9d7ea;
+  --dnd-good: #ff6b6b;
+  --judge-chatgpt: #a3a8ff;
+  --judge-claude: #ff8a7a;
+  --judge-gemini: #7fc4d6;
+  --dnd-cone-a: #1c1c3d;
+  --dnd-cone-b: #24244a;
+  --dnd-band: #2a2950;
+}
+
+/* judges: one colour and symbol each */
+.dnd-mark.j-chatgpt, .dnd-marker.j-chatgpt { fill: var(--judge-chatgpt); }
+.dnd-mark.j-claude, .dnd-marker.j-claude { fill: var(--judge-claude); }
+.dnd-mark.j-gemini, .dnd-marker.j-gemini { fill: var(--judge-gemini); }
+.dnd-symbols { position: absolute; width: 0; height: 0; }
+.dnd-judges { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 14px; color: var(--muted); margin: 10px 0; }
+.dnd-judge { display: inline-flex; gap: 6px; align-items: center; }
+.dnd-marker { width: 12px; height: 12px; }
+
+/* the story: the turning view stays in place while the steps scroll past */
+.oo-story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 44px; align-items: start; }
+.oo-story-plot { position: sticky; top: 0; z-index: 5; background: var(--ground); padding: 8px 0 4px; }
+.oo-step { min-height: 62vh; display: grid; align-content: center; gap: 8px; max-width: 46ch; opacity: 0.35; transition: opacity 0.3s ease-out; cursor: pointer; }
+.oo-step.active, .oo-step-end { opacity: 1; cursor: auto; }
+.oo-step h2 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 5vw, 32px); line-height: 1.1; letter-spacing: -0.01em; margin: 0; }
+.oo-step p { margin: 0; font-size: 17px; line-height: 1.45; }
+.oo-step-end { min-height: 30vh; }
+@media (min-width: 900px) {
+  .oo-story { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .oo-story-plot { top: 12px; padding: 0; }
+  .oo-step { min-height: 78vh; }
+}
+.dnd-turn { width: min(100%, 50vh); margin: 0 auto; }
+@media (min-width: 900px) {
+  .dnd-turn { width: min(100%, 76vh); }
+}
+#dnd-turn-svg { display: block; width: 100%; height: auto; }
+.dnd-turn .dnd-judges { justify-content: center; margin: 4px 0 0; font-size: 13px; }
+@media (max-width: 899px) {
+  .dnd-turn .dnd-judges { display: none; }
+}
+.dnd-turn-head { display: flex; justify-content: center; margin-bottom: 6px; }
+.dnd-source-toggle { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.dnd-source-toggle button { font: inherit; font-size: 14px; padding: 5px 12px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.dnd-source-toggle button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+
+.dnd-disc { fill: var(--tint); }
+.dnd-cage { fill: none; stroke: var(--rule); stroke-width: 0.8; }
+.dnd-drop { stroke: var(--muted); stroke-width: 0.9; stroke-dasharray: 3 3; }
+.dnd-axis-name { font-family: var(--display); font-weight: 600; }
+.dnd-chart-name { font-family: var(--display); font-style: italic; fill: var(--ink); }
+.dnd-pole-word { font-family: var(--display); font-weight: 700; }
+
+/* compasses */
+.dnd-cone-a { fill: var(--dnd-cone-a); }
+.dnd-cone-b { fill: var(--dnd-cone-b); }
+.dnd-cross { stroke: var(--rule); stroke-width: 0.8; }
+.dnd-band { fill: var(--dnd-band); stroke: var(--surface); stroke-width: 1; }
+.dnd-band.cardinal { fill: color-mix(in srgb, var(--band, var(--dnd-band)) 30%, var(--dnd-band)); }
+.dnd-ring-text { font-family: var(--display); font-weight: 600; fill: var(--ink); }
+.dnd-ousiome-text { font-family: var(--body); fill: var(--muted); }
+.dnd-end-word { font-family: var(--display); font-weight: 700; }
+
+.dnd-figure { margin: 0; }
+.dnd-figure-title { font-family: var(--display); font-weight: 700; font-size: 20px; display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+.dnd-figure-title .letter { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; font-size: 0.8em; border: 1px solid var(--ink); background: var(--tint); }
+.dnd-compass { width: 100%; }
+.dnd-compass svg { display: block; width: 100%; height: auto; }
+.dnd-pair-of-compasses { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.dnd-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.dnd-grid .dnd-figure-title { font-size: 15px; }
+.dnd-group { font-family: var(--display); font-size: clamp(22px, 4vw, 28px); margin: 18px 0 8px; padding-top: 12px; border-top: 1px dotted var(--muted); }
+
+/* prose and tables */
+.dnd-prose { max-width: 68ch; font-size: 17px; line-height: 1.5; }
+.dnd-method h2 { font-family: var(--display); font-size: 22px; margin: 22px 0 4px; }
+.dnd-method p { margin: 0; }
+.dnd-source { margin-top: 18px; }
+.dnd-table-wrap { overflow-x: auto; }
+.dnd-table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.dnd-table th, .dnd-table td { padding: 5px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.dnd-table th:first-child, .dnd-table td:first-child { text-align: left; }
+.dnd-table th { font-weight: 600; color: var(--muted); }
+.dnd-words { display: grid; gap: 8px 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin: 14px 0 6px; font-size: 15px; }
+.dnd-words b { font-family: var(--display); display: block; }
+.dnd-words span { color: var(--muted); }
+
+/* Mappings pages run in one column at every width */
+body[data-part="mappings"] .page { grid-template-columns: minmax(0, 1fr); }
+body[data-part="mappings"] .page > * { grid-column: 1 / -1; }

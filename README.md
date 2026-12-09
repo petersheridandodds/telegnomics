@@ -258,3 +258,58 @@ How it is put together:
 - The Ousiome has its own three-digit build number, `OUSIOME_BUILD_VERSION`,
   shown in the footer beside the site's `BUILD_VERSION`, so the two parts can
   be worked on at once without both changing the same line.
+
+## Mappings
+
+The third part of the site: other frameworks for people and characters,
+mapped into the Ousiome and the Archetypome. Dungeons & Dragons is first;
+Cipolla's laws of stupidity, Myers-Briggs, the Big Five, and HEXACO are listed
+as to come.
+
+The Mappings need no data folder. Their numbers are small and committed, in
+`config/mappings/`, so `build/build_site.py` always builds them, last, and
+their build writes the Telegnomics main page. To build them alone (they then
+link to the other parts on the web):
+
+    python3 build/build_mappings.py --out site-mappings
+
+Files:
+
+    build/build_mappings.py                         the pages; MAPPINGS_BUILD_VERSION
+    build/import_dnd_results.py                     the D&D paper's judge tables into config
+    config/mappings/dungeons_and_dragons.json       judges, sources, Gygax's word lists, what is to come
+    config/mappings/dungeons_and_dragons_results.json   the judges' vectors (made by the importer)
+    templates/assets/mappings.css                   additions to site.css; changes no other part's page
+    templates/assets/mappings.js                    the turning view and the compasses
+
+When the paper's judges are run again, refresh the numbers from its tables:
+
+    python3 build/import_dnd_results.py \
+        --pairs ~/work/stories/2026-09gygax-dimensions-to-traits/analysis/differential-matching-gygax/direct_route_pairs.csv \
+        --poles ~/work/stories/2026-09gygax-dimensions-to-traits/analysis/differential-matching-gygax/direct_route_poles.csv
+
+Addresses:
+
+    mappings/                                       one card per mapping
+    mappings/dungeons-and-dragons/                  the story, scrolled; ?step=4
+    mappings/dungeons-and-dragons/sources/          Gygax (1976) and the Player's Handbook (2000)
+    mappings/dungeons-and-dragons/gygax-pairs/      Gygax's 13 antonym pairs
+    mappings/dungeons-and-dragons/method/           how the judges were asked, and what is computed
+
+How it is put together:
+
+- Every vector is (hero, demon, adventurer), the components along archetype
+  dimensions 1 to 3. A differential points from its Chaos or Evil end to its
+  Law or Good end, and is drawn with both ends, since it has no direction.
+- The story's picture is MATLAB's `view(az, el)` of the three primary
+  dimensions, orthographic, then turned clockwise on the page by `roll`. Each
+  step (`data-state` on its section) gives the view, the source, and whether
+  the structure-danger plane's cones and the alignment chart's names show.
+  `view(90, 0)` looks along Fool-Hero; a further quarter turn puts Angel up and
+  Traditionalist left, the chart's layout: a turn, not a mirror image.
+- The compasses are the structure-danger plane in the chart's orientation, with
+  the archetypes in the ring and the Ousiome's safe, dangerous, structured,
+  and unstructured outside it. Segments are drawn at their length in the
+  plane, so a differential with a Hero component stops short of the ring.
+- Per-judge angles, and the mean angle with each judge left out, are in the
+  advanced view.
