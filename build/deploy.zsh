@@ -36,8 +36,21 @@ if [[ ! -f "$derived/robustness_001.csv" ]]; then
     python3 analysis/robustness.py --data "$data" --out "$derived/robustness_001.csv"
 fi
 
+# The Ousiome is built too when its word scores are on hand. Without them the
+# site would be deployed without the Ousiome, and rsync --delete would remove
+# the Ousiome from the server, so that needs TELEGNOMICS_WITHOUT_OUSIOME=1.
+ousiome_data="${TELEGNOMICS_OUSIOME_DATA:-data/ousiome}"
+ousiome_options=()
+if [[ -f "$ousiome_data/ousiometry_GPADS.txt" ]]; then
+    ousiome_options=(--ousiome-data "$ousiome_data")
+elif [[ "${TELEGNOMICS_WITHOUT_OUSIOME:-}" != "1" ]]; then
+    print -u2 "No Ousiome word scores at $ousiome_data/ousiometry_GPADS.txt."
+    print -u2 "Put them there, or set TELEGNOMICS_WITHOUT_OUSIOME=1 to deploy without the Ousiome."
+    exit 1
+fi
+
 rm -rf site
-python3 build/build_site.py --data "$data" --derived "$derived" --out site
+python3 build/build_site.py --data "$data" --derived "$derived" --out site "${ousiome_options[@]}"
 
 rsync_options=(--archive --verbose --compress --delete --exclude ".DS_Store")
 if [[ "${1:-}" == "--dry-run" ]]; then

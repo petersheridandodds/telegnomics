@@ -1802,6 +1802,7 @@ def main():
     parser.add_argument("--standalone", action="store_true", help="single self-contained character pages only")
     parser.add_argument("--only-character", action="append", default=[])
     parser.add_argument("--dimensions", type=int, default=None, help="number of essential dimension pages (default: all)")
+    parser.add_argument("--ousiome-data", default=None, help="folder with the Ousiome's word scores; builds the Ousiome too (build/build_ousiome.py)")
     arguments = parser.parse_args()
 
     data = load(arguments.data, arguments.derived)
@@ -1936,9 +1937,16 @@ def main():
             forward(["archetypome", "traits", trait["old_slug"], "index.html"], "traits", trait["slug"])
             forwarded += 1
     print("wrote", forwarded, "forwarding pages for corrected addresses")
-    redirect = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=archetypome/{0}"><title>Telegnomics</title></head><body><a href="archetypome/{0}">The Archetypome</a></body></html>\n'.format("index.html" if arguments.offline else "")
-    write_text(os.path.join(out, "index.html"), redirect)
     print("wrote", written, "pages to", out)
+    # The site root is the Telegnomics main page, linking to each part that
+    # was built (build/site_shell.py). With --ousiome-data, the Ousiome is
+    # built here too, and writes the main page itself.
+    if arguments.ousiome_data:
+        import build_ousiome
+        build_ousiome.build(arguments.ousiome_data, out, arguments.offline)
+    else:
+        import site_shell
+        site_shell.main_page(out, shell, read_text("templates", "assets", "telegnomics.css"), arguments.offline, context["version_line"], {})
 
 
 if __name__ == "__main__":

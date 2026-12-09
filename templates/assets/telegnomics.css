@@ -1,0 +1,7 @@
+/* Telegnomics main page: the cards for the parts of the site. */
+.main-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.main-cards a, .main-cards .card-coming { padding: 22px; }
+.main-cards b { font-size: 28px; }
+.main-cards span { font-size: 16px; line-height: 1.4; }
+.cards .card-coming { display: grid; gap: 6px; border-radius: 16px; border: 1px dashed var(--rule); color: var(--muted); }
+.cards .card-coming b { font-family: var(--display); }

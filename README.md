@@ -150,3 +150,85 @@ index filters.
 - Dimensions 12 to 464 have no hand-written words; their pages use the words
   of their three strongest trait pairs.
 - PDFs are always printed in the light theme.
+
+## The Ousiome
+
+The Ousiome is the second part of the site: pages for ousiometrics, the
+power-danger-structure (PDS) framework for the essential meaning of words,
+with goodness and aggression on the diagonals of the power-danger plane
+(GPADS). It sits beside the Archetypome under `ousiome/` and uses the same
+page shell, stylesheet, script, card layout, capsules, and compass.
+
+Data, in `data/ousiome/` (not committed):
+
+    ousiometry_GPADS.txt     word, goodness, power, aggression, danger, structure
+    VAD_GAS_PDSdata.txt      the same words with valence, arousal, dominance (optional;
+                             shown as original scores in the advanced view)
+
+Build the whole site, both parts and the Telegnomics main page:
+
+    python3 build/build_site.py --data data/2000 --derived derived/2000 --ousiome-data data/ousiome --out site
+
+Build the Ousiome and the main page alone (about 20 seconds). The main page
+then links to the Archetypome on the web, since it is not in the folder:
+
+    python3 build/build_ousiome.py --data data/ousiome --out site
+    python3 build/build_ousiome.py --data data/ousiome --out site-offline --offline
+
+`build/deploy.zsh` builds both parts. It stops if `data/ousiome/` is missing,
+because rsync `--delete` would otherwise remove the Ousiome from the server
+(`TELEGNOMICS_OUSIOME_DATA` names another folder; `TELEGNOMICS_WITHOUT_OUSIOME=1`
+deploys without it on purpose).
+
+Files:
+
+    build/build_ousiome.py           the Ousiome's pages; OUSIOME_BUILD_VERSION
+    build/ousiome_data.py            loading and everything computed from the scores
+    build/site_shell.py              the page shell for parts beside the Archetypome,
+                                     and the Telegnomics main page (site/index.html)
+    config/ousiome_framework.json    dimensions, poles, compass names, colours, sources
+    config/ousiome_words_removed.json  words left out of every page, list, plot, and count
+    templates/assets/ousiome.css     additions to site.css; changes no Archetypome page
+    templates/assets/ousiome.js      the ousiogram, the words index, Random
+    templates/assets/telegnomics.css the main page's cards
+
+Addresses:
+
+    ousiome/words/<word>/                 spaces and slashes become hyphens: great-surprise, soda-pop
+    ousiome/words/                        ?q=, ?sort=size|power|danger|structure|goodness|aggression, ?direction=, ?reverse=1
+    ousiome/directions/<Direction>/       Powerful, Aggressive, ..., Structured, Unstructured-Gentle, ...
+    ousiome/dimensions/<name>/            power, danger, structure, goodness, aggression
+    ousiome/ousiogram/                    ?plane=1-3, ?plane=goodness-aggression, ?words=calm,storm
+
+How it is put together:
+
+- Scores are shown times 100 (the files run from about -0.8 to 0.8), so word
+  profiles read on the same 0 to 100 scale as character profiles.
+- A word's direction is the nearest of the 26 directions of a 3 by 3 by 3
+  cube around the centre (largest cosine): the eight compass directions of
+  the power-danger plane (good, powerful, aggressive, dangerous, bad, weak,
+  gentle, safe), the two structure poles, and their 16 combinations. Only the
+  eight compass directions carry names; a combination is labelled by its
+  parts, such as Unstructured-Gentle.
+- Each pole takes the colour of its matching archetype: weak and powerful the
+  Fool's and the Hero's, safe and dangerous the Angel's and the Demon's,
+  structured and unstructured the Traditionalist's and the Adventurer's. A
+  compass diagonal is one capsule segment blending its two poles' colours.
+- "Closest in essential meaning" (synousionyms) are a word's nearest
+  neighbours in power-danger-structure space; "opposite" (antousionyms) are
+  the words nearest its mirror image through the centre. Percentiles compare
+  with two million sampled word pairs.
+- The ousiogram draws every word as a point on a canvas under the compass.
+  Planes are chosen as on story pages (cell i-j: dimension i across, j up),
+  plus the goodness-aggression view, the power-danger plane turned by 45°.
+- The words index is drawn in the browser from `assets/ousiome-words.js` and
+  `assets/ousiome-points.js`, since 20,000 rows are too many for one page of
+  HTML. "Random word" loads the word list only when clicked.
+- The shell: `build/site_shell.py` takes `templates/page.html` and swaps the
+  Archetypome's section links and footer for the Ousiome's, so the two parts
+  share one shell without the template or `render()` in `build_site.py`
+  changing. If the template's shape changes so the blocks cannot be found,
+  the build stops with a message.
+- The Ousiome has its own three-digit build number, `OUSIOME_BUILD_VERSION`,
+  shown in the footer beside the site's `BUILD_VERSION`, so the two parts can
+  be worked on at once without both changing the same line.

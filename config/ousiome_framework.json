@@ -1,0 +1,158 @@
+{
+  "note": "The power-danger-structure (PDS) framework of ousiometrics, with goodness and aggression as the diagonals of the power-danger plane (GPADS). For each dimension, negative is the pole of negative scores and positive the pole of positive scores. Each pole takes the colour of the matching archetype in the Archetypome (colour). The eight compass directions of the power-danger plane carry names; combinations with structure are deliberately left unnamed.",
+  "dimensions": [
+    {
+      "index": 1,
+      "slug": "power",
+      "name": "Power",
+      "column": "power",
+      "negative": {
+        "name": "Weak",
+        "colour": "fool"
+      },
+      "positive": {
+        "name": "Powerful",
+        "colour": "hero"
+      }
+    },
+    {
+      "index": 2,
+      "slug": "danger",
+      "name": "Danger",
+      "column": "danger",
+      "negative": {
+        "name": "Safe",
+        "colour": "angel"
+      },
+      "positive": {
+        "name": "Dangerous",
+        "colour": "demon"
+      }
+    },
+    {
+      "index": 3,
+      "slug": "structure",
+      "name": "Structure",
+      "column": "structure",
+      "negative": {
+        "name": "Structured",
+        "colour": "traditionalist"
+      },
+      "positive": {
+        "name": "Unstructured",
+        "colour": "adventurer"
+      }
+    }
+  ],
+  "diagonals": [
+    {
+      "slug": "goodness",
+      "name": "Goodness",
+      "column": "goodness",
+      "negative": {
+        "name": "Bad",
+        "made_of": [
+          "Dangerous",
+          "Weak"
+        ]
+      },
+      "positive": {
+        "name": "Good",
+        "made_of": [
+          "Safe",
+          "Powerful"
+        ]
+      }
+    },
+    {
+      "slug": "aggression",
+      "name": "Aggression",
+      "column": "aggression",
+      "negative": {
+        "name": "Gentle",
+        "made_of": [
+          "Safe",
+          "Weak"
+        ]
+      },
+      "positive": {
+        "name": "Aggressive",
+        "made_of": [
+          "Dangerous",
+          "Powerful"
+        ]
+      }
+    }
+  ],
+  "original": [
+    {
+      "name": "Valence",
+      "column": "valence"
+    },
+    {
+      "name": "Arousal",
+      "column": "arousal"
+    },
+    {
+      "name": "Dominance",
+      "column": "dominance"
+    }
+  ],
+  "archetypes": {
+    "Weak": {
+      "name": "Fool",
+      "slug": "Fool"
+    },
+    "Powerful": {
+      "name": "Hero",
+      "slug": "Hero"
+    },
+    "Safe": {
+      "name": "Angel",
+      "slug": "Angel"
+    },
+    "Dangerous": {
+      "name": "Demon",
+      "slug": "Demon"
+    },
+    "Structured": {
+      "name": "Traditionalist",
+      "slug": "Traditionalist"
+    },
+    "Unstructured": {
+      "name": "Adventurer",
+      "slug": "Adventurer"
+    },
+    "Aggressive": {
+      "name": "Dominator",
+      "slug": "Demon-Hero"
+    },
+    "Good": {
+      "name": "Paragon",
+      "slug": "Angel-Hero"
+    },
+    "Gentle": {
+      "name": "Innocent",
+      "slug": "Angel-Fool"
+    },
+    "Bad": {
+      "name": "Wretch",
+      "slug": "Demon-Fool"
+    }
+  },
+  "sources": [
+    {
+      "label": "Ousiometrics paper",
+      "address": "https://doi.org/10.1126/sciadv.adr4039"
+    },
+    {
+      "label": "GPADS word scores",
+      "address": "https://doi.org/10.5281/zenodo.15784610"
+    },
+    {
+      "label": "NRC VAD lexicon",
+      "address": "https://saifmohammad.com/WebPages/nrc-vad.html"
+    }
+  ],
+  "archetypome_address": "https://storylab.w3.uvm.edu/telegnomics/archetypome/"
+}

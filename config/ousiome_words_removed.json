@@ -1,0 +1,6 @@
+{
+  "note": "Words in the data files that get no page and appear in no list, plot, or count. One word per entry, spelled as in the data file.",
+  "removed": [
+    "homosexual"
+  ]
+}
