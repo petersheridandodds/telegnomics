@@ -77,30 +77,37 @@ def brand_html(root_href, part_title=None, part_href=None):
 # ---------------------------------------------------------------------------
 # The Telegnomics main page
 
+# The big three (meaning, characters, stories) go across the top; Mappings,
+# which connect other frameworks to them, sit below a divider. A part with no
+# folder is still to come and shows as a dashed card.
 PARTS = [
     {
         "folder": "ousiome",
         "title": "The Ousiome",
         "chip": "Ousiome",
         "text": "Meaning. Where words sit in a space of essential meaning with three dimensions: power, danger, and structure.",
+        "group": "main",
     },
     {
         "folder": "archetypome",
         "title": "The Archetypome",
         "chip": "Archetypome",
         "text": "Characters. Where fictional characters sit in a space of archetypes with six dimensions.",
+        "group": "main",
+    },
+    {
+        "folder": None,
+        "title": "The Mythome",
+        "chip": "Mythome",
+        "text": "Stories. To come.",
+        "group": "main",
     },
     {
         "folder": "mappings",
         "title": "Mappings",
         "chip": "Mappings",
         "text": "Frameworks. Other ways of sorting people and characters, mapped into the Ousiome and the Archetypome, Dungeons & Dragons first.",
-    },
-]
-COMING = [
-    {
-        "title": "The Mythome",
-        "text": "Stories. To come.",
+        "group": "mappings",
     },
 ]
 
@@ -113,9 +120,12 @@ def main_page(out, template, main_stylesheet, offline, version_line, outside_add
     the web, given in outside_addresses by folder name.
     """
     suffix = "index.html" if offline else ""
-    cards = []
+    cards = {"main": [], "mappings": []}
     chips = []
     for part in PARTS:
+        if part["folder"] is None:
+            cards[part["group"]].append('<div class="card-coming"><b>{}</b><span>{}</span></div>'.format(escape(part["title"]), escape(part["text"])))
+            continue
         present = os.path.exists(os.path.join(out, part["folder"], "index.html"))
         if present:
             address = part["folder"] + "/" + suffix
@@ -123,16 +133,22 @@ def main_page(out, template, main_stylesheet, offline, version_line, outside_add
             address = outside_addresses[part["folder"]]
         else:
             continue
-        cards.append('<a href="{}"><b>{}</b><span>{}</span></a>'.format(escape(address), escape(part["title"]), escape(part["text"])))
+        cards[part["group"]].append('<a href="{}"><b>{}</b><span>{}</span></a>'.format(escape(address), escape(part["title"]), escape(part["text"])))
         chips.append((part["chip"], address))
-    for part in COMING:
-        cards.append('<div class="card-coming"><b>{}</b><span>{}</span></div>'.format(escape(part["title"]), escape(part["text"])))
-    content = "\n".join([
+    lines = [
         '<section class="intro"><h1>Telegnomics</h1><p>Knowing at a distance: measuring meaning, characters, and stories from afar and at scale.</p></section>',
-        '<div class="cards main-cards">',
-        "\n".join(cards),
+        '<div class="cards main-cards big-three">',
+        "\n".join(cards["main"]),
         "</div>",
-    ])
+    ]
+    if cards["mappings"]:
+        lines.extend([
+            '<div class="cards-divider" role="separator"><span>Mappings</span></div>',
+            '<div class="cards main-cards mapping-cards">',
+            "\n".join(cards["mappings"]),
+            "</div>",
+        ])
+    content = "\n".join(lines)
     shell = part_shell(template, "telegnomics")
     values = {
         "title": "Telegnomics",

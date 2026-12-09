@@ -5,3 +5,10 @@
 .main-cards span { font-size: 16px; line-height: 1.4; }
 .cards .card-coming { display: grid; gap: 6px; border-radius: 16px; border: 1px dashed var(--rule); color: var(--muted); }
 .cards .card-coming b { font-family: var(--display); }
+
+/* The big three across the top (stacked on a phone), then Mappings below a divider */
+@media (min-width: 900px) {
+  .main-cards.big-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.cards-divider { display: flex; align-items: center; gap: 14px; margin: 34px 0 18px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.cards-divider::before, .cards-divider::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
