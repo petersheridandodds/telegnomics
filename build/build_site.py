@@ -32,6 +32,8 @@ import json
 import os
 import re
 import unicodedata
+
+import site_shell
 import urllib.parse
 
 import numpy as np
@@ -41,7 +43,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "077"
+BUILD_VERSION = "078"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -347,6 +349,12 @@ class Linker:
         if self.offline:
             path += "index.html"
         return path
+
+    def root(self):
+        """The Telegnomics main page, at the site root."""
+        if self.offline:
+            return self.prefix + "index.html"
+        return self.prefix or "./"
 
     def home(self):
         path = self.prefix + "archetypome/"
@@ -710,16 +718,17 @@ def trait_page(trait_index, context):
     code = int(computed["trait_dominant"][trait_index])
 
     eyebrow = '<span class="kindlabel">Trait</span><span class="eyebrow-note">{} of {}</span>'.format(trait_index + 1, total)
-    archetype = ['<span class="kind">Archetype</span>']
+    # Under the title, the archetype differential: the archetype at each end,
+    # with the ⇔ centred over the zero of the profile, like the title's.
     if code:
-        for pole, pole_code in ((trait["left"], flip_code(code)), (trait["right"], code)):
-            archetype.append('<div class="tier"><span class="with">{}</span>{}</div>'.format(escape(pole), archetype_parts(pole_code, cosine_row if pole_code == code else -cosine_row, linker)))
+        archetype = ['<div class="diff archetype-diff"><span class="l">{}</span><span class="vs">⇔</span><span class="r">{}</span></div>'.format(archetype_parts(flip_code(code), -cosine_row, linker), archetype_parts(code, cosine_row, linker))]
     else:
-        archetype.append('<span class="parts"><span class="part none">No clear archetype</span></span>')
+        archetype = ['<div class="diff archetype-diff none-diff"><span class="parts"><span class="part none">No clear archetype</span></span></div>']
+    archetype.append('<div class="flip-row"><button type="button" class="smallbutton" id="trait-flip" aria-pressed="false" data-left="{}" data-right="{}">Flip ⇄</button></div>'.format(escape(trait["left"]), escape(trait["right"])))
     advanced = '<div class="measures"><span>Relative trait size <b>{}%</b>, rank {} of {}{}</span><span>Energy in the six archetype dimensions <b>{}%</b></span></div>'.format(
         number(100 * computed["trait_relative"][trait_index], 0), computed["trait_size_rank"][trait_index], total, context["steppers"]["trait_size"][trait_index], number(100 * float((cosine_row[:6] ** 2).sum()))
     )
-    note = "How this trait pair lines up with each archetype dimension. Each bar points to the archetype that goes with <b>{}</b>.".format(escape(trait["right"]))
+    note = 'How this trait pair lines up with each archetype dimension. Each bar points to the archetype that goes with <b class="toward-pole">{}</b>.'.format(escape(trait["right"]))
 
     lists = []
     ratings = data["ratings"][trait_index]
@@ -733,7 +742,7 @@ def trait_page(trait_index, context):
                 error = 200 * data["stds"][trait_index, character] / np.sqrt(count)
                 extra = '<span class="extra adv"> ±{} · n {}</span>'.format(number(error), int(count))
             rows.append(character_row(people[character], balance, number(balance), linker, position, extra))
-        lists.append(list_section("Most {} characters".format(escape(pole_name)), rows, advanced_note="Balance from 0 to 100, with its standard error and number of ratings.", people=True))
+        lists.append(list_section("Most {} characters".format(escape(pole_name)), rows, advanced_note="Balance from 0 to 100, with its standard error and number of ratings.", css_class="pole-list-" + ("left" if sign < 0 else "right"), people=True))
     distances = computed["trait_distances"][trait_index]
     similar = [other for other in np.argsort(distances, kind="stable") if other != trait_index][:TOP_COUNT]
     rows = []
@@ -741,16 +750,17 @@ def trait_page(trait_index, context):
         percentile = percentile_farther(computed["trait_pairs"], distances[other])
         other_trait = traits[other]
         if computed["trait_flipped"][trait_index, other]:
-            label = "<b>{}</b> ⇔ {}".format(escape(other_trait["right"]), escape(other_trait["left"]))
+            first, second = other_trait["right"], other_trait["left"]
         else:
-            label = "<b>{}</b> ⇔ {}".format(escape(other_trait["left"]), escape(other_trait["right"]))
+            first, second = other_trait["left"], other_trait["right"]
+        label = '<span class="similar-pair"><b>{}</b> ⇔ <span>{}</span></span>'.format(escape(first), escape(second))
         rows.append(ranked_row(linker.page("traits", other_trait["slug"]), percentile, label, number(percentile) + "%", "", position))
-    lists.append(list_section("Most similar traits", rows, note="Written the way round that matches <b>{}</b> ⇔ {}.".format(escape(trait["left"]), escape(trait["right"])), advanced_note="Similarity percentile among all trait pairs, either way round."))
+    lists.append(list_section("Most similar traits", rows, note='Written the way round that matches <span class="similar-pair"><b>{}</b> ⇔ <span>{}</span></span>.'.format(escape(trait["left"]), escape(trait["right"])), advanced_note="Similarity percentile among all trait pairs, either way round."))
 
     card = {
         "eyebrow": eyebrow,
-        "title_html": '{}<span class="vs">⇔</span>{}'.format(escape(trait["left"]), escape(trait["right"])),
-        "title_class": " title-poles",
+        "title_html": '<span class="l">{}</span><span class="vs">⇔</span><span class="r">{}</span>'.format(escape(trait["left"]), escape(trait["right"])),
+        "title_class": " title-poles diff",
         "archetype_html": "".join(archetype),
         "advanced": advanced,
         "panel": profile_panel(computed["trait_components"][trait_index], computed["trait_energies"][trait_index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["trait_limits"], "{} trait pairs".format(computed["trait_components"].shape[0]), note=note),
@@ -1728,7 +1738,7 @@ def render(page, kind, depth, context, shell, stylesheet, script, catalog):
         "url_home": linker.home(),
         # Top left: "Telegnomics" on the Archetypome's main page; elsewhere
         # "Telegnomics:" stacked over "The Archetypome".
-        "brand": "Telegnomics" if built.get("home") else '<span class="brand-over">Telegnomics:</span><span class="brand-main">The Archetypome</span>',
+        "brand": site_shell.brand_html(linker.root()) if built.get("home") else site_shell.brand_html(linker.root(), "The Archetypome", linker.home()),
         "brand_class": "brand" if built.get("home") else "brand stacked",
         "url_characters": linker.page("characters"),
         "url_stories": linker.page("stories"),

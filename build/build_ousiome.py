@@ -1047,7 +1047,7 @@ def render(page, kind, depth, context, shell):
         "url_home": linker.root() if home else linker.home(),
         # Top left: "Telegnomics" on the Ousiome's main page, leading to the
         # Telegnomics main page; elsewhere "Telegnomics:" stacked over "The Ousiome".
-        "brand": "Telegnomics" if home else site_shell.stacked_brand("The Ousiome"),
+        "brand": site_shell.brand_html(linker.root()) if home else site_shell.brand_html(linker.root(), "The Ousiome", linker.home()),
         "brand_class": "brand" if home else "brand stacked",
         "nav": nav,
         "content": built["content"],

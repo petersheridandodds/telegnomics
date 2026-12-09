@@ -976,7 +976,25 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .brand.stacked { display: inline-flex; flex-direction: column; line-height: 1.05; }
 .brand.stacked .brand-over { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
 .brand.stacked .brand-main { font-size: 19px; }
+.brand a { color: inherit; text-decoration: none; }
+.brand a:hover { text-decoration: underline; }
 
 /* Traits index rows: one line each */
 .trait-list .who { font-weight: 500; }
 .trait-list a { grid-template-rows: auto; }
+
+/* Trait pages: the trait differential, then the archetype differential, each
+   with its ⇔ centred over the zero of the profile below. */
+.diff { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 0.2em; }
+.diff > .l { justify-self: end; text-align: right; }
+.title-poles.diff > .l, .title-poles.diff > .r { width: max-content; max-width: none; }
+.diff > .r { justify-self: start; text-align: left; }
+.diff > .vs { justify-self: center; }
+.title-poles.diff { text-align: center; overflow-wrap: normal; }
+.archetype-diff { margin-top: 10px; column-gap: 12px; }
+.archetype-diff .vs { color: var(--muted); font-size: 26px; }
+.none-diff { display: flex; justify-content: center; }
+.flip-row { display: flex; justify-content: center; margin-top: 12px; }
+#trait-flip[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.archetype > .diff, .archetype > .flip-row { justify-self: stretch; }
+.identity > h1.diff, .identity > .archetype { justify-self: stretch; width: 100%; }

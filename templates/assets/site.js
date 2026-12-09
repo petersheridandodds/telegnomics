@@ -528,3 +528,131 @@ document.addEventListener("click", function (event) {
   }
   stack(document);
 })();
+
+// Trait pages: Flip turns the pair round (regular ⇔ zany for zany ⇔ regular):
+// the two differentials, every profile bar, the two character lists, and the
+// similar traits. The state is kept in the address (?flip=1).
+(function () {
+  "use strict";
+  var button = document.getElementById("trait-flip");
+  if (!button) {
+    return;
+  }
+  var flipped = false;
+  function swapEnds(element) {
+    var left = element.querySelector(":scope > .l");
+    var right = element.querySelector(":scope > .r");
+    if (!left || !right) {
+      return;
+    }
+    var holder = document.createElement("span");
+    while (left.firstChild) {
+      holder.appendChild(left.firstChild);
+    }
+    while (right.firstChild) {
+      left.appendChild(right.firstChild);
+    }
+    while (holder.firstChild) {
+      right.appendChild(holder.firstChild);
+    }
+  }
+  function swapSides(pair) {
+    pair.setAttribute("data-side", pair.getAttribute("data-side") === "left" ? "right" : "left");
+    var low = pair.style.getPropertyValue("--lo");
+    var high = pair.style.getPropertyValue("--hi");
+    pair.style.setProperty("--lo", high);
+    pair.style.setProperty("--hi", low);
+    pair.querySelectorAll(".pole, .words a").forEach(function (end) {
+      end.classList.toggle("on");
+    });
+  }
+  function swapSimilar(pair) {
+    var first = pair.querySelector("b");
+    var second = pair.querySelector("span");
+    var text = first.textContent;
+    first.textContent = second.textContent;
+    second.textContent = text;
+  }
+  function apply() {
+    document.querySelectorAll(".diff").forEach(swapEnds);
+    document.querySelectorAll(".profile .pair").forEach(swapSides);
+    document.querySelectorAll(".similar-pair").forEach(swapSimilar);
+    var toward = document.querySelector(".toward-pole");
+    if (toward) {
+      toward.textContent = flipped ? button.getAttribute("data-left") : button.getAttribute("data-right");
+    }
+    var leftList = document.querySelector(".pole-list-left");
+    var rightList = document.querySelector(".pole-list-right");
+    if (leftList && rightList && leftList.parentNode === rightList.parentNode) {
+      if (flipped) {
+        leftList.parentNode.insertBefore(rightList, leftList);
+      } else {
+        leftList.parentNode.insertBefore(leftList, rightList);
+      }
+    }
+    button.setAttribute("aria-pressed", flipped ? "true" : "false");
+    try {
+      var address = new URL(window.location.href);
+      if (flipped) {
+        address.searchParams.set("flip", "1");
+      } else {
+        address.searchParams.delete("flip");
+      }
+      window.history.replaceState(null, "", address.toString());
+    } catch (error) {
+      // the address cannot always be rewritten
+    }
+  }
+  button.addEventListener("click", function () {
+    flipped = !flipped;
+    apply();
+  });
+  try {
+    if (new URL(window.location.href).searchParams.get("flip") === "1") {
+      flipped = true;
+      apply();
+    }
+  } catch (error) {
+    // no flip in the address
+  }
+})();
+
+// A trait title whose ends are long words (small-vocabulary ⇔ big-vocabulary)
+// shrinks until neither end spills out of its half, so words break only at
+// their own hyphens.
+(function () {
+  "use strict";
+  var title = document.querySelector(".title-poles.diff");
+  if (!title) {
+    return;
+  }
+  function fit() {
+    title.style.fontSize = "";
+    var size = parseFloat(window.getComputedStyle(title).fontSize);
+    var ends = title.querySelectorAll(".l, .r");
+    var middle = title.querySelector(".vs");
+    function spills() {
+      // each end gets half of what the ⇔ leaves, less the gaps beside it
+      var room = (title.clientWidth - middle.getBoundingClientRect().width) / 2 - size * 0.2;
+      for (var index = 0; index < ends.length; index++) {
+        if (ends[index].getBoundingClientRect().width > room) {
+          return true;
+        }
+      }
+      return false;
+    }
+    while (spills() && size > 18) {
+      size -= 2;
+      title.style.fontSize = size + "px";
+    }
+  }
+  var timer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(fit, 120);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fit);
+  }
+  fit();
+})();

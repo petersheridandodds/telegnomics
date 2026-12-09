@@ -65,8 +65,13 @@ def fill(shell, values):
     return text.replace("{{content}}", values["content"])
 
 
-def stacked_brand(part_title):
-    return '<span class="brand-over">Telegnomics:</span><span class="brand-main">{}</span>'.format(escape(part_title))
+def brand_html(root_href, part_title=None, part_href=None):
+    """Top-left title. "Telegnomics" always leads to the Telegnomics main page.
+    On a part's inner pages it is stacked, as "Telegnomics:", over the part's
+    name, which leads to that part's main page."""
+    if part_title is None:
+        return '<a class="brand-main" href="{}">Telegnomics</a>'.format(escape(root_href))
+    return '<a class="brand-over" href="{}">Telegnomics:</a><a class="brand-main" href="{}">{}</a>'.format(escape(root_href), escape(part_href), escape(part_title))
 
 
 # ---------------------------------------------------------------------------
@@ -134,7 +139,7 @@ def main_page(out, template, main_stylesheet, offline, version_line, outside_add
         "address_mode": "query",
         "page_class": "indexpage mainpage",
         "url_home": "index.html" if offline else "./",
-        "brand": "Telegnomics",
+        "brand": brand_html("index.html" if offline else "./"),
         "brand_class": "brand",
         "nav": nav_html(chips),
         "content": content,
