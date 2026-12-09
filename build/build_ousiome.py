@@ -21,7 +21,7 @@ the same card layout, profile bars, capsules, ranked lists, and compass.
                                           structure poles, and their combinations
     ousiome/dimensions/                   index
     ousiome/dimensions/<name>/            power, danger, structure; goodness, aggression
-    ousiome/ousiogram/                    all words on a plane; ?plane=1-2, ?words=a,b
+    ousiome/ousiogram/                    all words in three dimensions; ?plane=1-3, ?turn=x,y,z,w, ?words=a,b
 """
 import argparse
 import base64
@@ -40,7 +40,7 @@ import build_site as archetypome
 import ousiome_data
 import site_shell
 
-OUSIOME_BUILD_VERSION = "002"
+OUSIOME_BUILD_VERSION = "003"
 TOP_COUNT = 20
 MORE_COUNT = 100
 LANDMARK_SECTORS = 16
@@ -800,7 +800,7 @@ def ousiogram_page(context):
     lines.append('<div class="story-layout">')
     lines.append(
         '<section class="panel story-cast"><h2>Labelled words</h2>'
-        '<p class="sub" id="oo-cast-note">The farthest word from the centre in each of {} directions of this plane. Add any word to label it.</p>'
+        '<p class="sub" id="oo-cast-note">The farthest word from the centre in each of {} directions of this view. Add any word to label it.</p>'
         '<form class="filterbar oo-add" id="oo-add-form"><input type="search" id="oo-add" placeholder="Add a word" aria-label="Add a word" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="smallbutton">Add</button></form>'
         '<div class="oo-suggestions" id="oo-suggestions"></div>'
         '<div class="oo-actions"><button type="button" class="smallbutton" id="oo-landmarks">Landmarks</button><button type="button" class="smallbutton" id="oo-random-words">Random words</button></div>'
@@ -820,7 +820,7 @@ def home_page(context):
     lines = ['<section class="intro"><h1>The Ousiome</h1><p>Where {:,} English words and phrases sit in a space of essential meaning. Three dimensions emerge: Weak ⇔ Powerful, Safe ⇔ Dangerous, and Structured ⇔ Unstructured. Along the diagonals of power and danger run Bad ⇔ Good and Gentle ⇔ Aggressive.</p></section>'.format(computed["count"])]
     cards = [
         ("words", "Words", "{:,} words, each with its power, danger, and structure.".format(computed["count"])),
-        ("ousiogram", "Ousiogram", "All the words on one plane. Change the plane, and label any word."),
+        ("ousiogram", "Ousiogram", "All the words in three dimensions. Turn the space, settle on a plane, and label any word."),
         ("directions", "Directions", "The eight compass directions of power and danger, and their combinations with structure."),
         ("dimensions", "Dimensions", "Power, danger, and structure, with goodness and aggression on the diagonals."),
     ]

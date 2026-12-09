@@ -198,7 +198,7 @@ Addresses:
     ousiome/words/                        ?q=, ?sort=size|power|danger|structure|goodness|aggression, ?direction=, ?reverse=1
     ousiome/directions/<Direction>/       Powerful, Aggressive, ..., Structured, Unstructured-Gentle, ...
     ousiome/dimensions/<name>/            power, danger, structure, goodness, aggression
-    ousiome/ousiogram/                    ?plane=1-3, ?plane=goodness-aggression, ?words=calm,storm
+    ousiome/ousiogram/                    ?plane=1-3, ?plane=goodness-aggression, ?turn=x,y,z,w, ?words=calm,storm
 
 How it is put together:
 
@@ -218,9 +218,21 @@ How it is put together:
   neighbours in power-danger-structure space; "opposite" (antousionyms) are
   the words nearest its mirror image through the centre. Percentiles compare
   with two million sampled word pairs.
-- The ousiogram draws every word as a point on a canvas under the compass.
-  Planes are chosen as on story pages (cell i-j: dimension i across, j up),
-  plus the goodness-aggression view, the power-danger plane turned by 45°.
+- The ousiogram is one three-dimensional view of power, danger, and
+  structure, with every word a point on a canvas. Dragging inside the disc
+  tumbles the space; dragging on the ring spins it; arrow keys turn it in
+  15° steps. Let go within 12° of a plane (`snapAngle` in `ousiome.js`) and
+  the view settles onto it, and the plane's framework appears: the cones,
+  the compass ring, and its curved labels. Between planes the ring gives way
+  to three lines, one per dimension, each end carrying a small straight tag
+  for its pole, so no label bends while the space turns. The planes are
+  every way of laying two dimensions flat (24) and the power-danger plane
+  turned by 45° so goodness and aggression lie along the screen (8).
+  "Change plane" turns to a plane directly (cell i-j: dimension i across,
+  j up). Seven planes have names in the address (`?plane=1-3`,
+  `?plane=goodness-aggression`); any other view is `?turn=x,y,z,w`, a
+  rotation as a quaternion. On a touch screen an up-or-down swipe still
+  scrolls the page; a drag that starts sideways turns the space.
 - The words index is drawn in the browser from `assets/ousiome-words.js` and
   `assets/ousiome-points.js`, since 20,000 rows are too many for one page of
   HTML. "Random word" loads the word list only when clicked.

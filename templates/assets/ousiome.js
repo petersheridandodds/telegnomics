@@ -2,18 +2,25 @@
 //
 // Three things live here:
 //   1. "Random word", "Random direction", and "Random dimension".
-//   2. The ousiogram: every word as a small grey point on one plane of
-//      essential meaning, inside the compass ring, with some words labelled.
+//   2. The ousiogram: every word as a small grey point in the space of
+//      essential meaning, with some words labelled.
 //   3. The words index, drawn in the browser from the word list.
 //
-// The ousiogram follows the Archetypome's story ousiogram: the same compass
-// ring, cones, labels pushed apart, and "Change plane" selector, with cell
-// i–j putting dimension i across and dimension j up (1 power, 2 danger,
-// 3 structure). One more view turns the power-danger plane by 45 degrees so
+// The ousiogram is one three-dimensional view of power, danger, and
+// structure. Dragging turns the space. Let go near a plane and the view
+// settles onto it, and the plane's framework appears: the Archetypome's
+// compass ring, its eight cones, and the curved labels. Between planes the
+// ring gives way to three lines, one per dimension, with a small straight
+// tag for each pole riding on the line's end, so no label has to bend while
+// the space turns. "Change plane" turns the space to a plane directly, with
+// cell i–j putting dimension i across and dimension j up (1 power, 2 danger,
+// 3 structure), plus the power-danger plane turned by 45 degrees so that
 // goodness runs across and aggression up. With 20,000 words, the points are
-// drawn on a canvas under the labels instead of as SVG circles. The plane is
-// kept in the address (?plane=1-3, ?plane=goodness-aggression), and on the
-// ousiogram page so are the labelled words (?words=calm,storm).
+// drawn on a canvas under the labels instead of as SVG circles.
+//
+// The view is kept in the address: ?plane=1-3 or ?plane=goodness-aggression
+// on a named plane, ?turn=x,y,z,w (a rotation as a quaternion) anywhere
+// else. On the ousiogram page so are the labelled words (?words=calm,storm).
 
 (function () {
   "use strict";
@@ -189,6 +196,7 @@
   }
 
   function startOusiogram() {
+    var plot = plotRoot.querySelector(".og-plot");
     var svg = document.getElementById("oo-svg");
     var canvas = document.getElementById("oo-canvas");
     var caption = document.getElementById("oo-caption");
@@ -209,6 +217,11 @@
     var explorer = Boolean(setup.explorer);
     var landmarkSectors = 16;
     var randomWordCount = 12;
+    // letting go within this many degrees of a plane settles the view onto it
+    var snapAngle = 12;
+    var keyStep = 15;
+    var dragThreshold = 4;
+    var depthBand = 10;
 
     function make(tag, attributes, parent) {
       var element = document.createElementNS(svgNamespace, tag);
@@ -221,80 +234,320 @@
       return element;
     }
 
-    // ---- planes ----
+    // ---- orientations ----
+    //
+    // The view is an orientation of power-danger-structure space: three
+    // perpendicular unit directions, the one that runs across the screen, the
+    // one that runs up, and the one that points at the viewer. A plane of the
+    // old flat ousiogram is the orientation whose first two directions are
+    // two of the dimensions. In between, the view is free.
 
-    function validPlane(text) {
-      if (text === diagonalPlane) {
-        return true;
-      }
-      var match = /^([1-3])-([1-3])$/.exec(text || "");
-      return Boolean(match) && match[1] !== match[2];
+    function cross(a, b) {
+      return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+      ];
     }
 
-    // A plane is two directions in power-danger-structure space: one across, one up.
-    function planeSpec(plane) {
-      if (plane === diagonalPlane) {
-        var half = Math.SQRT1_2;
-        return { x: [half, -half, 0], y: [half, half, 0], diagonal: true, across: catalog.diagonalNames[0], up: catalog.diagonalNames[1], acrossPoles: catalog.diagonalPoles[0], upPoles: catalog.diagonalPoles[1] };
-      }
-      var parts = plane.split("-");
-      var first = parseInt(parts[0], 10) - 1;
-      var second = parseInt(parts[1], 10) - 1;
-      var x = [0, 0, 0];
-      var y = [0, 0, 0];
-      x[first] = 1;
-      y[second] = 1;
-      return { x: x, y: y, diagonal: false, across: catalog.dimensionNames[first], up: catalog.dimensionNames[second], acrossPoles: catalog.poles[first], upPoles: catalog.poles[second] };
+    function dot(a, b) {
+      return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     }
 
-    function project(spec, index) {
+    function scaled(a, factor) {
+      return [a[0] * factor, a[1] * factor, a[2] * factor];
+    }
+
+    function normalised(a) {
+      return scaled(a, 1 / Math.sqrt(dot(a, a)));
+    }
+
+    function orientationOf(across, up) {
+      return [across, up, cross(across, up)];
+    }
+
+    function unitVector(dimension, sign) {
+      var vector = [0, 0, 0];
+      vector[dimension] = sign;
+      return vector;
+    }
+
+    // The orientation after turning the screen by a rotation given in screen coordinates.
+    function turned(rotation, orientation) {
+      var result = [];
+      for (var row = 0; row < 3; row += 1) {
+        result.push([
+          rotation[row][0] * orientation[0][0] + rotation[row][1] * orientation[1][0] + rotation[row][2] * orientation[2][0],
+          rotation[row][0] * orientation[0][1] + rotation[row][1] * orientation[1][1] + rotation[row][2] * orientation[2][1],
+          rotation[row][0] * orientation[0][2] + rotation[row][1] * orientation[1][2] + rotation[row][2] * orientation[2][2],
+        ]);
+      }
+      return result;
+    }
+
+    // Rotation about a screen axis: 0 across, 1 up, 2 toward the viewer.
+    function screenRotation(axis, angle) {
+      var cosine = Math.cos(angle);
+      var sine = Math.sin(angle);
+      if (axis === 0) {
+        return [[1, 0, 0], [0, cosine, -sine], [0, sine, cosine]];
+      }
+      if (axis === 1) {
+        return [[cosine, 0, sine], [0, 1, 0], [-sine, 0, cosine]];
+      }
+      return [[cosine, -sine, 0], [sine, cosine, 0], [0, 0, 1]];
+    }
+
+    // Small errors build up over many turns; this makes the three directions perpendicular again.
+    function tidied(orientation) {
+      var across = normalised(orientation[0]);
+      var up = orientation[1];
+      up = normalised([up[0] - dot(up, across) * across[0], up[1] - dot(up, across) * across[1], up[2] - dot(up, across) * across[2]]);
+      return [across, up, cross(across, up)];
+    }
+
+    function angleBetween(first, second) {
+      var trace = dot(first[0], second[0]) + dot(first[1], second[1]) + dot(first[2], second[2]);
+      var cosine = Math.max(-1, Math.min(1, (trace - 1) / 2));
+      return Math.acos(cosine) * 180 / Math.PI;
+    }
+
+    function toQuaternion(m) {
+      var trace = m[0][0] + m[1][1] + m[2][2];
+      var x;
+      var y;
+      var z;
+      var w;
+      var root;
+      if (trace > 0) {
+        root = Math.sqrt(trace + 1) * 2;
+        w = root / 4;
+        x = (m[2][1] - m[1][2]) / root;
+        y = (m[0][2] - m[2][0]) / root;
+        z = (m[1][0] - m[0][1]) / root;
+      } else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) {
+        root = Math.sqrt(1 + m[0][0] - m[1][1] - m[2][2]) * 2;
+        w = (m[2][1] - m[1][2]) / root;
+        x = root / 4;
+        y = (m[0][1] + m[1][0]) / root;
+        z = (m[0][2] + m[2][0]) / root;
+      } else if (m[1][1] > m[2][2]) {
+        root = Math.sqrt(1 + m[1][1] - m[0][0] - m[2][2]) * 2;
+        w = (m[0][2] - m[2][0]) / root;
+        x = (m[0][1] + m[1][0]) / root;
+        y = root / 4;
+        z = (m[1][2] + m[2][1]) / root;
+      } else {
+        root = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2;
+        w = (m[1][0] - m[0][1]) / root;
+        x = (m[0][2] + m[2][0]) / root;
+        y = (m[1][2] + m[2][1]) / root;
+        z = root / 4;
+      }
+      return [x, y, z, w];
+    }
+
+    function fromQuaternion(q) {
+      var length = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+      var x = q[0] / length;
+      var y = q[1] / length;
+      var z = q[2] / length;
+      var w = q[3] / length;
+      return [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+      ];
+    }
+
+    // Part of the way from one orientation to another, along the shortest turn.
+    function between(fromQuaternionValue, toQuaternionValue, fraction) {
+      var a = fromQuaternionValue;
+      var b = toQuaternionValue;
+      var cosine = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+      if (cosine < 0) {
+        b = [-b[0], -b[1], -b[2], -b[3]];
+        cosine = -cosine;
+      }
+      var weightA = 1 - fraction;
+      var weightB = fraction;
+      if (cosine < 0.9995) {
+        var angle = Math.acos(cosine);
+        weightA = Math.sin((1 - fraction) * angle) / Math.sin(angle);
+        weightB = Math.sin(fraction * angle) / Math.sin(angle);
+      }
+      return fromQuaternion([
+        weightA * a[0] + weightB * b[0],
+        weightA * a[1] + weightB * b[1],
+        weightA * a[2] + weightB * b[2],
+        weightA * a[3] + weightB * b[3],
+      ]);
+    }
+
+    // ---- planes: the orientations the view settles onto ----
+    //
+    // Every way of laying two dimensions flat on the screen (24: which
+    // dimension runs across, which runs up, and which way round each points),
+    // and the power-danger plane turned by 45 degrees so that goodness and
+    // aggression lie along the screen (8). Seven of them have names in the
+    // address: 1-2, 1-3, 2-1, 2-3, 3-1, 3-2, and goodness-aggression.
+
+    var halfRoot = Math.SQRT1_2;
+    var goodnessVector = [halfRoot, -halfRoot, 0];
+    var aggressionVector = [halfRoot, halfRoot, 0];
+    var planes = [];
+
+    function addPlane(across, up, name) {
+      planes.push({ orientation: orientationOf(across, up), name: name });
+    }
+
+    [0, 1, 2].forEach(function (first) {
+      [0, 1, 2].forEach(function (second) {
+        if (first === second) {
+          return;
+        }
+        [1, -1].forEach(function (firstSign) {
+          [1, -1].forEach(function (secondSign) {
+            var name = firstSign === 1 && secondSign === 1 ? (first + 1) + "-" + (second + 1) : null;
+            addPlane(unitVector(first, firstSign), unitVector(second, secondSign), name);
+          });
+        });
+      });
+    });
+    [goodnessVector, aggressionVector].forEach(function (first, position) {
+      var second = position === 0 ? aggressionVector : goodnessVector;
+      [1, -1].forEach(function (firstSign) {
+        [1, -1].forEach(function (secondSign) {
+          var name = position === 0 && firstSign === 1 && secondSign === 1 ? diagonalPlane : null;
+          addPlane(scaled(first, firstSign), scaled(second, secondSign), name);
+        });
+      });
+    });
+
+    function planeNamed(name) {
+      for (var index = 0; index < planes.length; index += 1) {
+        if (planes[index].name === name) {
+          return planes[index];
+        }
+      }
+      return null;
+    }
+
+    function nearestPlane(orientation) {
+      var best = null;
+      var bestAngle = Infinity;
+      planes.forEach(function (plane) {
+        var angle = angleBetween(orientation, plane.orientation);
+        if (angle < bestAngle) {
+          bestAngle = angle;
+          best = plane;
+        }
+      });
+      return { plane: best, angle: bestAngle };
+    }
+
+    // What a screen direction stands for when the view is on a plane: a
+    // dimension or a diagonal, and which of its poles the direction points to.
+    function axisOf(direction) {
+      for (var dimension = 0; dimension < 3; dimension += 1) {
+        if (Math.abs(direction[dimension]) > 0.99) {
+          var poles = catalog.poles[dimension];
+          return { name: catalog.dimensionNames[dimension], poles: direction[dimension] > 0 ? poles : [poles[1], poles[0]], diagonal: false };
+        }
+      }
+      var candidates = [goodnessVector, aggressionVector];
+      for (var position = 0; position < candidates.length; position += 1) {
+        var along = dot(direction, candidates[position]);
+        if (Math.abs(along) > 0.99) {
+          var diagonalPoles = catalog.diagonalPoles[position];
+          return { name: catalog.diagonalNames[position], poles: along > 0 ? diagonalPoles : [diagonalPoles[1], diagonalPoles[0]], diagonal: true };
+        }
+      }
+      return null;
+    }
+
+    // ---- state ----
+
+    var view = planeNamed(defaultPlane).orientation;
+    var settled = planeNamed(defaultPlane);
+    var hot = -1;
+    var geometry = null;
+    var animation = null;
+    var moving = null;
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function project(index) {
       var base = index * 3;
       var power = values[base];
       var danger = values[base + 1];
       var structure = values[base + 2];
       return [
-        power * spec.x[0] + danger * spec.x[1] + structure * spec.x[2],
-        power * spec.y[0] + danger * spec.y[1] + structure * spec.y[2],
+        power * view[0][0] + danger * view[0][1] + structure * view[0][2],
+        power * view[1][0] + danger * view[1][1] + structure * view[1][2],
+        power * view[2][0] + danger * view[2][1] + structure * view[2][2],
       ];
     }
 
-    // The direction (one of the 26) that a point of the compass stands for in a plane.
-    function directionAt(spec, degrees) {
+    // The direction (one of the 26) that a point of the compass stands for on a plane.
+    function directionAt(degrees) {
       var radians = degrees * Math.PI / 180;
       var across = Math.cos(radians);
       var up = -Math.sin(radians);
       var code = 0;
       for (var dimension = 0; dimension < 3; dimension += 1) {
-        var value = across * spec.x[dimension] + up * spec.y[dimension];
+        var value = across * view[0][dimension] + up * view[1][dimension];
         var digit = Math.abs(value) > 0.35 ? (value > 0 ? 1 : 2) : 0;
         code += digit * Math.pow(3, dimension);
       }
       return catalog.directions[String(code)];
     }
 
-    var currentPlane = defaultPlane;
+    // How nearly the view lies on a plane: 1 on it, 0 at snapAngle away or more.
+    function planeness() {
+      if (settled) {
+        return 1;
+      }
+      return Math.max(0, 1 - nearestPlane(view).angle / snapAngle);
+    }
 
-    function readPlane() {
+    function readAddress() {
       try {
-        var parameter = new URL(window.location.href).searchParams.get("plane");
-        if (validPlane(parameter)) {
-          return parameter;
+        var parameters = new URL(window.location.href).searchParams;
+        var plane = planeNamed(parameters.get("plane") || "");
+        if (plane) {
+          view = plane.orientation;
+          settled = plane;
+          return;
+        }
+        var turn = (parameters.get("turn") || "").split(",").map(parseFloat);
+        if (turn.length === 4 && turn.every(isFinite) && turn.some(Boolean)) {
+          view = tidied(fromQuaternion(turn));
+          var near = nearestPlane(view);
+          settled = near.angle < 0.5 ? near.plane : null;
+          if (settled) {
+            view = settled.orientation;
+          }
         }
       } catch (error) {
-        // fall through to the page's own plane
+        // the page's own plane stands
       }
-      return defaultPlane;
     }
 
     function writeAddress() {
       try {
         var address = new URL(window.location.href);
-        if (currentPlane === defaultPlane) {
-          address.searchParams.delete("plane");
+        address.searchParams.delete("plane");
+        address.searchParams.delete("turn");
+        if (settled && settled.name) {
+          if (settled.name !== defaultPlane) {
+            address.searchParams.set("plane", settled.name);
+          }
         } else {
-          address.searchParams.set("plane", currentPlane);
+          address.searchParams.set("turn", toQuaternion(view).map(function (value) {
+            return String(Math.round(value * 1000) / 1000);
+          }).join(","));
         }
-        if (explorer) {
+        if (explorer && lexicon) {
           if (customWords.length) {
             address.searchParams.set("words", customWords.map(function (index) {
               return slugOf(lexicon.words[index]);
@@ -309,14 +562,37 @@
       }
     }
 
-    // ---- selector matrix ----
+    // ---- title, caption, and the selector matrix ----
 
-    function planeName(plane) {
-      var spec = planeSpec(plane);
-      return spec.across + " vs " + spec.up.toLowerCase();
+    function viewTitle() {
+      if (!settled) {
+        return "Ousiogram: Between planes";
+      }
+      return "Ousiogram: " + axisOf(view[0]).name + " vs " + axisOf(view[1]).name.toLowerCase();
+    }
+
+    function writeCaption() {
+      var words = "The grey points are all " + count.toLocaleString() + " words";
+      var text;
+      if (settled) {
+        var across = axisOf(view[0]);
+        var up = axisOf(view[1]);
+        text = across.name + " across (" + across.poles[0] + " ⇔ " + across.poles[1] + "), " + up.name.toLowerCase() + " up (" + up.poles[0] + " ⇔ " + up.poles[1] + "). ";
+        if (across.diagonal) {
+          text += "This is the power-danger plane turned by 45°. ";
+        }
+        text += words + "; the alternating wedges are the eight directions of the compass; each number is a word’s distance from the centre in this plane. Drag to turn the space in three dimensions.";
+      } else {
+        text = "A view between planes. The three lines are power, danger, and structure, each running between its two poles. " + words + ", larger when nearer; each number is a word’s distance from the centre in this view. Let go near a plane and the view settles onto it.";
+      }
+      if (labelsByRank()) {
+        text += " Points are labelled by their rank in the list.";
+      }
+      caption.textContent = text;
     }
 
     function drawSelector() {
+      var here = settled ? settled.name : null;
       var cells = [];
       for (var row = 1; row <= 3; row += 1) {
         for (var column = 1; column <= 3; column += 1) {
@@ -324,15 +600,16 @@
             cells.push('<span class="plane-cell empty"></span>');
             continue;
           }
-          var plane = row + "-" + column;
-          var spec = planeSpec(plane);
-          cells.push('<button type="button" class="plane-cell' + (plane === currentPlane ? " on" : "") + '" data-plane="' + plane + '" aria-pressed="' + (plane === currentPlane ? "true" : "false") + '" title="' + spec.across + " across, " + spec.up.toLowerCase() + ' up">' + row + "–" + column + "</button>");
+          var name = row + "-" + column;
+          var hint = catalog.dimensionNames[row - 1] + " across, " + catalog.dimensionNames[column - 1].toLowerCase() + " up";
+          cells.push('<button type="button" class="plane-cell' + (name === here ? " on" : "") + '" data-plane="' + name + '" aria-pressed="' + (name === here ? "true" : "false") + '" title="' + hint + '">' + row + "–" + column + "</button>");
         }
       }
       selector.innerHTML = cells.join("");
-      diagonalButton.classList.toggle("on", currentPlane === diagonalPlane);
-      diagonalButton.setAttribute("aria-pressed", currentPlane === diagonalPlane ? "true" : "false");
+      diagonalButton.classList.toggle("on", here === diagonalPlane);
+      diagonalButton.setAttribute("aria-pressed", here === diagonalPlane ? "true" : "false");
       diagonalButton.title = "Goodness across, aggression up: the power-danger plane turned by 45°";
+      planeButton.setAttribute("aria-label", "Change plane (now " + viewTitle().replace("Ousiogram: ", "") + ")");
     }
 
     function openPopup() {
@@ -355,8 +632,11 @@
       if (!button) {
         return;
       }
-      setPlane(button.getAttribute("data-plane"));
+      var plane = planeNamed(button.getAttribute("data-plane"));
       closePopup();
+      if (plane) {
+        glideTo(plane, 800);
+      }
     });
     planeButton.addEventListener("click", function () {
       if (popup.hidden) {
@@ -377,42 +657,6 @@
       }
     });
 
-    // ---- compass ring labels ----
-
-    var ringLabels = [];
-
-    function ringEntry(spec, angle) {
-      var record = directionAt(spec, angle);
-      var lines = record.segments.map(function (segment) {
-        return segment.text.toLowerCase();
-      });
-      var colours = [];
-      if (record.segments.length === 2) {
-        lines[0] += "-";
-        colours = [record.segments[0].colours[0], record.segments[1].colours[0]];
-      } else {
-        colours = record.segments[0].colours.slice();
-      }
-      return { angle: angle, lines: lines, colours: colours, href: setup.directionPrefix + record.slug + "/" + setup.pageSuffix };
-    }
-
-    function drawLabels(spec) {
-      ringLabels = [0, 45, 90, 135, 180, 225, 270, 315].map(function (angle) {
-        return ringEntry(spec, angle);
-      });
-      var across = spec.acrossPoles[0] + " ⇔ " + spec.acrossPoles[1];
-      var up = spec.upPoles[0] + " ⇔ " + spec.upPoles[1];
-      var text = spec.across + " across (" + across + "), " + spec.up.toLowerCase() + " up (" + up + "). ";
-      if (spec.diagonal) {
-        text += "This is the power-danger plane turned by 45°. ";
-      }
-      text += "The grey points are all " + count.toLocaleString() + " words; the alternating wedges are the eight directions of the compass; each number is a word’s distance from the centre in this plane.";
-      if (labelsByRank()) {
-        text += " Points are labelled by their rank in the list.";
-      }
-      caption.textContent = text;
-    }
-
     // ---- drawing ----
 
     function cssColour(name) {
@@ -428,14 +672,8 @@
     }
 
     function labelsByRank() {
-      return svg.parentNode.getBoundingClientRect().width < 440 && members.length > 12;
+      return plot.getBoundingClientRect().width < 440 && members.length > 12;
     }
-
-    var hot = -1;
-    var geometry = null;
-    var shownPlaces = null;
-    var animation = null;
-    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function polar(centre, radius, degrees) {
       var radians = degrees * Math.PI / 180;
@@ -443,7 +681,7 @@
     }
 
     function measure() {
-      var size = Math.round(svg.parentNode.getBoundingClientRect().width);
+      var size = Math.round(plot.getBoundingClientRect().width);
       var narrow = size < 440;
       var half = size / 2;
       var cardinalFont = narrow ? 14 : 18;
@@ -462,19 +700,14 @@
       };
     }
 
-    // Places of every word in the current plane, in plane units.
-    function placesFor(spec) {
-      var places = new Float32Array(count * 2);
-      for (var index = 0; index < count; index += 1) {
-        var place = project(spec, index);
-        places[index * 2] = place[0];
-        places[index * 2 + 1] = place[1];
-      }
-      return places;
-    }
+    // The canvas holds the disc, the cones of the compass (only on or near a
+    // plane), and every word as a point. Between planes, nearer points are
+    // drawn larger and stronger, so the cloud reads as a solid.
+    var screenX = new Float32Array(count);
+    var screenY = new Float32Array(count);
+    var depthBin = new Uint8Array(count);
 
-    // The canvas holds the cones of the compass and every word as a point.
-    function paintCanvas(places) {
+    function paintCanvas() {
       var ratio = window.devicePixelRatio || 1;
       var size = geometry.size;
       if (canvas.width !== Math.round(size * ratio)) {
@@ -486,16 +719,24 @@
       context.clearRect(0, 0, size, size);
       var half = geometry.half;
       var reach = geometry.reach;
-      var coneColours = [cssColour("--og-cone-a"), cssColour("--og-cone-b")];
-      for (var cone = 0; cone < 8; cone += 1) {
-        var from = (cone * 45 - 22.5) * Math.PI / 180;
-        var to = (cone * 45 + 22.5) * Math.PI / 180;
-        context.beginPath();
-        context.moveTo(half, half);
-        context.arc(half, half, reach, from, to);
-        context.closePath();
-        context.fillStyle = coneColours[cone % 2];
-        context.fill();
+      var flat = planeness();
+      context.beginPath();
+      context.arc(half, half, reach, 0, 2 * Math.PI);
+      context.fillStyle = cssColour("--og-cone-a");
+      context.fill();
+      if (flat > 0) {
+        context.globalAlpha = flat;
+        context.fillStyle = cssColour("--og-cone-b");
+        for (var cone = 1; cone < 8; cone += 2) {
+          var from = (cone * 45 - 22.5) * Math.PI / 180;
+          var to = (cone * 45 + 22.5) * Math.PI / 180;
+          context.beginPath();
+          context.moveTo(half, half);
+          context.arc(half, half, reach, from, to);
+          context.closePath();
+          context.fill();
+        }
+        context.globalAlpha = 1;
       }
       context.save();
       context.setLineDash([3, 4]);
@@ -505,15 +746,53 @@
       context.arc(half, half, reach, 0, 2 * Math.PI);
       context.stroke();
       context.restore();
+
+      var scale = reach / fullScale;
+      var x0 = view[0][0];
+      var x1 = view[0][1];
+      var x2 = view[0][2];
+      var y0 = view[1][0];
+      var y1 = view[1][1];
+      var y2 = view[1][2];
+      var z0 = view[2][0];
+      var z1 = view[2][1];
+      var z2 = view[2][2];
+      var layered = flat < 1;
+      for (var index = 0; index < count; index += 1) {
+        var base = index * 3;
+        var power = values[base];
+        var danger = values[base + 1];
+        var structure = values[base + 2];
+        screenX[index] = half + (power * x0 + danger * x1 + structure * x2) * scale;
+        screenY[index] = half - (power * y0 + danger * y1 + structure * y2) * scale;
+        if (layered) {
+          var depth = power * z0 + danger * z1 + structure * z2;
+          depthBin[index] = depth > depthBand ? 2 : (depth < -depthBand ? 0 : 1);
+        }
+      }
       // smaller plots get smaller, fainter points, so the cloud keeps its shape
       var side = Math.max(1.1, Math.min(2.0, reach / 160));
+      var alpha = Math.max(0.12, Math.min(0.3, reach / 1000));
       context.fillStyle = cssColour("--muted");
-      context.globalAlpha = Math.max(0.12, Math.min(0.3, reach / 1000));
-      var scale = reach / fullScale;
-      for (var index = 0; index < count; index += 1) {
-        var x = half + places[index * 2] * scale;
-        var y = half - places[index * 2 + 1] * scale;
-        context.fillRect(x - side / 2, y - side / 2, side, side);
+      if (!layered) {
+        context.globalAlpha = alpha;
+        for (var position = 0; position < count; position += 1) {
+          context.fillRect(screenX[position] - side / 2, screenY[position] - side / 2, side, side);
+        }
+      } else {
+        // how much the layers differ grows as the view leaves the plane
+        var spread = 1 - flat;
+        var sides = [side * (1 - 0.25 * spread), side, side * (1 + 0.45 * spread)];
+        var alphas = [alpha * (1 - 0.35 * spread), alpha, alpha * (1 + 0.4 * spread)];
+        for (var bin = 0; bin < 3; bin += 1) {
+          var binSide = sides[bin];
+          context.globalAlpha = alphas[bin];
+          for (var place = 0; place < count; place += 1) {
+            if (depthBin[place] === bin) {
+              context.fillRect(screenX[place] - binSide / 2, screenY[place] - binSide / 2, binSide, binSide);
+            }
+          }
+        }
       }
       context.globalAlpha = 1;
     }
@@ -533,15 +812,31 @@
 
     var ringCounter = 0;
 
-    // Each label sits on a curved band, as on the Archetypome's ousiogram. A
-    // one-colour band is a pole; a two-colour band is a compass diagonal (one
-    // line) or a combination with structure (two lines), blending across the
-    // middle of the band.
+    function ringEntry(angle) {
+      var record = directionAt(angle);
+      var lines = record.segments.map(function (segment) {
+        return segment.text.toLowerCase();
+      });
+      var colours = [];
+      if (record.segments.length === 2) {
+        lines[0] += "-";
+        colours = [record.segments[0].colours[0], record.segments[1].colours[0]];
+      } else {
+        colours = record.segments[0].colours.slice();
+      }
+      return { angle: angle, lines: lines, colours: colours, href: setup.directionPrefix + record.slug + "/" + setup.pageSuffix };
+    }
+
+    // The compass ring, drawn only when the view lies on a plane. Each label
+    // sits on a curved band, as on the Archetypome's ousiogram. A one-colour
+    // band is a pole; a two-colour band is a compass diagonal (one line) or a
+    // combination with structure (two lines), blending across the middle.
     function drawRing() {
+      var ringLabels = [0, 45, 90, 135, 180, 225, 270, 315].map(ringEntry);
       var centre = geometry.half;
       var middle = geometry.ringMiddle;
       var baseFont = geometry.cardinalFont;
-      var ring = make("g", { class: "og-ring" }, svg);
+      var ring = make("g", { class: "og-ring oo-arrive" }, svg);
       var defs = make("defs", {}, ring);
       var prefix = "oo-ring-" + (ringCounter += 1) + "-";
       var fontScale = 1;
@@ -627,10 +922,73 @@
       });
     }
 
+    // The three dimensions as lines through the centre, each end tagged with
+    // its pole. They show while the view is between planes; the tags are small
+    // straight capsules that ride on the line ends, so nothing has to bend as
+    // the space turns. On a plane the compass ring takes over.
+    var axisParts = [];
+
+    function drawAxes() {
+      axisParts = [];
+      var layer = make("g", { class: "oo-axes", "aria-hidden": "true" }, svg);
+      var font = geometry.narrow ? 11 : 13;
+      for (var dimension = 0; dimension < 3; dimension += 1) {
+        var line = make("line", { class: "oo-axis" }, layer);
+        var ends = [];
+        for (var side = 0; side < 2; side += 1) {
+          var name = catalog.poles[dimension][side];
+          var colour = catalog.directions[String((side === 1 ? 1 : 2) * Math.pow(3, dimension))].segments[0].colours[0];
+          var tag = make("g", { class: "oo-tag" }, layer);
+          var box = make("rect", { rx: (font * 0.85).toFixed(1), style: "fill: color-mix(in srgb, var(--" + colour + ") 34%, var(--surface)); stroke: var(--" + colour + ")" }, tag);
+          var text = make("text", { "font-size": font, "text-anchor": "middle" }, tag);
+          text.textContent = name.toLowerCase();
+          var width = textWidth(text) + font * 1.2;
+          var height = font * 1.7;
+          box.setAttribute("x", (-width / 2).toFixed(1));
+          box.setAttribute("y", (-height / 2).toFixed(1));
+          box.setAttribute("width", width.toFixed(1));
+          box.setAttribute("height", height.toFixed(1));
+          text.setAttribute("y", (font * 0.34).toFixed(1));
+          tag.tagWidth = width;
+          tag.tagHeight = height;
+          ends.push(tag);
+        }
+        axisParts.push({ line: line, ends: ends });
+      }
+      placeAxes();
+    }
+
+    function placeAxes() {
+      var half = geometry.half;
+      var reach = geometry.reach;
+      axisParts.forEach(function (part, dimension) {
+        var across = view[0][dimension];
+        var up = view[1][dimension];
+        var length = Math.hypot(across, up);
+        // an axis pointing at the viewer has nothing to show
+        var strength = Math.max(0, Math.min(1, (length - 0.2) / 0.3));
+        part.line.setAttribute("x1", (half - across * reach * 0.8).toFixed(1));
+        part.line.setAttribute("y1", (half + up * reach * 0.8).toFixed(1));
+        part.line.setAttribute("x2", (half + across * reach * 0.8).toFixed(1));
+        part.line.setAttribute("y2", (half - up * reach * 0.8).toFixed(1));
+        part.line.setAttribute("opacity", strength.toFixed(2));
+        part.ends.forEach(function (tag, side) {
+          var sign = side === 1 ? 1 : -1;
+          var x = half + sign * across * reach * 0.88;
+          var y = half - sign * up * reach * 0.88;
+          tag.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ")");
+          tag.setAttribute("opacity", strength.toFixed(2));
+          tag.tagX = x;
+          tag.tagY = y;
+          tag.tagStrength = strength;
+        });
+      });
+    }
+
     // Labels start beside their points, on the side away from the centre, then
     // push apart from each other and from every labelled point, with a spring
     // back toward where they started (as on the Archetypome's ousiogram).
-    function placeLabels(items, size, limit) {
+    function placeLabels(items, size, limit, obstacles) {
       var half = size / 2;
       items.forEach(function (item, position) {
         var dx = item.px - half;
@@ -676,6 +1034,19 @@
               }
             }
           }
+          // names keep clear of the pole tags on the ends of the three lines
+          for (var fourth = 0; fourth < obstacles.length; fourth += 1) {
+            var block = obstacles[fourth];
+            var blockX = (a.width + block.width) / 2 + padding - Math.abs(a.cx - block.cx);
+            var blockY = (a.height + block.height) / 2 + padding - Math.abs(a.cy - block.cy);
+            if (blockX > 0 && blockY > 0) {
+              if (blockY < blockX) {
+                a.cy += (a.cy < block.cy ? -1 : 1) * blockY * 0.5;
+              } else {
+                a.cx += (a.cx < block.cx ? -1 : 1) * blockX * 0.5;
+              }
+            }
+          }
           a.cx += (a.wantX - a.cx) * 0.03;
           a.cy += (a.wantY - a.cy) * 0.03;
           var offsetX = a.cx - half;
@@ -694,9 +1065,13 @@
       }
     }
 
-    // The labelled words, the centre cross, and the compass ring. With hidden
-    // set, the labelled words stay out of sight until the class is removed.
-    function drawOverlay(spec, hidden) {
+    // Everything above the canvas. While the space is turning, only the
+    // lines of the three dimensions and the labelled words' dots are drawn,
+    // and they follow the turn; names and the compass ring come back when
+    // the view comes to rest.
+    var memberDots = [];
+
+    function drawOverlay(turning) {
       var size = geometry.size;
       var half = geometry.half;
       var fontSize = geometry.fontSize;
@@ -707,153 +1082,332 @@
       while (svg.firstChild) {
         svg.removeChild(svg.firstChild);
       }
+      memberDots = [];
+      axisParts = [];
+      if (turning || !settled) {
+        drawAxes();
+      }
       make("line", { x1: half - 14, y1: half, x2: half + 14, y2: half, class: "og-cross" }, svg);
       make("line", { x1: half, y1: half - 14, x2: half, y2: half + 14, class: "og-cross" }, svg);
       var scale = geometry.reach / fullScale;
-      var layer = make("g", { class: "og-members" + (hidden ? " moving" : "") }, svg);
+      var layer = make("g", { class: "og-members" + (turning ? "" : " oo-arrive") }, svg);
       var items = members.map(function (item, position) {
-        var place = project(spec, item.index);
-        var group = make("g", { class: "og-member" + (item.main ? " main" : ""), "data-member": position }, layer);
-        var link = make("a", { href: item.href }, group);
-        var line = make("line", { class: "og-leader" }, link);
-        var tag = make("g", { class: "og-tag" }, link);
-        var box = make("rect", { class: "og-box", rx: 3 }, tag);
-        var label = make("text", { class: "og-name", "font-size": fontSize }, tag);
-        var distance = Math.round(Math.hypot(place[0], place[1]));
-        if (byRank) {
-          label.textContent = String(position + 1);
-          label.appendChild(make("title", {})).textContent = item.name + ", " + distance;
-        } else {
-          label.innerHTML = escapeText(item.name) + ' <tspan class="og-distance" font-size="' + (fontSize - 2) + '">' + distance + "</tspan>";
-        }
-        return {
-          line: line,
-          box: box,
-          label: label,
+        var place = project(item.index);
+        var entry = {
           href: item.href,
           main: Boolean(item.main),
           px: half + place[0] * scale,
           py: half - place[1] * scale,
-          width: textWidth(label) + (byRank ? 6 : 8),
-          height: fontSize + 6,
-          cx: 0,
-          cy: 0,
-          wantX: 0,
-          wantY: 0,
         };
-      });
-      placeLabels(items, size, geometry.ringRadius - 1);
-      items.forEach(function (item) {
-        var left = item.cx - item.width / 2;
-        var top = item.cy - item.height / 2;
-        item.box.setAttribute("x", left.toFixed(1));
-        item.box.setAttribute("y", top.toFixed(1));
-        item.box.setAttribute("width", item.width.toFixed(1));
-        item.box.setAttribute("height", item.height.toFixed(1));
-        item.label.setAttribute("x", (left + 4).toFixed(1));
-        item.label.setAttribute("y", (item.cy + fontSize * 0.36).toFixed(1));
-        var nearX = Math.max(left, Math.min(item.px, left + item.width));
-        var nearY = Math.max(top, Math.min(item.py, top + item.height));
-        if (Math.hypot(nearX - item.px, nearY - item.py) > 3) {
-          item.line.setAttribute("x1", item.px.toFixed(1));
-          item.line.setAttribute("y1", item.py.toFixed(1));
-          item.line.setAttribute("x2", nearX.toFixed(1));
-          item.line.setAttribute("y2", nearY.toFixed(1));
-        } else {
-          item.line.remove();
+        if (turning) {
+          return entry;
         }
+        var group = make("g", { class: "og-member" + (item.main ? " main" : ""), "data-member": position }, layer);
+        var link = make("a", { href: item.href }, group);
+        entry.line = make("line", { class: "og-leader" }, link);
+        var tag = make("g", { class: "og-tag" }, link);
+        entry.box = make("rect", { class: "og-box", rx: 3 }, tag);
+        entry.label = make("text", { class: "og-name", "font-size": fontSize }, tag);
+        var distance = Math.round(Math.hypot(place[0], place[1]));
+        if (byRank) {
+          entry.label.textContent = String(position + 1);
+          entry.label.appendChild(make("title", {})).textContent = item.name + ", " + distance;
+        } else {
+          entry.label.innerHTML = escapeText(item.name) + ' <tspan class="og-distance" font-size="' + (fontSize - 2) + '">' + distance + "</tspan>";
+        }
+        entry.width = textWidth(entry.label) + (byRank ? 6 : 8);
+        entry.height = fontSize + 6;
+        return entry;
       });
+      if (!turning) {
+        var obstacles = [];
+        axisParts.forEach(function (part) {
+          part.ends.forEach(function (tag) {
+            if (tag.tagStrength > 0.3) {
+              obstacles.push({ cx: tag.tagX, cy: tag.tagY, width: tag.tagWidth, height: tag.tagHeight });
+            }
+          });
+        });
+        placeLabels(items, size, geometry.ringRadius - 1, obstacles);
+        items.forEach(function (item) {
+          var left = item.cx - item.width / 2;
+          var top = item.cy - item.height / 2;
+          item.box.setAttribute("x", left.toFixed(1));
+          item.box.setAttribute("y", top.toFixed(1));
+          item.box.setAttribute("width", item.width.toFixed(1));
+          item.box.setAttribute("height", item.height.toFixed(1));
+          item.label.setAttribute("x", (left + 4).toFixed(1));
+          item.label.setAttribute("y", (item.cy + fontSize * 0.36).toFixed(1));
+          var nearX = Math.max(left, Math.min(item.px, left + item.width));
+          var nearY = Math.max(top, Math.min(item.py, top + item.height));
+          if (Math.hypot(nearX - item.px, nearY - item.py) > 3) {
+            item.line.setAttribute("x1", item.px.toFixed(1));
+            item.line.setAttribute("y1", item.py.toFixed(1));
+            item.line.setAttribute("x2", nearX.toFixed(1));
+            item.line.setAttribute("y2", nearY.toFixed(1));
+          } else {
+            item.line.remove();
+          }
+        });
+      }
       // dots sit above every label so none is hidden
       var dots = make("g", { class: "og-dots" }, layer);
       items.forEach(function (item, position) {
         var link = make("a", { href: item.href }, dots);
-        make("circle", { class: "og-dot" + (item.main ? " main" : ""), "data-member": position, cx: item.px.toFixed(1), cy: item.py.toFixed(1), r: (geometry.narrow ? 4 : 5) + (item.main ? 1.5 : 0) }, link);
+        var circle = make("circle", { class: "og-dot" + (item.main ? " main" : ""), "data-member": position, cx: item.px.toFixed(1), cy: item.py.toFixed(1), r: (geometry.narrow ? 4 : 5) + (item.main ? 1.5 : 0) }, link);
+        memberDots.push(circle);
       });
-      drawRing();
-      if (hot >= 0) {
-        setHot(hot);
+      if (!turning && settled) {
+        drawRing();
+      }
+      if (!turning && hot >= 0) {
+        var stillHot = hot;
+        hot = -1;
+        setHot(stillHot);
       }
     }
 
-    function draw(animate) {
+    // One frame of a turn: the points, the three lines, and the dots.
+    function paintTurn() {
+      paintCanvas();
+      placeAxes();
+      var half = geometry.half;
+      var scale = geometry.reach / fullScale;
+      memberDots.forEach(function (circle, position) {
+        var place = project(members[position].index);
+        circle.setAttribute("cx", (half + place[0] * scale).toFixed(1));
+        circle.setAttribute("cy", (half - place[1] * scale).toFixed(1));
+      });
+    }
+
+    // The view at rest: everything is redrawn, with names and, on a plane, the ring.
+    function rest() {
       geometry = measure();
       if (geometry.size < 50) {
         return;
       }
-      var spec = planeSpec(currentPlane);
+      plot.classList.remove("turning");
+      title.textContent = viewTitle();
       drawSelector();
-      planeButton.setAttribute("aria-label", "Change plane (now " + planeName(currentPlane) + ")");
-      title.textContent = "Ousiogram: " + planeName(currentPlane);
       if (explorer && !customWords.length) {
-        members = landmarkMembers(spec);
+        members = landmarkMembers();
       }
       if (explorer) {
-        drawCast(spec);
+        drawCast();
       }
-      drawLabels(spec);
-      var target = placesFor(spec);
+      writeCaption();
+      paintCanvas();
+      drawOverlay(false);
+    }
+
+    function startTurning() {
       if (animation) {
         window.cancelAnimationFrame(animation);
         animation = null;
       }
-      if (!animate || !shownPlaces || reducedMotion) {
-        shownPlaces = target;
-        paintCanvas(shownPlaces);
-        drawOverlay(spec, false);
+      if (!moving) {
+        moving = true;
+        settled = null;
+        plot.classList.add("turning");
+        title.textContent = viewTitle();
+        drawOverlay(true);
+      }
+    }
+
+    // Turn smoothly to a plane, then rest there.
+    function glideTo(plane, duration) {
+      startTurning();
+      var from = toQuaternion(view);
+      var to = toQuaternion(plane.orientation);
+      var started = null;
+      function arrive() {
+        animation = null;
+        moving = false;
+        view = plane.orientation;
+        settled = plane;
+        writeAddress();
+        rest();
+      }
+      if (reducedMotion || duration <= 0 || angleBetween(view, plane.orientation) < 0.5) {
+        arrive();
         return;
       }
-      // every point glides from its old place to its new one
-      var from = shownPlaces;
-      var started = null;
-      var duration = 800;
-      // the labels wait, hidden, until the points have arrived
-      drawOverlay(spec, true);
       function frame(now) {
         if (started === null) {
           started = now;
         }
         var progress = Math.min(1, (now - started) / duration);
         var eased = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-        var between = new Float32Array(from.length);
-        for (var position = 0; position < from.length; position += 1) {
-          between[position] = from[position] + (target[position] - from[position]) * eased;
-        }
-        paintCanvas(between);
+        view = between(from, to, eased);
+        paintTurn();
         if (progress < 1) {
           animation = window.requestAnimationFrame(frame);
         } else {
-          animation = null;
-          shownPlaces = target;
-          var arrived = svg.querySelector(".og-members");
-          if (arrived) {
-            arrived.classList.remove("moving");
-          }
+          arrive();
         }
       }
-      shownPlaces = target;
       animation = window.requestAnimationFrame(frame);
     }
 
-    function setPlane(plane) {
-      if (!validPlane(plane)) {
+    // The turn is over: settle onto a plane if one is near, otherwise rest where the view is.
+    function stopTurning() {
+      view = tidied(view);
+      var near = nearestPlane(view);
+      if (near.angle < snapAngle) {
+        moving = true;
+        glideTo(near.plane, 260);
         return;
       }
-      currentPlane = plane;
+      moving = false;
+      settled = null;
       writeAddress();
-      draw(true);
+      rest();
     }
+
+    // ---- turning by hand ----
+    //
+    // Dragging inside the disc tumbles the space, as if the cloud were a ball
+    // under the pointer. Dragging on the ring outside the disc spins the view
+    // about its centre. On a touch screen an up-or-down swipe still scrolls
+    // the page; a drag that starts sideways turns the space.
+
+    var drag = null;
+    var pendingFrame = false;
+
+    function requestTurnFrame() {
+      if (pendingFrame) {
+        return;
+      }
+      pendingFrame = true;
+      window.requestAnimationFrame(function () {
+        pendingFrame = false;
+        if (moving) {
+          paintTurn();
+        }
+      });
+    }
+
+    function pointerPlace(event) {
+      var box = plot.getBoundingClientRect();
+      return [event.clientX - box.left, event.clientY - box.top];
+    }
+
+    plot.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" && event.button !== 0) {
+        return;
+      }
+      if (!geometry) {
+        return;
+      }
+      var place = pointerPlace(event);
+      var fromCentre = Math.hypot(place[0] - geometry.half, place[1] - geometry.half);
+      drag = { id: event.pointerId, x: place[0], y: place[1], turning: false, spin: fromCentre > geometry.ringRadius };
+    });
+
+    plot.addEventListener("pointermove", function (event) {
+      if (!drag || event.pointerId !== drag.id) {
+        return;
+      }
+      var place = pointerPlace(event);
+      if (!drag.turning) {
+        if (Math.hypot(place[0] - drag.x, place[1] - drag.y) < dragThreshold) {
+          return;
+        }
+        drag.turning = true;
+        try {
+          plot.setPointerCapture(drag.id);
+        } catch (error) {
+          // the drag still works while the pointer stays over the plot
+        }
+        startTurning();
+      }
+      var half = geometry.half;
+      if (drag.spin) {
+        var before = Math.atan2(-(drag.y - half), drag.x - half);
+        var after = Math.atan2(-(place[1] - half), place[0] - half);
+        view = turned(screenRotation(2, after - before), view);
+      } else {
+        var perPixel = 1 / geometry.reach;
+        view = turned(screenRotation(1, (place[0] - drag.x) * perPixel), view);
+        view = turned(screenRotation(0, (place[1] - drag.y) * perPixel), view);
+      }
+      drag.x = place[0];
+      drag.y = place[1];
+      event.preventDefault();
+      requestTurnFrame();
+    });
+
+    function endDrag(event) {
+      if (!drag || event.pointerId !== drag.id) {
+        return;
+      }
+      var wasTurning = drag.turning;
+      drag = null;
+      if (wasTurning) {
+        // the click that ends a drag must not follow a link under the pointer
+        var swallow = function (clickEvent) {
+          clickEvent.preventDefault();
+          clickEvent.stopPropagation();
+        };
+        window.addEventListener("click", swallow, true);
+        window.setTimeout(function () {
+          window.removeEventListener("click", swallow, true);
+        }, 0);
+        stopTurning();
+      }
+    }
+
+    plot.addEventListener("pointerup", endDrag);
+    plot.addEventListener("pointercancel", endDrag);
+    // a drag that starts on a labelled word or a ring label turns the space; it must not drag the link away
+    plot.addEventListener("dragstart", function (event) {
+      event.preventDefault();
+    });
+
+    // Arrow keys turn the space in steps when the plot has the keyboard.
+    plot.setAttribute("tabindex", "0");
+    plot.setAttribute("aria-label", "Ousiogram. Arrow keys turn the space; drag to turn it freely.");
+    plot.addEventListener("keydown", function (event) {
+      var step = keyStep * Math.PI / 180;
+      var rotation = null;
+      if (event.key === "ArrowLeft") {
+        rotation = screenRotation(1, -step);
+      } else if (event.key === "ArrowRight") {
+        rotation = screenRotation(1, step);
+      } else if (event.key === "ArrowUp") {
+        rotation = screenRotation(0, -step);
+      } else if (event.key === "ArrowDown") {
+        rotation = screenRotation(0, step);
+      }
+      if (!rotation || event.target !== plot) {
+        return;
+      }
+      event.preventDefault();
+      startTurning();
+      view = turned(rotation, view);
+      stopTurning();
+    });
 
     // ---- linking the list and the plot ----
 
     function setHot(position) {
+      if (position === hot && position >= 0) {
+        return;
+      }
       hot = position;
       svg.querySelectorAll(".og-member, .og-dot").forEach(function (element) {
         element.classList.toggle("hot", String(element.getAttribute("data-member")) === String(position));
         element.classList.toggle("dim", position >= 0 && String(element.getAttribute("data-member")) !== String(position));
       });
+      // The hot word's name is lifted above the other names, once. Moving it
+      // again while it is already on top would make the browser drop the
+      // click that follows, and the name is a link.
       var group = svg.querySelector('.og-member[data-member="' + position + '"]');
       if (group) {
-        group.parentNode.insertBefore(group, group.parentNode.querySelector(".og-dots"));
+        var dots = group.parentNode.querySelector(".og-dots");
+        if (group.nextSibling !== dots) {
+          group.parentNode.insertBefore(group, dots);
+        }
       }
       if (castList) {
         Array.prototype.forEach.call(castList.children, function (item) {
@@ -863,13 +1417,18 @@
     }
 
     svg.addEventListener("mouseover", function (event) {
+      if (moving) {
+        return;
+      }
       var target = event.target.closest("[data-member]");
       if (target) {
         setHot(parseInt(target.getAttribute("data-member"), 10));
       }
     });
     svg.addEventListener("mouseleave", function () {
-      setHot(-1);
+      if (!moving) {
+        setHot(-1);
+      }
     });
 
     // ---- the ousiogram page: which words are labelled ----
@@ -879,13 +1438,13 @@
       return { index: index, name: word, href: setup.wordPrefix + encodeURIComponent(slugOf(word)) + "/" + setup.pageSuffix };
     }
 
-    // The farthest word from the centre in each sector of the plane.
-    function landmarkMembers(spec) {
+    // The farthest word from the centre in each sector of the view.
+    function landmarkMembers() {
       var width = 360 / landmarkSectors;
       var best = [];
       var bestRadius = [];
       for (var index = 0; index < count; index += 1) {
-        var place = project(spec, index);
+        var place = project(index);
         var radius = Math.hypot(place[0], place[1]);
         var angle = (Math.atan2(place[1], place[0]) * 180 / Math.PI + 360) % 360;
         var sector = Math.floor(((angle + width / 2) % 360) / width);
@@ -899,9 +1458,9 @@
       }).map(wordMember);
     }
 
-    function drawCast(spec) {
+    function drawCast() {
       var ranked = members.map(function (item) {
-        var place = project(spec, item.index);
+        var place = project(item.index);
         return { item: item, distance: Math.hypot(place[0], place[1]) };
       }).sort(function (first, second) {
         return second.distance - first.distance;
@@ -920,8 +1479,8 @@
       var note = document.getElementById("oo-cast-note");
       if (note) {
         note.textContent = customWords.length
-          ? "Your words, ranked by distance from the centre in this plane. Add more, or go back to the landmarks."
-          : "The farthest word from the centre in each of " + landmarkSectors + " directions of this plane. Add any word to label it.";
+          ? "Your words, ranked by distance from the centre in this view. Add more, or go back to the landmarks."
+          : "The farthest word from the centre in each of " + landmarkSectors + " directions of this view. Add any word to label it.";
       }
       if (window.stackCapsules) {
         window.stackCapsules(castList);
@@ -945,7 +1504,7 @@
         });
         members = customWords.map(wordMember);
         writeAddress();
-        draw(false);
+        rest();
       }
 
       function addWord(text) {
@@ -1058,46 +1617,44 @@
 
     // ---- start ----
 
+    function redrawAtRest() {
+      if (!moving) {
+        rest();
+      }
+    }
+
     var resizeTimer = null;
     window.addEventListener("resize", function () {
       if (resizeTimer) {
         clearTimeout(resizeTimer);
       }
-      resizeTimer = setTimeout(function () {
-        draw(false);
-      }, 150);
+      resizeTimer = setTimeout(redrawAtRest, 150);
     });
     // the canvas takes its colours from the theme, so it is repainted when the theme changes
     var themeButton = document.getElementById("theme-button");
     if (themeButton) {
       themeButton.addEventListener("click", function () {
-        window.setTimeout(function () {
-          draw(false);
-        }, 0);
+        window.setTimeout(redrawAtRest, 0);
       });
     }
     if (window.matchMedia) {
       var scheme = window.matchMedia("(prefers-color-scheme: dark)");
       if (scheme.addEventListener) {
-        scheme.addEventListener("change", function () {
-          draw(false);
-        });
+        scheme.addEventListener("change", redrawAtRest);
       }
     }
 
-    currentPlane = readPlane();
+    readAddress();
     if (explorer) {
       withLexicon(function () {
         startExplorer();
-        draw(false);
+        rest();
       });
     } else {
-      draw(false);
+      rest();
     }
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        draw(false);
-      });
+      document.fonts.ready.then(redrawAtRest);
     }
   }
 
