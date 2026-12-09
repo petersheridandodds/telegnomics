@@ -40,7 +40,7 @@ import build_site as archetypome
 import ousiome_data
 import site_shell
 
-OUSIOME_BUILD_VERSION = "001"
+OUSIOME_BUILD_VERSION = "002"
 TOP_COUNT = 20
 MORE_COUNT = 100
 LANDMARK_SECTORS = 16

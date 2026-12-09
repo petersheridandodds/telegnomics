@@ -1,6 +1,36 @@
 {
-  "note": "Words in the data files that get no page and appear in no list, plot, or count. One word per entry, spelled as in the data file.",
+  "note": "Words in the data files that get no page and appear in no list, plot, or count. One word per entry, spelled as in the data file. The scores of the first group carry the raters' prejudice about groups of people; the second group is slurs.",
   "removed": [
-    "homosexual"
+    "homosexual",
+    "homosexuality",
+    "bisexual",
+    "gay",
+    "lesbian",
+    "lesbianism",
+    "queer",
+    "transsexual",
+    "transvestite",
+    "hermaphrodite",
+    "fag",
+    "faggot",
+    "dyke",
+    "sissy",
+    "spic",
+    "wetback",
+    "coon",
+    "negro",
+    "squaw",
+    "honky",
+    "wop",
+    "kraut",
+    "mick",
+    "gypsy",
+    "mongoloid",
+    "retard",
+    "retarded",
+    "cripple",
+    "midget",
+    "spaz",
+    "spastic"
   ]
 }
