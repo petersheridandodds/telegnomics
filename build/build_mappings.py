@@ -554,7 +554,7 @@ def alignment_chart_page(context):
         [
             "The 1977 *Monster Manual* has 362 types and subtypes of all kinds of creatures. Most are neutral, and there are no lawful-neutral or chaotic-neutral creatures.",
             "Yes, well done, good question in the back about the Su-monster: It *was* listed as chaotic in MM1977, but was later corrected to chaotic-evil in D&D 2e.",
-            "After the editions that followed, the evolving bestiary of D&D creatures generally became more and more aligned with evil. You know, monsters.",
+            "In the new editions of *Monster Manuals* that followed, the evolving bestiary of D&D creatures generally became more and more aligned with evil. You know, monsters.",
             "NOTE:Disc area is linear in count. Tabulated with Claude and cross-checked with ChatGPT.",
         ],
         [
