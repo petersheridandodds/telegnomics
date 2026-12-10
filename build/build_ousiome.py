@@ -1160,9 +1160,10 @@ def build(data_folder, out, offline, root=None, quiet=False):
     site_shell.main_page(out, template, read_text("templates", "assets", "telegnomics.css"), offline, version_line, {"archetypome": framework["archetypome_address"]})
     if not quiet:
         if data["removed"]:
-            print("left out", len(data["removed"]), "word(s):", ", ".join(data["removed"]))
+            # the count only: the words themselves are in config/ousiome_words_removed.json
+            print("left out", len(data["removed"]), "word(s) listed in config/ousiome_words_removed.json")
         if data["removed_missing"]:
-            print("not in the data, so nothing to leave out:", ", ".join(data["removed_missing"]))
+            print(len(data["removed_missing"]), "word(s) in config/ousiome_words_removed.json are not in the data, so there was nothing to leave out")
         print("wrote", written, "Ousiome pages and the Telegnomics main page to", out)
     return written
 
