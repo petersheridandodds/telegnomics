@@ -209,6 +209,3 @@ body[data-part="mappings"] .page > * { grid-column: 1 / -1; }
 .oo-step.evo-step-counted { min-height: 120vh; }
 .evo-count { font-family: var(--display); }
 .evo-note { font-size: 14px !important; color: var(--muted); }
-.evo-cover { float: right; width: 112px; margin: 2px 0 8px 14px; }
-.evo-cover img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
-.evo-cover figcaption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 3px; line-height: 1.25; }

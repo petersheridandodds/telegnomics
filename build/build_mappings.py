@@ -25,7 +25,6 @@ site.css, site.js); the Mappings add mappings.css and mappings.js.
 import argparse
 import datetime
 import json
-import shutil
 import math
 import os
 import sys
@@ -175,10 +174,10 @@ def numbers_table(records, settings, with_status=False):
 
 
 TABLE_NOTE = (
-    "Angle: the judges' mean direction in the structure-danger plane, 0° along Traditionalist ⇔ Adventurer "
-    "and 90° along Angel ⇔ Demon. Off its axis: degrees from Traditionalist ⇔ Adventurer for Law ⇔ Chaos, from "
-    "Angel ⇔ Demon for Evil ⇔ Good. Hero share: the part of the differential's squared length along Fool ⇔ Hero, "
-    "out of the plane. Agreement: the smallest cosine between any two judges' directions (1 is identical)."
+    "Angle: The judges' mean direction in the structure-danger plane, 0° along Traditionalist ⇔ Adventurer "
+    "and 90° along Angel ⇔ Demon. Off its axis: Degrees from Traditionalist ⇔ Adventurer for Law ⇔ Chaos, from "
+    "Angel ⇔ Demon for Evil ⇔ Good. Hero share: The part of the differential's squared length along Fool ⇔ Hero, "
+    "out of the plane. Agreement: The smallest cosine between any two judges' directions (1 is identical)."
 )
 TABLE_NOTE_ADVANCED = "Each judge's own angle, and the mean angle with each judge left out in turn."
 
@@ -220,7 +219,7 @@ def story_page(context):
                 "They match the Ousiome's power, danger, and structure.",
                 "In 1976, Gary Gygax described D&D's four alignment poles, Law, Chaos, Good, and Evil, each with a list of words. "
                 "Three language models read each pole as a character and placed it in these three dimensions. "
-                "Each line joins a pair of opposite poles: its two ends are the two poles.",
+                "Each line joins a pair of opposite poles: Its two ends are the two poles.",
             ],
         },
         {
@@ -242,7 +241,7 @@ def story_page(context):
         },
         {
             "view": {"az": 90, "el": 0, "roll": 90}, "source": "gygax1976text", "chart": True, "plane": True,
-            "heading": "Turn it a quarter: the alignment chart",
+            "heading": "Turn it a quarter: The alignment chart",
             "text": [
                 "Turn the plane a quarter clockwise. Angel comes to the top and Traditionalist to the left: Good up, Lawful left.",
                 "This is the alignment chart. Lawful good is the Saint, chaotic good the Playful Angel, lawful evil the Martinet, and chaotic evil the Chaos Agent.",
@@ -261,7 +260,7 @@ def story_page(context):
             "view": {"az": 40, "el": 24, "roll": 0}, "source": "phb3e2000", "chart": False,
             "heading": "Back in three dimensions",
             "text": [
-                "Turned back, the handbook's lines lie in the plane: their Hero shares are {} and {}.".format(percent(hb_law["hero_share"]), percent(hb_good["hero_share"])),
+                "Turned back, the handbook's lines lie in the plane: Their Hero shares are {} and {}.".format(percent(hb_law["hero_share"]), percent(hb_good["hero_share"])),
                 "Across thirty years of rules, D&D's alignments are the structure and danger of the characters they describe.",
             ],
         },
@@ -283,12 +282,12 @@ def story_page(context):
         state["plane"] = bool(step.get("plane"))
         lines.append('<section class="oo-step" data-step="{}" id="step-{}" data-state="{}"><span class="kindlabel">{} of {}</span><h2>{}</h2>{}</section>'.format(
             position, position, escape(json.dumps(state)), position, len(steps), escape(step["heading"]), paragraphs))
-    lines.append('<section class="oo-step oo-step-end"><p>Where the chart came from: <a class="textlink" href="{}">from war games to D&amp;D</a> '
+    lines.append('<section class="oo-step oo-step-end"><p>Where the chart came from: <a class="textlink" href="{}">From war games to D&amp;D</a> '
                  'and <a class="textlink" href="{}">how the alignment chart grew</a>.</p>'.format(
                      escape(linker.mapping("war-games")), escape(linker.mapping("alignment-chart"))))
-    lines.append('<p>Next: <a class="textlink" href="{}">the two sources side by side</a>, '
+    lines.append('<p>Next: <a class="textlink" href="{}">The two sources side by side</a>, '
                  '<a class="textlink" href="{}">Gygax\'s thirteen antonym pairs</a>, or <a class="textlink" href="{}">how it was done</a>.</p>'
-                 '<p>Every character in the Archetypome can be seen on the alignment chart: open any story\'s ousiogram, choose the D&amp;D cell, '
+                 '<p>Every character in the Archetypome can be seen on the alignment chart: Open any story\'s ousiogram, choose the D&amp;D cell, '
                  'and go down to <a class="textlink" href="{}">the Upside Down</a>.</p></section>'.format(
                      escape(linker.mapping("sources")), escape(linker.mapping("gygax-pairs")), escape(linker.mapping("method")),
                      escape(linker.part("archetypome", context["archetypome_present"], ARCHETYPOME_ADDRESS, "stories/"))))
@@ -342,7 +341,7 @@ def pairs_page(context):
     pairs = results["gygax_pairs"]
     lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Dungeons &amp; Dragons</span></div>'
              '<h1 class="story-title">Gygax\'s thirteen antonym pairs</h1></section>']
-    lines.append('<section class="dnd-prose"><p>From the word lists of his 1976 essay, Gygax\'s clear opposites: eight for Law ⇔ Chaos and five for Evil ⇔ Good. '
+    lines.append('<section class="dnd-prose"><p>From the word lists of his 1976 essay, Gygax\'s clear opposites: Eight for Law ⇔ Chaos and five for Evil ⇔ Good. '
                  'Each pair was read by the same three judges, as two ends of one semantic differential.</p></section>')
     groups = [("LAW_CHAOS", "Law-Chaos mapping onto archetype space"), ("GOOD_EVIL", "Evil-Good mapping onto archetype space")]
     number = 0
@@ -377,14 +376,14 @@ def method_page(context):
         ("What they were given", "The three primary archetype dimensions, each as a semantic differential between two archetypes with its descriptor words, a one-line gloss, and the traits most aligned with it, "
          "and the instruction that the three are orthogonal, so a vector has one component along each."),
         ("What they were asked", "For each pole (Law, Chaos, Good, Evil), to imagine the character described and give the vector from an average character to that character: "
-         "three signed components from -100 to 100, the largest set to ±100. Only the direction is used. For each of Gygax's antonym pairs, the vector from one word's character to the other's."),
+         "Three signed components from -100 to 100, the largest set to ±100. Only the direction is used. For each of Gygax's antonym pairs, the vector from one word's character to the other's."),
         ("Differentials", "A judge's Law ⇔ Chaos is the difference of its unit Law and Chaos vectors, made unit length again; Evil ⇔ Good likewise. "
-         "The judges' mean is the mean of their three unit differentials, made unit length. A differential has no direction: both ends are drawn."),
+         "The judges' mean is the mean of their three unit differentials, made unit length. A differential has no direction: Both ends are drawn."),
         ("Angles", "A differential's angle is its direction in the structure-danger plane: 0° along Traditionalist ⇔ Adventurer, 90° along Angel ⇔ Demon, taken between 0° and 180°."),
-        ("Hero share", "The square of a unit differential's Fool ⇔ Hero component: the part of its squared length out of the structure-danger plane."),
+        ("Hero share", "The square of a unit differential's Fool ⇔ Hero component: The part of its squared length out of the structure-danger plane."),
         ("Agreement", "The smallest cosine between any two judges' differentials. Leaving each judge out in turn, the mean angle of the other two shows how much one judge moves the result."),
         ("The chart's orientation", "The alignment chart puts Good at the top and Lawful at the left. In archetype space that is Angel up and Traditionalist left: "
-         "looking along Fool ⇔ Hero, then turning the plane a quarter clockwise. It is a turn, not a mirror image."),
+         "Looking along Fool ⇔ Hero, then turning the plane a quarter clockwise. It is a turn, not a mirror image."),
     ]
     lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Dungeons &amp; Dragons</span></div>'
              '<h1 class="story-title">How it was done</h1></section>']
@@ -415,7 +414,7 @@ def war_games_page(context):
     """From war games to D&D: the paper's history of wargaming, as dated entries."""
     linker = context["linker"]
     entries = [
-        ("c. 1780", "Prussia: chess grows into a wargame", [
+        ("c. 1780", "Prussia: Chess grows into a wargame", [
             "Chess served in part as the basis for modern tabletop wargames.",
             "Originating in Prussia around 1780, wargames were designed to help instruct students in military strategy, but were also successfully marketed to the public.",
             "The first wargame boards were square-tiled like chess, but much larger and coded for terrain (rivers, mountains). "
@@ -469,7 +468,7 @@ def war_games_page(context):
             '<div class="neutral"><b>NEUTRAL</b>Sprites, Pixies, Elves, …</div>'
             '<div class="chaos"><b>CHAOS</b>Goblins, Kobolds, Orcs, …</div></div>',
             '<p>In the game, alignment governs general behavior and mostly holds at the level of species. '
-            'A few characters and creatures appear in two categories: wizards fall under LAW and CHAOS, and giants under NEUTRAL and CHAOS.</p>',
+            'A few characters and creatures appear in two categories: Wizards fall under LAW and CHAOS, and giants under NEUTRAL and CHAOS.</p>',
             '<p class="wg-aside">In any group that endures for sufficiently long enough and formalizes its own rules and culture, an aversion to change will be entailed. '
             'Even ones where grown people play miniature wargames with toy soldiers.</p>',
         ],
@@ -493,7 +492,7 @@ def war_games_page(context):
             body += "".join(asides[aside])
         lines.append('<div class="wg-entry"><div class="wg-year">{}</div><div class="wg-text"><h2>{}</h2>{}</div></div>'.format(escape(year), rich(heading), body))
     lines.append("</div>")
-    lines.append('<section class="wg-intro"><p>Next: <a class="textlink" href="{}">how the alignment chart grew from <i>Chainmail</i>\'s three boxes</a>, '
+    lines.append('<section class="wg-intro"><p>Next: <a class="textlink" href="{}">How the alignment chart grew from <i>Chainmail</i>\'s three boxes</a>, '
                  'and <a class="textlink" href="{}">where it sits in archetype space</a>.</p></section>'.format(
                      escape(linker.mapping("alignment-chart")), escape(linker.mapping())))
     sources = [
@@ -527,7 +526,7 @@ def alignment_chart_page(context):
             "against Chaos, those who would want an individuated existence with no hierarchies of authority.",
             "Michael Moorcock built a complex multiverse fantasy around Law and Chaos with a third mixed state: Cosmic Balance.",
             "Taking inspiration from Anderson and Moorcock, and though they did not yet use the word, Gygax and Perren instantiated Law ⇔ Chaos alignment into *Chainmail*'s fantasy supplement: "
-            "every creature is LAW, NEUTRAL, or CHAOS.",
+            "Every creature is LAW, NEUTRAL, or CHAOS.",
         ],
         [
             "Three years after *Chainmail*, Gygax and Arneson published *Dungeons & Dragons*.",
@@ -537,7 +536,7 @@ def alignment_chart_page(context):
         [
             "Two years later, Gygax published a short essay in *The Strategic Review* where he first laid out the two dimensional plane of alignment, Law ⇔ Chaos across and Evil ⇔ Good up.",
             "He observes a widespread conflation of ‘lawful’ with ‘good’ and ‘chaotic’ with ‘evil’, one he himself had shared. Law and Chaos, he writes, are “neither good nor evil in their definitions.”",
-            "But even though Gygax locates creatures throughout the 2-d alignment space, he sees only 5 alignments: lawful-good, chaotic-good, neutral, lawful-evil, and chaotic-evil. "
+            "But even though Gygax locates creatures throughout the 2-d alignment space, he sees only 5 alignments: Lawful-good, chaotic-good, neutral, lawful-evil, and chaotic-evil. "
             "Gygax did not register the axes themselves as alignments.",
         ],
         [
@@ -555,17 +554,17 @@ def alignment_chart_page(context):
         [
             "In tabulating alignment categories from the *Monster Manual*, we find neither 5 nor 9 alignment types but rather 7.",
             "The manual comprises 362 types and subtypes with distinct alignments. Where subtypes are given specific alignments, they are counted separately: "
-            "the five kinds of lycanthrope add five alignments (werebears are chaotic-good, werewolves are chaotic-evil).",
+            "The five kinds of lycanthrope add five alignments (werebears are chaotic-good, werewolves are chaotic-evil).",
             "Neutral holds 222 of the 362 (61.3%). There are no lawful-neutral or chaotic-neutral creatures.",
-            "Only the homunculus has no alignment, as it is functionally a puppet generated by a spell and thus an extension of the spellcaster. "
-            "One creature, the Su-monster, was listed as chaotic but later corrected to chaotic-evil in D&D 2e.",
+            "Only the homunculus has no alignment, as it is functionally a puppet generated by a spell and thus an extension of the spellcaster.",
+            "Yes, well done, good question about the Su-monster: It was indeed listed as chaotic but later corrected to chaotic-evil in D&D 2e.",
             "An inspection of a few later editions of the *Monster Manual* suggests that the evolving bestiary of creatures would be more and more aligned with evil.",
             "NOTE:Disc area is linear in count. Tabulated with Claude and cross-checked with ChatGPT.",
         ],
         [
-            "In 1981, the Basic D&D rules were updated with the alignment space reverting to that of original D&D: lawful, neutral, and chaotic.",
+            "In 1981, the Basic D&D rules were updated with the alignment space reverting to that of original D&D: Lawful, neutral, and chaotic.",
             "But rather than leave the good ⇔ evil dimension aside, the rules reverted to the conflations that Gygax had argued against, lawful with good and chaotic with evil.",
-            "So while the alignments were listed as lawful, neutral, and chaotic, they were effectively lawful-good, neutral, and chaotic-evil: a diagonal on Gygax's 2-d framework. "
+            "So while the alignments were listed as lawful, neutral, and chaotic, they were effectively lawful-good, neutral, and chaotic-evil: A diagonal on Gygax's 2-d framework. "
             "This conceptual collapse would remain in the basic rules over the next two decades.",
         ],
         [
@@ -585,14 +584,11 @@ def alignment_chart_page(context):
             "the one which Gygax himself did not entirely comprehend.",
         ],
     ]
-    fourth = ["Good: freedom and kindness.", "Lawful good: civilization and order.", "Evil: tyranny and hatred.",
-              "Chaotic evil: entropy and destruction.", "Unaligned: having no alignment; not taking a stand."]
+    fourth = ["Good: Freedom and kindness.", "Lawful good: Civilization and order.", "Evil: Tyranny and hatred.",
+              "Chaotic evil: Entropy and destruction.", "Unaligned: Having no alignment; not taking a stand."]
 
     charts = evolution["charts"]
     first = charts[0]
-    ## the Monster Manual cover appears with its step only if the image is in the repo
-    ## (config/mappings/images/monster_manual_1977_cover.jpg); the build copies it to assets
-    cover_url = linker.asset("monster_manual_1977_cover.jpg") if context.get("monster_manual_cover") else None
     lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Story</span><span class="eyebrow-note">Scroll through seventy years</span></div>'
              '<h1 class="story-title">How the alignment chart grew</h1></section>']
     lines.append('<div class="oo-story evo-story">')
@@ -604,8 +600,6 @@ def alignment_chart_page(context):
     lines.append('<div class="oo-steps" id="evo-steps">')
     for position, (chart, paragraphs) in enumerate(zip(charts, texts), start=1):
         body = []
-        if chart.get("counts") and cover_url:
-            body.append('<figure class="evo-cover"><img src="{}" alt="Cover of the 1977 Monster Manual"><figcaption><i>Monster Manual</i><br>Gygax, 1977</figcaption></figure>'.format(escape(cover_url)))
         for text in paragraphs:
             if text.startswith("NOTE:"):
                 body.append('<p class="evo-note">{}</p>'.format(rich(text[len("NOTE:"):])))
@@ -616,7 +610,7 @@ def alignment_chart_page(context):
                 body.append("<p>{}</p>".format(rich(text)))
         step_class = "oo-step evo-step-counted" if chart.get("counts") else "oo-step"
         lines.append('<section class="{}" data-step="{}" id="step-{}"><span class="kindlabel">{} of {}</span><h2>{}</h2>{}</section>'.format(
-            step_class, position, position, position, len(charts), escape(chart["title"]), "".join(body)))
+            step_class, position, position, position, len(charts), escape(chart.get("step_title", chart["title"])), "".join(body)))
     lines.append("</div></div>")
 
     lines.append('<section class="evo-composite-wrap"><h2>Nine charts, 1953 to the present</h2>'
@@ -632,7 +626,7 @@ def alignment_chart_page(context):
                          index, index + 1, escape(chart["title"]), escape(chart["letter"]), escape(chart["title"]),
                          escape(str(chart["years"][0])), escape(chart["short"])))
     lines.append("</div></section>")
-    lines.append('<section class="dnd-prose"><p>Next: <a class="textlink" href="{}">where the chart sits in archetype space</a>, '
+    lines.append('<section class="dnd-prose"><p>Next: <a class="textlink" href="{}">Where the chart sits in archetype space</a>, '
                  'or back to <a class="textlink" href="{}">the war games it came from</a>.</p>'
                  '<p class="sub">Text from the paper\'s history of alignment; the charts are its Figure, panels A to I.</p></section>'.format(
                      escape(linker.mapping()), escape(linker.mapping("war-games"))))
@@ -713,8 +707,6 @@ def build(out, offline, root=None, quiet=False):
         results = json.load(handle)
     with open(os.path.join(root, "config", "mappings", "alignment_evolution.json"), encoding="utf-8") as handle:
         evolution = json.load(handle)
-    ## optional: the 1977 Monster Manual cover, shown with that step if present
-    cover_source = os.path.join(root, "config", "mappings", "images", "monster_manual_1977_cover.jpg")
 
     template = read_text("templates", "page.html")
     shell = site_shell.part_shell(template, "mappings")
@@ -724,7 +716,6 @@ def build(out, offline, root=None, quiet=False):
         "settings": settings,
         "results": results,
         "evolution": evolution,
-        "monster_manual_cover": os.path.exists(cover_source),
         "offline": offline,
         "archetypome_present": os.path.exists(os.path.join(out, "archetypome", "index.html")),
         "footer": site_shell.footer_html(about, [("Archetypometrics", "https://compstorylab.org/archetypometrics/"), ("Computational Story Lab", "https://compstorylab.org/")], version_line),
@@ -733,8 +724,6 @@ def build(out, offline, root=None, quiet=False):
     for name in ("site.css", "site.js", "telegnomics.css", "mappings.css", "mappings.js", "evolution.js"):
         write_text(os.path.join(out, "assets", name), read_text("templates", "assets", name))
     write_text(os.path.join(out, "assets", "mappings-dnd-data.js"), data_file(settings, results))
-    if os.path.exists(cover_source):
-        shutil.copyfile(cover_source, os.path.join(out, "assets", "monster_manual_1977_cover.jpg"))
     write_text(os.path.join(out, "assets", "mappings-evolution-data.js"),
                "window.EVOLUTION_DATA = " + json.dumps({key: evolution[key] for key in ("time_axis", "names", "charts")}, ensure_ascii=False, separators=(",", ":")) + ";\n")
 

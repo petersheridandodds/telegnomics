@@ -281,7 +281,6 @@ Files:
     config/mappings/dungeons_and_dragons_results.json   the judges' vectors (made by the importer)
     config/mappings/alignment_evolution.json        the alignment charts, 1953 to the present, and the
                                                     1977 Monster Manual counts (a story step only)
-    config/mappings/images/monster_manual_1977_cover.jpg   optional; if present, shown with that step
     templates/assets/mappings.css                   additions to site.css; changes no other part's page
     templates/assets/mappings.js                    the turning view and the compasses
 
