@@ -1,0 +1,94 @@
+/* Archetypometrics of People: additions to site.css. Changes no other page.
+   The 2,000 characters are the fixed grey background of every plot; the
+   chosen group of people is drawn over them in the colours of the two
+   archetypes of each dimension. */
+.people-title { font-size: clamp(34px, 8vw, 56px); }
+.people-lede { margin: 2px 0 0; max-width: 62ch; font-size: 16px; line-height: 1.45; }
+
+/* the group builder */
+.people-builder { background: var(--surface); border-radius: 18px; padding: 16px 14px 14px; }
+.people-builder .panelhead { align-items: center; }
+.choices { display: grid; gap: 10px; }
+.choice { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; align-items: center; }
+.choice-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.choice-buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.choice-buttons button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.choice-buttons button:hover { border-color: var(--link); }
+.choice-buttons button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+.choice-buttons select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 6px 8px;
+  max-width: 100%;
+}
+.letter-pair { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 1px; }
+.letter-pair button { border: 0; padding: 4px 11px; min-width: 34px; }
+.letter-pair button[aria-pressed="true"] { border: 0; }
+.choice.locked { opacity: 0.45; }
+.choice.locked button, .choice.locked select { pointer-events: none; }
+.people-count { margin: 12px 0 0; font-size: 15px; }
+.people-count b { font-variant-numeric: tabular-nums; }
+.people-builder .sub { margin: 6px 0 0; }
+
+/* the plots */
+.people-panel .limits-note { margin-bottom: 12px; }
+.people-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.people-legend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.people-legend i { display: inline-block; width: 22px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.swatch-characters { background: color-mix(in srgb, var(--muted) 30%, var(--surface)); }
+.swatch-people { background: linear-gradient(90deg, var(--angel) 0 50%, var(--demon) 50% 100%); box-shadow: inset 0 0 0 1px var(--ink); }
+.people-pair { gap: 3px; }
+.people-plot { position: relative; height: 84px; }
+.people-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.people-plot .area-characters { fill: color-mix(in srgb, var(--muted) 30%, var(--surface)); }
+.people-plot .area-left { fill: var(--left-hue); fill-opacity: 0.82; }
+.people-plot .area-right { fill: var(--right-hue); fill-opacity: 0.82; }
+.people-plot .outline { fill: none; stroke: var(--ink); stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.people-plot .outline-characters { fill: none; stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 3 3; }
+.people-plot .zero { stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.people-plot .base { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.people-plot .mark-people { stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.people-plot .mark-characters { stroke: var(--muted); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 2 2; }
+.people-reading { margin: 2px 0 0; font-size: 14px; line-height: 1.35; }
+.people-reading b { font-weight: 600; }
+.people-reading .quiet { color: var(--muted); }
+.people-measures { margin-top: 2px; }
+.people-toofew { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--tint); font-size: 15px; }
+.people-panel.toofew .people-plot .people-layer { display: none; }
+.people-panel.toofew .people-reading, .people-panel.toofew .people-measures { visibility: hidden; }
+
+/* the side column */
+.people-table table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.people-table th { text-align: right; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--rule); }
+.people-table th:first-child, .people-table td:first-child { text-align: left; padding-left: 0; }
+.people-table td { text-align: right; padding: 6px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.people-table-scroll { overflow-x: auto; }
+.people-table .sub { margin-top: 8px; }
+.people-notes .note { max-width: none; }
+.people-notes a { color: var(--link); }
+#people-nearest.toofew, .people-table.toofew { display: none; }
+
+@media (min-width: 900px) {
+  .people-builder { padding: 18px 22px 16px; }
+  .people-plot { height: 104px; }
+}
+@media (max-width: 520px) {
+  .choice { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media print {
+  .people-builder .choice-buttons button:not([aria-pressed="true"]) { display: none; }
+}

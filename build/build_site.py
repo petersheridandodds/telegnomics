@@ -33,6 +33,7 @@ import os
 import re
 import unicodedata
 
+import build_people
 import site_shell
 import urllib.parse
 
@@ -1683,6 +1684,9 @@ def home_page(context):
         ("dimensions", "Dimensions", "The essential dimensions of character space."),
         ("build-a-character", "Build a character", "Rough in a character with archetype sliders, then tune its traits."),
     ]
+    # Real people, when a release of the people dataset was given (build/build_people.py).
+    if context.get("people_release"):
+        cards.append(build_people.card(context["people_release"], context))
     lines.append('<div class="cards">')
     for kind, title, text in cards:
         lines.append('<a href="{}"><b>{}</b><span>{}</span></a>'.format(escape(linker.page(kind)), title, text))
@@ -1720,6 +1724,8 @@ def render(page, kind, depth, context, shell, stylesheet, script, catalog):
         address_mode = "hash"
     else:
         head_assets = '<link rel="stylesheet" href="{}">'.format(linker.asset("site.css"))
+        for name in built.get("styles", []):
+            head_assets += '\n<link rel="stylesheet" href="{}">'.format(linker.asset(name))
         body_assets = '<script src="{}"></script>\n<script src="{}"></script>'.format(linker.asset("catalog.js"), linker.asset("site.js"))
         for name in built.get("scripts", []):
             body_assets += '\n<script src="{}"></script>'.format(linker.asset(name))
@@ -1813,6 +1819,7 @@ def main():
     parser.add_argument("--only-character", action="append", default=[])
     parser.add_argument("--dimensions", type=int, default=None, help="number of essential dimension pages (default: all)")
     parser.add_argument("--ousiome-data", default=None, help="folder with the Ousiome's word scores; builds the Ousiome too (build/build_ousiome.py)")
+    parser.add_argument("--people-data", default=None, help="folder with a release of the archetypes-of-people dataset; adds Archetypometrics of People (build/build_people.py)")
     arguments = parser.parse_args()
 
     data = load(arguments.data, arguments.derived)
@@ -1869,6 +1876,9 @@ def main():
         "standalone": arguments.standalone,
         "version_line": "Telegnomics build {}, {}. Archetypes by the tiered method (in development); version 1 by method 500.".format(BUILD_VERSION, datetime.date.today().isoformat()),
     }
+    context["people_release"] = None
+    if arguments.people_data and not arguments.standalone:
+        context["people_release"] = build_people.load_release(arguments.people_data)
     page_linker = Linker(3, arguments.offline)
     character_slugs = [person["slug"] for person in people]
     trait_slugs = [trait["slug"] for trait in trait_people]
@@ -1911,6 +1921,13 @@ def main():
     emit(["archetypome", "dimensions", "index.html"], "dimensions", 2, lambda: dimensions_index(context))
     emit(["archetypome", "build-a-character", "index.html"], "builder", 2, lambda: builder_page(context))
     emit(["archetypome", "stories", "index.html"], "stories", 2, lambda: stories_index(context))
+    if context["people_release"]:
+        release = context["people_release"]
+        write_text(os.path.join(out, "assets", "people-data.js"), build_people.data_file(release, context))
+        write_text(os.path.join(out, "assets", "people.css"), read_text("templates", "assets", "people.css"))
+        write_text(os.path.join(out, "assets", "people.js"), read_text("templates", "assets", "people.js"))
+        emit(["archetypome", "people", "index.html"], "people", 2, lambda: build_people.people_page(release, context))
+        print("wrote Archetypometrics of People, build {}, from {:,} respondents".format(build_people.PEOPLE_BUILD_VERSION, release["manifest"]["n_respondents"]))
     for story_slug in context["stories"]:
         emit(["archetypome", "stories", story_slug, "index.html"], "stories", 3, lambda story_slug=story_slug: story_page(story_slug, context))
     for index, person in enumerate(people):

@@ -49,8 +49,23 @@ elif [[ "${TELEGNOMICS_WITHOUT_OUSIOME:-}" != "1" ]]; then
     exit 1
 fi
 
+# Archetypometrics of People is built when a release of the people dataset is
+# on hand (data/archetypes-of-people/, put there by the paper's
+# sync_site_dataset001.zsh). Without it the page would be left out, and rsync
+# --delete would remove it from the server, so that needs
+# TELEGNOMICS_WITHOUT_PEOPLE=1.
+people_data="${TELEGNOMICS_PEOPLE_DATA:-data/archetypes-of-people}"
+people_options=()
+if [[ -f "$people_data/manifest.json" ]]; then
+    people_options=(--people-data "$people_data")
+elif [[ "${TELEGNOMICS_WITHOUT_PEOPLE:-}" != "1" ]]; then
+    print -u2 "No people dataset at $people_data/manifest.json."
+    print -u2 "Put a release there (sync_site_dataset001.zsh VERSION $people_data), or set TELEGNOMICS_WITHOUT_PEOPLE=1 to deploy without Archetypometrics of People."
+    exit 1
+fi
+
 rm -rf site
-python3 build/build_site.py --data "$data" --derived "$derived" --out site "${ousiome_options[@]}"
+python3 build/build_site.py --data "$data" --derived "$derived" --out site "${ousiome_options[@]}" "${people_options[@]}"
 
 rsync_options=(--archive --verbose --compress --delete --exclude ".DS_Store")
 if [[ "${1:-}" == "--dry-run" ]]; then

@@ -71,6 +71,7 @@ The PDF keeps the page's links. `--view basic` prints the basic view.
     archetypome/traits/<left--right>/
     archetypome/dimensions/<001>/
     archetypome/build-a-character/                    ?from=<Story-Character> starts from a character
+    archetypome/people/                               Archetypometrics of People (needs --people-data)
 
 The view and list order are carried in the address: `?view=advanced`,
 `?order=alignment`. Without them, the reader's last choice is used.
@@ -150,6 +151,67 @@ index filters.
 - Dimensions 12 to 464 have no hand-written words; their pages use the words
   of their three strongest trait pairs.
 - PDFs are always printed in the light theme.
+
+## Archetypometrics of People
+
+`archetypome/people/` shows real people in archetype space: quiz respondents
+who rated themselves on the same trait pairs, each placed on the six archetype
+dimensions by least squares from the traits they rated. The 2,000 characters
+are the fixed background of every plot; a chosen group of people is drawn over
+them.
+
+Data, in `data/archetypes-of-people/` (not committed): one release of the
+dataset "Archetypes of People" (Zenodo, doi:10.5281/zenodo.25028728), made in
+the paper's folder by `make_site_dataset001.zsh` and copied here by
+
+    sync_site_dataset001.zsh 1.0.0 /path/to/telegnomics/data/archetypes-of-people
+
+Build with it:
+
+    python3 build/build_site.py --data data/2000 --derived derived/2000 --people-data data/archetypes-of-people --out site
+
+`build/deploy.zsh` adds `--people-data` when the folder is there, and stops when
+it is not, because rsync `--delete` would remove the page from the server
+(`TELEGNOMICS_PEOPLE_DATA` names another folder; `TELEGNOMICS_WITHOUT_PEOPLE=1`
+deploys without the page on purpose). Without `--people-data` the page and its
+card on the Archetypome's main page are simply left out.
+
+Files:
+
+    build/build_people.py          the page and its data file; PEOPLE_BUILD_VERSION
+    templates/assets/people.css    additions to site.css; changes no other page
+    templates/assets/people.js     the group builder, the plots, the lists
+
+Address: the group is carried in the address,
+`?where=US&gender=female&age=2&typed=typed&letters=IxFx&weights=mbti2018`
+(`letters` has one place per Myers-Briggs pair, `x` for either).
+
+How it is put together:
+
+- The release holds one record per respondent. The page never shows one
+  respondent: the reader chooses a group, and a group of fewer than the
+  release's minimum group size (100) is not drawn. Under a weighting the
+  minimum also applies to the effective number of people.
+- The build packs people's coordinates, their standard errors, group codes,
+  and weights into `assets/people-data.js` (about 4 MB for 103,404 people; the
+  server should compress it), a script file so the page also works opened
+  from a folder. Coordinates are converted to the site's units, component =
+  100 x raw coordinate / size of the largest character, the same scale as
+  every character page.
+- The build checks the release's characters against the site's own, dimension
+  by dimension. A dimension whose sign differs is flipped for people; any
+  other difference stops the build.
+- Curves are smoothed histograms (a Gaussian kernel whose width shrinks as the
+  group grows). "Spread" compares standard deviations after removing the
+  error in placing each person (variance minus mean squared standard error).
+- Weightings (advanced view) reweight US adults to reference shares by gender,
+  age, and Myers-Briggs letters. Each has its own fixed population, so the
+  other choices are set aside while one is on. They show how much the picture
+  depends on who took the quiz; they are not population estimates.
+- "Characters nearest this group" are nearest to the group's mean on the six
+  dimensions.
+- Source data: Open-Source Psychometrics Project, CC BY-NC-SA 4.0. The page
+  and the dataset carry the same licence terms.
 
 ## The Ousiome
 
