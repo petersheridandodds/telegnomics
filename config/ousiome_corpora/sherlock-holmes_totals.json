@@ -1,0 +1,13 @@
+{
+  "slug": "sherlock-holmes",
+  "word_rule": "^[a-z][a-z'-]*$",
+  "input_files": 1,
+  "strings": 688173,
+  "word_tokens": 575664,
+  "word_types": 19885,
+  "scored_tokens": 175930,
+  "scored_types": 8623,
+  "set_aside_tokens": 63,
+  "set_aside_types": 3,
+  "lexicon_words": 19975
+}

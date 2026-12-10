@@ -380,3 +380,29 @@ How it is put together:
   plane, so a differential with a Hero component stops short of the ring.
 - Per-judge angles, and the mean angle with each judge left out, are in the
   advanced view.
+
+### The safety-bias page
+
+`ousiome/safety-bias/` shows that the words people use lean to the safe side
+of power and danger, for whole corpora, counting each word once (types) and
+counting every use (tokens). The chosen corpus is in the address
+(`?corpus=jane-austen`).
+
+- `config/ousiome_corpora.json` lists the corpora in the order shown. A corpus
+  with no counts yet is listed on the page as to come.
+- The corpora themselves stay out of the repository. `build/ousiome_corpus_counts.py`
+  reduces one corpus to two small files that are kept, in `config/ousiome_corpora/`:
+  `<slug>_counts.tsv` (word, count, for words with scores) and `<slug>_totals.json`.
+  The site build reads only these, so it needs no corpus on the machine.
+- The same rule for every corpus: lowercased; a word is `^[a-z][a-z'-]*$` (the
+  rule of `ngrammify-latin-lowercase.pl`), so punctuation and numbers are out of
+  every total; no stop list; the words in `config/ousiome_words_removed.json`
+  are put to one side and never printed.
+
+To add a corpus (zsh), then rebuild:
+
+    python3 build/ousiome_corpus_counts.py --slug wikipedia --kind counts \
+        --data data/ousiome path/to/word_counts.txt
+
+`--kind counts` reads files of word, tab, count; `--kind text` reads text files
+whose words are separated by white space (the spacified files).

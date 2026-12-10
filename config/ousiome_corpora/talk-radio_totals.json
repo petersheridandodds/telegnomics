@@ -1,0 +1,13 @@
+{
+  "slug": "talk-radio",
+  "word_rule": "^[a-z][a-z'-]*$",
+  "input_files": 1,
+  "strings": 2812276828,
+  "word_tokens": 2757727509,
+  "word_types": 58279,
+  "scored_tokens": 998839459,
+  "scored_types": 17307,
+  "set_aside_tokens": 265056,
+  "set_aside_types": 25,
+  "lexicon_words": 19975
+}

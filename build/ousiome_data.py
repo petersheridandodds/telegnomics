@@ -300,3 +300,45 @@ def load_framework(root):
     with open(os.path.join(root, "config", "ousiome_words_removed.json"), encoding="utf-8") as handle:
         removed = json.load(handle)["removed"]
     return framework, removed
+
+
+def load_corpora(root, words):
+    """The corpora of the safety-bias page (config/ousiome_corpora.json).
+
+    Each corpus that has its two files in config/ousiome_corpora/ gets
+    "counts": how often each word of the word list is used, in the order of
+    words, and "totals": the totals for the whole corpus. A corpus without
+    its files is listed with "counts" set to None: it is still to come."""
+    path = os.path.join(root, "config", "ousiome_corpora.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as handle:
+        listed = json.load(handle)["corpora"]
+    index_of = {word: index for index, word in enumerate(words)}
+    corpora = []
+    for item in listed:
+        corpus = dict(item)
+        counts_path = os.path.join(root, "config", "ousiome_corpora", item["slug"] + "_counts.tsv")
+        totals_path = os.path.join(root, "config", "ousiome_corpora", item["slug"] + "_totals.json")
+        corpus["counts"] = None
+        corpus["totals"] = None
+        if os.path.exists(counts_path) and os.path.exists(totals_path):
+            counts = np.zeros(len(words))
+            with open(counts_path, encoding="utf-8") as handle:
+                for line in handle:
+                    fields = line.rstrip("\n").split("\t")
+                    if len(fields) == 2 and fields[0] in index_of:
+                        counts[index_of[fields[0]]] = float(fields[1])
+            with open(totals_path, encoding="utf-8") as handle:
+                corpus["totals"] = json.load(handle)
+            corpus["counts"] = counts
+        corpora.append(corpus)
+    return corpora
+
+
+def weighted_median(values, weights):
+    """The value at which half of the total weight lies below."""
+    order = np.argsort(values)
+    cumulative = np.cumsum(weights[order])
+    position = np.searchsorted(cumulative, 0.5 * cumulative[-1])
+    return float(values[order][position])

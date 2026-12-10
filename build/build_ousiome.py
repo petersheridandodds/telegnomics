@@ -42,7 +42,7 @@ import build_site as archetypome
 import ousiome_data
 import site_shell
 
-OUSIOME_BUILD_VERSION = "006"
+OUSIOME_BUILD_VERSION = "007"
 TOP_COUNT = 20
 MORE_COUNT = 100
 LANDMARK_SECTORS = 16
@@ -52,6 +52,8 @@ DIMENSION_MEMBER_COUNT = 5
 WORD_OUSIOGRAM_NEIGHBOURS = 5
 POINT_SCALE = 100
 HISTOGRAM_BINS = 40
+SAFETY_BINS = 36
+SAFETY_TOP_WORDS = 10
 
 escape = archetypome.escape
 number = archetypome.number
@@ -164,8 +166,8 @@ def word_rows(order, values, context, linker, start=1, scale=1.0):
     return rows
 
 
-def plain_join(names):
-    lowered = [name.lower() for name in names]
+def plain_join(names, lower=True):
+    lowered = [name.lower() if lower else name for name in names]
     if len(lowered) == 1:
         return lowered[0]
     if len(lowered) == 2:
@@ -818,6 +820,8 @@ def home_page(context):
     ]
     if computed["original_stats"] is not None:
         cards.append(("emergence", "Emergence", "A story to scroll: how the three dimensions emerge from valence, arousal, and dominance."))
+    if context["safety"]["corpora"]:
+        cards.append(("safety-bias", "Safety bias", "The words people use lean safe. Shown for whole corpora, counting each word once and counting every use."))
     lines.append('<div class="story-layout home-layout">')
     lines.append('<div class="cards home-cards">')
     for kind, title, text in cards:
@@ -968,6 +972,207 @@ def emergence_page(context):
 
 
 # ---------------------------------------------------------------------------
+# The safety bias: the words people use lean to the safe side of power and
+# danger. Shown for each corpus two ways: every word once (types), and every
+# word as often as it is used (tokens). The plots are drawn in the browser
+# (ousiome-safety.js) from the bin counts written here.
+
+def weighting_summary(weights, context):
+    """Where a set of weighted words sits in the power-danger plane."""
+    computed = context["computed"]
+    power = computed["axes"][:, 0]
+    danger = computed["axes"][:, 1]
+    reach = context["reach"]
+    total = float(weights.sum())
+    grid, _, _ = np.histogram2d(power, danger, bins=SAFETY_BINS, range=[[-reach, reach], [-reach, reach]], weights=weights)
+    marginal = grid.sum(axis=0)
+    cells = []
+    for across in range(SAFETY_BINS):
+        for up in range(SAFETY_BINS):
+            if grid[across, up] > 0:
+                cells += [across, up, int(round(grid[across, up]))]
+    return {
+        "total": total,
+        "safe_share": float(weights[danger < 0].sum()) / total,
+        "powerful_share": float(weights[power > 0].sum()) / total,
+        "median_danger": ousiome_data.weighted_median(danger, weights),
+        "median_power": ousiome_data.weighted_median(power, weights),
+        "cells": cells,
+        "marginal": [int(round(value)) for value in marginal],
+    }
+
+
+def safety_summaries(context):
+    """The word list alone, then each corpus that has its counts, as types and as tokens."""
+    computed = context["computed"]
+    everything = np.ones(computed["count"])
+    summaries = {"lexicon": weighting_summary(everything, context), "corpora": []}
+    for corpus in context["corpora"]:
+        if corpus["counts"] is None:
+            continue
+        present = (corpus["counts"] > 0).astype(float)
+        summaries["corpora"].append({
+            "corpus": corpus,
+            "types": weighting_summary(present, context),
+            "tokens": weighting_summary(corpus["counts"], context),
+        })
+    return summaries
+
+
+def safety_chart(summaries):
+    """Share of words on the safe side, each word once against each use: one row per corpus."""
+    rows = [("The word list", summaries["lexicon"]["safe_share"], None)]
+    for item in summaries["corpora"]:
+        rows.append((item["corpus"]["name"], item["types"]["safe_share"], item["tokens"]["safe_share"]))
+    width = 400
+    row_height = 46
+    top = 30
+    left = 22
+    right = 46
+    height = top + row_height * len(rows) + 30
+    low = 50.0
+    high = 100.0
+    span = width - left - right
+
+    def x_of(share):
+        return left + (100.0 * share - low) / (high - low) * span
+
+    parts = ['<svg class="strength-chart sb-chart" viewBox="0 0 {} {}" role="img" aria-label="Share of words on the safe side, counting each word once and counting each use">'.format(width, height)]
+    bottom = top + row_height * len(rows)
+    for tick in (50, 60, 70, 80, 90, 100):
+        x = left + (tick - low) / (high - low) * span
+        parts.append('<line class="grid" x1="{0:.1f}" x2="{0:.1f}" y1="{1}" y2="{2}"/>'.format(x, top - 6, bottom))
+        parts.append('<text class="tick" x="{:.1f}" y="{}" text-anchor="middle">{}%</text>'.format(x, bottom + 16, tick))
+    for position, (name, types_share, tokens_share) in enumerate(rows):
+        y = top + row_height * position + 30
+        parts.append('<text class="sb-rowname" x="{}" y="{}">{}</text>'.format(left, y - 15, escape(name)))
+        if tokens_share is not None:
+            parts.append('<line class="sb-link" x1="{:.1f}" x2="{:.1f}" y1="{}" y2="{}"/>'.format(x_of(types_share), x_of(tokens_share), y, y))
+            parts.append('<circle class="sb-tokens" cx="{:.1f}" cy="{}" r="7"/>'.format(x_of(tokens_share), y))
+            parts.append('<text class="sb-value" x="{:.1f}" y="{}" text-anchor="start">{}%</text>'.format(x_of(tokens_share) + 11, y + 5, number(100 * tokens_share, 0)))
+        parts.append('<circle class="sb-types" cx="{:.1f}" cy="{}" r="6"/>'.format(x_of(types_share), y))
+        parts.append('<text class="sb-value sb-value-types" x="{:.1f}" y="{}" text-anchor="{}">{}%</text>'.format(x_of(types_share) + (11 if tokens_share is None else -11), y + 5, "start" if tokens_share is None else "end", number(100 * types_share, 0)))
+    parts.append("</svg>")
+    legend = '<p class="sb-legend"><span class="sb-key"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="sb-types" cx="8" cy="8" r="6"/></svg>Each word once</span><span class="sb-key"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="sb-tokens" cx="8" cy="8" r="7"/></svg>Each use of a word</span></p>'
+    return legend + "".join(parts)
+
+
+def safety_page(context):
+    computed = context["computed"]
+    data = context["data"]
+    linker = context["linker"]
+    summaries = context["safety"]
+    lexicon = summaries["lexicon"]
+    ready = summaries["corpora"]
+    pending = [corpus for corpus in context["corpora"] if corpus["counts"] is None]
+    danger = computed["axes"][:, 1]
+    suffix = "index.html" if context["offline"] else ""
+
+    def corpus_address(slug):
+        return suffix + "?corpus=" + slug
+
+    token_shares = [100 * item["tokens"]["safe_share"] for item in ready]
+    eyebrow = "{} of {} corpora".format(len(ready), len(context["corpora"])) if pending else "{} corpora".format(len(ready))
+    lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Safety bias</span><span class="eyebrow-note">{}</span></div><h1 class="story-title">The words we use lean safe</h1></section>'.format(eyebrow)]
+
+    lines.append(
+        '<div class="sb-top">'
+        '<section class="panel sb-text"><h2>The Pollyanna Principle</h2>'
+        '<p>In 1969, Boucher and Osgood put forward the <a class="textlink" href="https://doi.org/10.1016/S0022-5371(69)80002-2" rel="noopener">Pollyanna hypothesis</a>: Human communication leans positive. In 2015, a study of 100,000 words across 24 corpora in 10 languages found <a class="textlink" href="https://doi.org/10.1073/pnas.1411678112" rel="noopener">a positivity bias in every one</a>.</p>'
+        '<p>Power and danger show what lies under it. Good is powerful and safe together, and gentle is weak and safe together. A lean towards good and a lean towards gentle are two views of one thing: The words people use sit on the safe side of <a class="textlink" href="{}">danger</a>. The positivity bias is a safety bias.</p>'
+        '<h2>Types and tokens</h2>'
+        '<p>A word list counts every word once. Each word is a type. A text uses some words far more than others, and each use is a token. The two counts give different answers.</p>'
+        '<p>Count each of the {:,} words of the list once, and {}% are on the safe side. Take a corpus, count each word it uses once, and the share is a little higher. Count every use, and it is {}. The bias is not only in which words exist. It is in which words get used. Tokens matter.</p>'
+        '<p class="sub">No stop list: Every word that has scores is counted, however common.</p>'
+        '</section>'.format(
+            escape(linker.page("dimensions", "danger")),
+            computed["count"],
+            number(100 * lexicon["safe_share"], 0),
+            "{}% to {}%".format(number(min(token_shares), 0), number(max(token_shares), 0)) if len(ready) > 1 else "{}%".format(number(token_shares[0], 0)),
+        )
+    )
+    lines.append('<section class="panel sb-summary"><h2>Share of words on the safe side</h2>{}<p class="sub adv">Safe side: danger below zero. Median danger of the word list {}; median power {}.</p></section>'.format(safety_chart(summaries), signed(lexicon["median_danger"]), signed(lexicon["median_power"])))
+    lines.append("</div>")
+
+    chooser = []
+    for corpus in context["corpora"]:
+        if corpus["counts"] is None:
+            chooser.append('<span class="smallbutton sb-pending" title="To come">{} <small>to come</small></span>'.format(escape(corpus["name"])))
+        else:
+            chooser.append('<a class="smallbutton sb-choice" data-corpus="{}" href="{}">{}</a>'.format(corpus["slug"], escape(corpus_address(corpus["slug"])), escape(corpus["name"])))
+    lines.append('<section class="sb-chooser" id="corpora"><h2 class="sb-heading">Corpora</h2><div class="sb-choices">{}</div></section>'.format("".join(chooser)))
+
+    payload = {"bins": SAFETY_BINS, "reach": context["reach"], "corpora": []}
+    for position, item in enumerate(ready):
+        corpus = item["corpus"]
+        totals = corpus["totals"]
+        types = item["types"]
+        tokens = item["tokens"]
+        coverage = 100.0 * totals["scored_tokens"] / totals["word_tokens"]
+        maps = []
+        for kind, summary, title in (("types", types, "Each word once"), ("tokens", tokens, "Each use of a word")):
+            maps.append(
+                '<figure class="sb-figure"><figcaption><b>{}</b><span>{}% safe</span><span class="adv">median danger {}, median power {}</span></figcaption>'
+                '<div class="sb-map" data-corpus="{}" data-count="{}" role="img" aria-label="{}: {} in the power-danger plane, {}% on the safe side"></div></figure>'.format(
+                    title, number(100 * summary["safe_share"], 0), signed(summary["median_danger"]), signed(summary["median_power"]),
+                    corpus["slug"], kind, escape(corpus["name"]), title.lower(), number(100 * summary["safe_share"], 0),
+                )
+            )
+        most_used = np.argsort(-corpus["counts"], kind="stable")[:SAFETY_TOP_WORDS]
+        word_items = []
+        for index in most_used:
+            side = "safe" if danger[index] < 0 else "dangerous"
+            word_items.append(
+                '<li><a class="who" href="{}">{}</a><span class="sb-share">{}%</span><span class="sb-side sb-{}">{} {}</span></li>'.format(
+                    escape(linker.page("words", data["slugs"][index])), escape(data["words"][index]),
+                    number(100.0 * corpus["counts"][index] / tokens["total"], 1), side, side, signed(danger[index], 0),
+                )
+            )
+        steps = []
+        if position > 0:
+            previous = ready[position - 1]["corpus"]
+            steps.append('<a class="sb-step" data-corpus="{}" href="{}">← {}</a>'.format(previous["slug"], escape(corpus_address(previous["slug"])), escape(previous["name"])))
+        if position + 1 < len(ready):
+            following = ready[position + 1]["corpus"]
+            steps.append('<a class="sb-step" data-corpus="{}" href="{}">{} →</a>'.format(following["slug"], escape(corpus_address(following["slug"])), escape(following["name"])))
+        lines.append(
+            '<section class="panel sb-corpus" data-corpus="{slug}" id="corpus-{slug}">'
+            '<div class="sb-corpus-head"><h2>{name}</h2><span class="word-steps">{steps}</span></div>'
+            '<p class="note">{description} {words:,} words, of which the word list scores {coverage}%: {scored_types:,} different words.</p>'
+            '<div class="sb-maps">{maps}</div>'
+            '<p class="note">Across: weak to powerful. Up: safe to dangerous. The stronger a cell, the more words. The bars on the left add up each row. The ring marks the median.</p>'
+            '<h3 class="sb-subheading">Most used words with scores</h3>'
+            '<p class="sub">Share of all scored uses, and where the word sits on danger.</p>'
+            '<ol class="sb-words">{word_items}</ol>'
+            '<p class="measures adv"><span>Words <b>{words:,}</b></span><span>Different words <b>{word_types:,}</b></span><span>Scored uses <b>{scored:,}</b></span><span>Scored words <b>{scored_types:,}</b></span><span>Safe, each word once <b>{types_share}%</b></span><span>Safe, each use <b>{tokens_share}%</b></span><span>Powerful, each use <b>{powerful_share}%</b></span><span>Set aside <b>{set_aside:,}</b> uses of <b>{set_aside_types}</b> words left out of the Ousiome</span></p>'
+            '<p class="sub adv">Lowercased. A word starts with a letter and goes on with letters, hyphens, and apostrophes; punctuation and numbers are not counted. Source: {source}.</p>'
+            '</section>'.format(
+                slug=corpus["slug"], name=escape(corpus["name"]), steps=" ".join(steps), description=escape(corpus["description"]),
+                words=totals["word_tokens"], coverage=number(coverage, 0), scored_types=totals["scored_types"], maps="".join(maps),
+                word_items="".join(word_items), word_types=totals["word_types"], scored=totals["scored_tokens"],
+                types_share=number(100 * types["safe_share"]), tokens_share=number(100 * tokens["safe_share"]), powerful_share=number(100 * tokens["powerful_share"]),
+                set_aside=totals["set_aside_tokens"], set_aside_types=totals["set_aside_types"], source=escape(corpus["source"]),
+            )
+        )
+        payload["corpora"].append({
+            "slug": corpus["slug"],
+            "name": corpus["name"],
+            "types": {"cells": types["cells"], "marginal": types["marginal"], "median": [round(types["median_power"], 2), round(types["median_danger"], 2)]},
+            "tokens": {"cells": tokens["cells"], "marginal": tokens["marginal"], "median": [round(tokens["median_power"], 2), round(tokens["median_danger"], 2)]},
+        })
+    if pending:
+        lines.append('<p class="note sb-to-come">To come: {}.</p>'.format(escape(plain_join([corpus["name"] for corpus in pending], lower=False))))
+    lines.append("<script>window.SAFETY = " + json.dumps(payload, separators=(",", ":")).replace("</", "<\\/") + ";</script>")
+    return {
+        "title": "The safety bias",
+        "description": "The words people use lean to the safe side of power and danger. Shown for {} by counting each word once, and by counting every use.".format(plain_join([item["corpus"]["name"] for item in ready], lower=False)),
+        "content": "\n".join(lines),
+        "scripts": ["ousiome-safety.js"],
+        "page_class": "storiespage safetypage",
+    }
+
+
+# ---------------------------------------------------------------------------
 # Data files for the browser
 
 def points_file(context):
@@ -1038,7 +1243,8 @@ def render(page, kind, depth, context, shell):
             ("Ousiogram", linker.page("ousiogram")),
             ("Directions", linker.page("directions")),
             ("Dimensions", linker.page("dimensions")),
-        ] + ([("Emergence", linker.page("emergence"))] if context["computed"]["original_stats"] is not None else []),
+        ] + ([("Emergence", linker.page("emergence"))] if context["computed"]["original_stats"] is not None else [])
+        + ([("Safety bias", linker.page("safety-bias"))] if context["safety"]["corpora"] else []),
         extra='<button type="button" class="linkbutton" id="ousiome-random" data-random-kind="{}">{}</button>'.format(random_kind, random_label),
     )
     home = bool(built.get("home"))
@@ -1108,6 +1314,8 @@ def build(data_folder, out, offline, root=None, quiet=False):
         "alphabetical_next": alphabetical_next,
     }
     context["axes"] = axis_records(context)
+    context["corpora"] = ousiome_data.load_corpora(root, data["words"])
+    context["safety"] = safety_summaries(context)
     ring = compass_order(context)
     structure_names = [framework["dimensions"][2]["negative"]["name"], framework["dimensions"][2]["positive"]["name"]]
     direction_order = list(ring) + [pole_code[name] for name in structure_names]
@@ -1132,6 +1340,7 @@ def build(data_folder, out, offline, root=None, quiet=False):
     write_text(os.path.join(out, "assets", "site.js"), read_text("templates", "assets", "site.js"))
     write_text(os.path.join(out, "assets", "ousiome.css"), read_text("templates", "assets", "ousiome.css"))
     write_text(os.path.join(out, "assets", "ousiome.js"), read_text("templates", "assets", "ousiome.js"))
+    write_text(os.path.join(out, "assets", "ousiome-safety.js"), read_text("templates", "assets", "ousiome-safety.js"))
     write_text(os.path.join(out, "assets", "ousiome-points.js"), points_file(context))
     write_text(os.path.join(out, "assets", "ousiome-words.js"), words_file(context))
     write_text(os.path.join(out, "assets", "ousiome-catalog.js"), catalog_file(context))
@@ -1150,6 +1359,8 @@ def build(data_folder, out, offline, root=None, quiet=False):
     emit(["ousiome", "ousiogram", "index.html"], "ousiogram", 2, lambda: ousiogram_page(context))
     if computed["original_stats"] is not None:
         emit(["ousiome", "emergence", "index.html"], "emergence", 2, lambda: emergence_page(context))
+    if context["safety"]["corpora"]:
+        emit(["ousiome", "safety-bias", "index.html"], "safety-bias", 2, lambda: safety_page(context))
     for code in computed["codes"]:
         emit(["ousiome", "directions", table[code]["slug"], "index.html"], "directions", 3, lambda code=code: direction_page(code, context))
     for axis in context["axes"]:

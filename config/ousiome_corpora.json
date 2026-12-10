@@ -1,0 +1,41 @@
+{
+  "note": "The corpora of the Ousiome's safety-bias page, in the order they are shown. A corpus appears with its plots once its two files are in config/ousiome_corpora/ (made by build/ousiome_corpus_counts.py); until then it is listed as to come.",
+  "corpora": [
+    {
+      "slug": "jane-austen",
+      "name": "Jane Austen",
+      "description": "Jane Austen's six novels, merged into one corpus.",
+      "source": "Project Gutenberg"
+    },
+    {
+      "slug": "sherlock-holmes",
+      "name": "Sherlock Holmes",
+      "description": "Arthur Conan Doyle's Sherlock Holmes stories, merged into one corpus: four novels and 44 short stories.",
+      "source": "sherlock-holm.es"
+    },
+    {
+      "slug": "new-york-times",
+      "name": "The New York Times",
+      "description": "The New York Times, 1987 to 2007.",
+      "source": ""
+    },
+    {
+      "slug": "wikipedia",
+      "name": "Wikipedia",
+      "description": "English Wikipedia, March 2019.",
+      "source": ""
+    },
+    {
+      "slug": "talk-radio",
+      "name": "Talk radio",
+      "description": "Transcripts of talk radio broadcasts in the United States, October 2018 to March 2019.",
+      "source": "RadioTalk"
+    },
+    {
+      "slug": "twitter",
+      "name": "Twitter",
+      "description": "About 10% of all English tweets in 2020.",
+      "source": ""
+    }
+  ]
+}
