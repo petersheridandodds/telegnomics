@@ -1,20 +1,304 @@
 {
-  "about": "The nine stages of the D&D alignment chart, 1953 to the present, as in the paper's figure (figures/figalignment_chart_evolution100.js). Boards are written top row (Good) first, Lawful on the left; 1 = the edition has the alignment. kind: preDnD (Anderson, Moorcock, Chainmail), row (the middle row only), corners (four corners and a central Neutral), grid (3 x 3 on a dashed grid).",
-  "time_axis": {"start": 1950, "end": 2030, "ticks": [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020, 2030]},
+  "about": "The nine stages of the D&D alignment chart, 1953 to the present, as in the paper's figure (figures/figalignment_chart_evolution100.js). Boards are written top row (Good) first, Lawful on the left; 1 = the edition has the alignment. kind: preDnD (Anderson, Moorcock, Chainmail), row (the middle row only), corners (four corners and a central Neutral), grid (3 x 3 on a dashed grid). counts: creatures per alignment in the 1977 Monster Manual (disc area linear in count); composite false: a story step only, not in the closing nine.",
+  "time_axis": {
+    "start": 1950,
+    "end": 2030,
+    "ticks": [
+      1950,
+      1960,
+      1970,
+      1980,
+      1990,
+      2000,
+      2010,
+      2020,
+      2030
+    ]
+  },
   "names": [
-    [["LAWFUL", "GOOD"], ["GOOD"], ["CHAOTIC", "GOOD"]],
-    [["LAWFUL"], ["NEUTRAL"], ["CHAOTIC"]],
-    [["LAWFUL", "EVIL"], ["EVIL"], ["CHAOTIC", "EVIL"]]
+    [
+      [
+        "LAWFUL",
+        "GOOD"
+      ],
+      [
+        "GOOD"
+      ],
+      [
+        "CHAOTIC",
+        "GOOD"
+      ]
+    ],
+    [
+      [
+        "LAWFUL"
+      ],
+      [
+        "NEUTRAL"
+      ],
+      [
+        "CHAOTIC"
+      ]
+    ],
+    [
+      [
+        "LAWFUL",
+        "EVIL"
+      ],
+      [
+        "EVIL"
+      ],
+      [
+        "CHAOTIC",
+        "EVIL"
+      ]
+    ]
   ],
   "charts": [
-    {"letter": "A", "title": "1953–1973: Pre D&D", "short": "Pre D&D", "years": [1953, 1973], "kind": "preDnD"},
-    {"letter": "B", "title": "1974–1976: Original D&D", "short": "Original", "years": [1974, 1976], "kind": "row", "board": [[0, 0, 0], [1, 1, 1], [0, 0, 0]]},
-    {"letter": "C", "title": "1976: Gary Gygax", "short": "Gygax", "years": [1976, 1976], "kind": "corners", "neutral_shape": "square"},
-    {"letter": "D", "title": "1977–1980: Basic D&D", "short": "Basic", "years": [1977, 1980], "kind": "corners", "neutral_shape": "circle"},
-    {"letter": "E", "title": "1977–1999: Advanced D&D", "short": "Advanced", "years": [1977, 1999], "kind": "grid", "board": [[1, 1, 1], [0, 1, 0], [1, 1, 1]]},
-    {"letter": "F", "title": "1981–1999: Basic D&D", "short": "Basic", "years": [1981, 1999], "kind": "grid", "board": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]},
-    {"letter": "G", "title": "2000–2007: D&D 3rd Ed.", "short": "3rd Ed.", "years": [2000, 2007], "kind": "grid", "board": [[1, 1, 1], [1, 1, 1], [1, 1, 1]]},
-    {"letter": "H", "title": "2008–2013: D&D 4th Ed.", "short": "4th Ed.", "years": [2008, 2013], "kind": "grid", "board": [[1, 1, 0], [0, 1, 0], [0, 1, 1]], "rename": {"1,1": ["UNALIGNED"]}},
-    {"letter": "I", "title": "2014–present: D&D 5th Ed.", "short": "5th Ed.", "years": [2014, 2029], "kind": "grid", "board": [[1, 1, 1], [1, 1, 1], [1, 1, 1]]}
+    {
+      "letter": "A",
+      "title": "1953–1973: Pre D&D",
+      "short": "Pre D&D",
+      "years": [
+        1953,
+        1973
+      ],
+      "kind": "preDnD"
+    },
+    {
+      "letter": "B",
+      "title": "1974–1976: Original D&D",
+      "short": "Original",
+      "years": [
+        1974,
+        1976
+      ],
+      "kind": "row",
+      "board": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "letter": "C",
+      "title": "1976: Gary Gygax",
+      "short": "Gygax",
+      "years": [
+        1976,
+        1976
+      ],
+      "kind": "corners",
+      "neutral_shape": "square"
+    },
+    {
+      "letter": "D",
+      "title": "1977–1980: Basic D&D",
+      "short": "Basic",
+      "years": [
+        1977,
+        1980
+      ],
+      "kind": "corners",
+      "neutral_shape": "circle"
+    },
+    {
+      "letter": "E",
+      "title": "1977–1999: Advanced D&D",
+      "short": "Advanced",
+      "years": [
+        1977,
+        1999
+      ],
+      "kind": "grid",
+      "board": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "letter": "MM",
+      "title": "1977: Monster Manual",
+      "short": "Monster Manual",
+      "years": [
+        1977,
+        1977
+      ],
+      "kind": "grid",
+      "board": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "counts": [
+        [
+          17,
+          6,
+          14
+        ],
+        [
+          null,
+          222,
+          null
+        ],
+        [
+          37,
+          12,
+          54
+        ]
+      ],
+      "total": 362,
+      "composite": false
+    },
+    {
+      "letter": "F",
+      "title": "1981–1999: Basic D&D",
+      "short": "Basic",
+      "years": [
+        1981,
+        1999
+      ],
+      "kind": "grid",
+      "board": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "letter": "G",
+      "title": "2000–2007: D&D 3rd Ed.",
+      "short": "3rd Ed.",
+      "years": [
+        2000,
+        2007
+      ],
+      "kind": "grid",
+      "board": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "letter": "H",
+      "title": "2008–2013: D&D 4th Ed.",
+      "short": "4th Ed.",
+      "years": [
+        2008,
+        2013
+      ],
+      "kind": "grid",
+      "board": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "rename": {
+        "1,1": [
+          "UNALIGNED"
+        ]
+      }
+    },
+    {
+      "letter": "I",
+      "title": "2014–present: D&D 5th Ed.",
+      "short": "5th Ed.",
+      "years": [
+        2014,
+        2029
+      ],
+      "kind": "grid",
+      "board": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    }
   ]
 }

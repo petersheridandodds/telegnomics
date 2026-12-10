@@ -87,6 +87,7 @@
       ink: css("--evo-ink") || "#262626",
       absent: css("--evo-absent") || "#b3b3b3",
       grid: css("--evo-grid") || "#4d4d4d",
+      disc: css("--evo-disc") || "#bfbfbf",
     };
   }
 
@@ -99,6 +100,23 @@
 
   function box(id, x, y, w, h, props) {
     return Object.assign({ id: id, kind: "box", x: x, y: y, w: w, h: h, round: 0, boxOpacity: 1, edge: 1, pre: 0, absent: 0, label: [], lx: x + w / 2, ly: y + h / 2, size: 15, z: 1 }, props || {});
+  }
+
+  // a disc whose area is linear in a count (the largest, Neutral's 222, has radius 29.5),
+  // with the count and its share written below
+  var discLargestCount = 222;
+  var discLargestRadius = 29.5;
+
+  function disc(id, cx, cy, count, total) {
+    return {
+      id: id,
+      kind: "disc",
+      cx: cx,
+      cy: cy,
+      r: discLargestRadius * Math.sqrt(count / discLargestCount),
+      text: count + " (" + (100 * count / total).toFixed(1) + "%)",
+      z: 3,
+    };
   }
 
   function words(id, x, y, parts, size) {
@@ -161,8 +179,16 @@
         var has = chart.board[row][col] === 1;
         var label = cellName(row, col);
         var longest = Math.max.apply(null, label.map(function (line) { return line.length; }));
+        var count = chart.counts ? chart.counts[row][col] : null;
+        var labelY = row * unitSize + unitSize / 2;
+        if (count !== null && count !== undefined) {
+          // a counted cell: name at the top, the disc below it, the count at the bottom
+          labelY = row * unitSize + (label.length > 1 ? 22 : 16);
+          items.push(disc("disc" + row + col, col * unitSize + unitSize / 2, row * unitSize + 52, count, chart.total));
+        }
         items.push(box("c" + row + col, col * unitSize, row * unitSize, unitSize, unitSize, {
           label: label,
+          ly: labelY,
           size: longest > 8 ? 12.5 : 15,
           boxOpacity: has ? 1 : 0,
           edge: has ? 1 : 0,
@@ -243,6 +269,18 @@
         for (var k = 0; k <= 3; k++) {
           make("line", { x1: 0, y1: k * unitSize, x2: chartSide, y2: k * unitSize, class: "evo-grid", stroke: colours.grid }, group);
           make("line", { x1: k * unitSize, y1: 0, x2: k * unitSize, y2: chartSide, class: "evo-grid", stroke: colours.grid }, group);
+        }
+        return;
+      }
+      if (item.kind === "disc") {
+        var growth = options.growth === undefined ? 1 : options.growth;
+        if (growth <= 0.001) {
+          return;
+        }
+        make("circle", { cx: item.cx, cy: item.cy, r: (item.r * growth).toFixed(2), fill: colours.disc, "fill-opacity": 0.9 }, group);
+        if (withLabels) {
+          var countText = make("text", { x: item.cx, y: item.cy + 38, class: "evo-count", "font-size": 12.5, "text-anchor": "middle", fill: colours.ink, opacity: growth.toFixed(3) }, group);
+          countText.textContent = item.text;
         }
         return;
       }
@@ -339,8 +377,27 @@
     var currentStep = 0;
     var animation = null;
 
+    // the discs of a counted chart (the Monster Manual) grow as its step scrolls
+    // past the middle of the screen; they are full size once the step is a little
+    // more than half way through, and stay so while the next chart fades them out
+    var countedSteps = steps.filter(function (section) {
+      var chart = data.charts[parseInt(section.getAttribute("data-step"), 10) - 1];
+      return chart && chart.counts;
+    });
+
+    var discGrowth = function () {
+      if (!countedSteps.length) {
+        return 1;
+      }
+      var rectangle = countedSteps[0].getBoundingClientRect();
+      var middle = window.innerHeight / 2;
+      var progress = (middle - rectangle.top) / (0.6 * rectangle.height);
+      var clamped = Math.max(0, Math.min(1, progress));
+      return clamped * clamped * (3 - 2 * clamped);
+    };
+
     var draw = function () {
-      drawChart(chartSvg, blend(chartItems[shownFrom], chartItems[shownTo], shownAmount), { labels: true });
+      drawChart(chartSvg, blend(chartItems[shownFrom], chartItems[shownTo], shownAmount), { labels: true, growth: discGrowth() });
       if (timeSvg) {
         drawTime(timeSvg, shownYears[0], shownYears[1]);
       }
@@ -444,6 +501,23 @@
       });
     });
     redrawers.push(draw);
+
+    if (countedSteps.length) {
+      var scrollFrame = null;
+      window.addEventListener("scroll", function () {
+        if (scrollFrame !== null) {
+          return;
+        }
+        scrollFrame = window.requestAnimationFrame(function () {
+          scrollFrame = null;
+          var rectangle = countedSteps[0].getBoundingClientRect();
+          var nearby = rectangle.bottom > -window.innerHeight && rectangle.top < 2 * window.innerHeight;
+          if (nearby && !animation) {
+            draw();
+          }
+        });
+      }, { passive: true });
+    }
   }
 
   // -------------------------------------------------------------------------
