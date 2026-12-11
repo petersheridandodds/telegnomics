@@ -413,10 +413,28 @@ plain texts.
 
 The third of the big three: stories, and how each moves through the
 Ousiome's space of meaning as it is read. A story's page is the ousiometric
-time series of the paper's Figure 9 made interactive: the story's path
-through the power-danger plane, its five time series (goodness, aggression,
-power, danger, structure), and a timeline to move through it. Les Misérables
-is first.
+time series of the paper's Figure 9 made interactive, in two layouts:
+
+- Projections (screens 1,000 pixels wide and more): the power-danger plane as
+  a disc with the compass ring of curved names, and each of the plane's four
+  time series set around it as a projection. A panel's values lie along its
+  direction of meaning at the plane's own scale, and narrative time runs
+  outward, so the path traces outward into every panel as the story is read;
+  a dashed line carries the head of the path out to each panel. Goodness sits
+  to the northeast. Each other panel may sit on either side of its axis; the
+  page tries every arrangement on a fixed 13-by-10 frame and keeps the one with
+  the largest disc, so the arrangement is the same on every screen. Panels
+  move only along their own time axis to clear each other, which keeps them
+  projections. Structure, not in the plane, is its own panel below.
+- As in the paper: the plane and the five series side by side. Phones always
+  get this layout, with the timeline under the plane.
+
+Colour for time (advanced view): continuous (plasma, perceptually even, dark
+to light; light pages drop its palest end, dark pages its darkest), ten parts
+as in the paper (turbo), or one hue per volume. The disc is centred on the
+story by default, or on the centre of meaning. With no place in the address,
+the story plays itself through once when the figure comes into view (not for
+readers who ask for less motion). Les Misérables is first.
 
 The Mythome needs no data folder. Each story is reduced once, from its token
 series, to one small file that is committed, and `build/build_site.py` always
@@ -431,9 +449,12 @@ Reducing a story (the book's text never enters the repository):
         --tokens ~/work/stories/2025-06ousiometric-time-series-books/data/narrativetimeseries/les_miserables_narrativetimeseries.txt \
         --words data/ousiome/ousiometry_GPADS.txt
 
-The token series comes from `textspacify001.py` in the books project (one
-token per line; words, numbers, and punctuation all count, so a token's line
-number is its narrative time). A new story needs an entry in
+The token series is the `<name>_series.txt` that `build/telegnomics_parse.py`
+writes (one token per line; words, numbers, punctuation, and marks all count,
+so a token's line number is its narrative time). The books project
+`2026-12ousiometric-time-series-books` runs the same parser and, through
+`mythome_series.py`, the same scoring, so its MATLAB figures and these pages
+agree. A new story needs an entry in
 `config/mythome/stories.json` first: its title, author, the Archetypome story
 it matches (if any), and the words that open its headings.
 
@@ -449,7 +470,7 @@ Files:
 Addresses:
 
     mythome/                          one card per story
-    mythome/stories/<slug>/           ?t=<token>&window=<tokens>&part=<volume-3>
+    mythome/stories/<slug>/           ?t=<token>&window=<tokens>&part=<volume-3>&layout=paper&colour=parts&centre=origin
 
 A story's slug is its Archetypome slug where it has one, and its page links to
 `archetypome/stories/<slug>/` for its characters.

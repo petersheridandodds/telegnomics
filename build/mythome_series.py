@@ -8,8 +8,8 @@ small file that is kept:
 
     config/mythome/stories/<slug>.json
 
-Input: the book's narrative time series, one token per line, as made by
-textspacify001.py in the books project (2025-06ousiometric-time-series-books).
+Input: the book's narrative time series, one token per line: the
+<name>_series.txt that build/telegnomics_parse.py writes.
 Narrative reading time is the line number: every token counts, punctuation and
 numbers included, as in the paper.
 
@@ -61,7 +61,11 @@ BLOCK = 100
 SEGMENT = 2500
 WORDS_PER_SEGMENT = 40
 COLUMNS = ["goodness", "aggression", "power", "danger", "structure"]
-SENTENCE_STARTERS = {".", "!", "?", "''", ":", "---", "--", "‘", "(", "[", "…"}
+# Tokens after which a capitalised word starts a sentence. The shared parser
+# (telegnomics_parse.py) writes quotation marks and dashes as in the text;
+# textspacify.pl wrote '' and ---, which are kept so older series still read.
+SENTENCE_STARTERS = {".", "!", "?", ":", "“", "”", "\"", "‘", "—", "(", "[", "…", "...", "''", "---", "--"}
+QUOTE_MARKS = {"“", "”", "\"", "''"}
 MID_SENTENCE_PREVIOUS = {","}
 ROMAN_PATTERN = re.compile(r"^[IVXLC]+$")
 ORDINAL_WORDS = {
@@ -71,8 +75,8 @@ ORDINAL_WORDS = {
 }
 # A heading word after one of these is a mention, as in "[THE END OF VOLUME I]"
 # or a chapter titled "... IN VOLUME TWO", not a heading.
-NOT_BEFORE_HEADING = {"[", "OF", "IN", "THE", "SEE"}
-TITLE_STOP = {"---", "--", "''", "[", "]", "(", ")"}
+NOT_BEFORE_HEADING = {"[", "OF", "IN", "THE", "SEE", "“", "\""}
+TITLE_STOP = {"—", "“", "”", "\"", "---", "--", "''", "[", "]", "(", ")"}
 SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "in", "into", "of", "on", "or", "the", "to", "with", "from"}
 
 
@@ -142,7 +146,7 @@ def scored_forms(tokens, scores):
             forms.append(None)
             continue
         lowered = token.lower()
-        starts = index == 0 or tokens[index - 1] in SENTENCE_STARTERS
+        starts = index == 0 or tokens[index - 1] in SENTENCE_STARTERS or tokens[index - 1].startswith("[")
         if lowered in scores and lowered not in proper and starts:
             forms.append(lowered)
         else:
@@ -168,6 +172,7 @@ def title_case(words):
         result.append("-".join(part[:1].upper() + part[1:] for part in parts))
     text = " ".join(result)
     text = re.sub(r" ([,.;:!?])", r"\1", text)
+    text = re.sub(r" ('(?:s|re|ve|ll|d|m))\b", r"\1", text)
     return text
 
 
@@ -180,7 +185,7 @@ def find_headings(tokens, settings):
     index = 0
     while index < len(tokens) - 1:
         token = tokens[index]
-        quoted = index + 2 < len(tokens) and tokens[index + 2] == "''"
+        quoted = index + 2 < len(tokens) and tokens[index + 2] in QUOTE_MARKS
         mentioned = index > 0 and tokens[index - 1] in NOT_BEFORE_HEADING
         if token in levels and is_numeral(tokens[index + 1]) and not quoted and not mentioned:
             title_words = []
@@ -192,7 +197,9 @@ def find_headings(tokens, settings):
                 if word in TITLE_STOP:
                     cursor += 1
                     continue
-                if not (is_all_capitals(word) or word in {",", ".", ";", "!", "?"} or word.isdigit() or (len(word) == 1 and word.isupper())):
+                letters = [character for character in word if character.isalpha()]
+                in_capitals = bool(letters) and all(character.isupper() for character in letters)
+                if not (in_capitals or word in {",", ".", ";", "!", "?"} or word.isdigit()):
                     break
                 title_words.append(word)
                 cursor += 1

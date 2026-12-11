@@ -61,7 +61,7 @@
 .m-thumb polyline { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 
 /* story page */
-body[data-part="mythome"] .page.mythomepage { max-width: 1240px; grid-template-columns: minmax(0, 1fr); }
+body[data-part="mythome"] .page.mythomepage { max-width: 1680px; grid-template-columns: minmax(0, 1fr); }
 body[data-part="mythome"] .page.mythomepage > * { grid-column: 1 / -1; }
 .m-cross { margin: 4px 0 0; font-size: 15px; }
 .m-figure .panelhead { align-items: center; }
@@ -166,3 +166,30 @@ body[data-part="mythome"] .page.mythomepage > * { grid-column: 1 / -1; }
   .m-compass .part { font-size: 12px; padding: 1px 7px 2px; }
   .m-band-label { font-size: 10px; }
 }
+
+/* ---------------------------------------------------------------------------
+   The projections layout (big screens): the plane as a disc with the compass
+   ring, the four plane series projected around it, structure below. */
+.m-radial { position: relative; width: 100%; margin: 4px 0 10px; }
+.m-radial canvas { position: absolute; left: 0; top: 0; }
+.m-radial svg { position: absolute; left: 0; top: 0; width: 100%; touch-action: pan-y; }
+.m-disc-edge { fill: none; stroke: var(--rule); stroke-width: 1; }
+.m-band-arc { fill: none; stroke-linecap: round; }
+.m-ring-text { font-family: var(--display); font-weight: 700; fill: var(--ink); pointer-events: none; }
+.m-panel-name { font-family: var(--display); font-weight: 600; font-size: 15px; fill: var(--ink); }
+.m-panel-pole { font-family: var(--display); font-weight: 600; font-size: 13px; fill: var(--muted); }
+.m-panel-value { font-size: 13px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.m-radial svg text { pointer-events: none; }
+.m-figure[data-layout="radial"] .m-plane,
+.m-figure[data-layout="radial"] .m-series:not([data-series="structure"]) { display: none; }
+.m-figure[data-layout="radial"] .m-grid {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: "structure" "timeline";
+}
+.m-figure[data-layout="radial"] .m-series[data-series="structure"] { min-height: 190px; }
+.m-figure[data-layout="paper"] .m-radial { display: none; }
+.m-layout[hidden] { display: none; }
+.m-layout button { padding: 4px 12px; }
+.m-figure[data-layout="paper"] .m-radial-only { display: none; }

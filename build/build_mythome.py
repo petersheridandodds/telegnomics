@@ -35,7 +35,7 @@ if HERE not in sys.path:
 import build_site as archetypome
 import site_shell
 
-MYTHOME_BUILD_VERSION = "001"
+MYTHOME_BUILD_VERSION = "002"
 ARCHETYPOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/archetypome/"
 OUSIOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/ousiome/"
 MAPPINGS_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/mappings/"
@@ -292,12 +292,19 @@ def story_page(story, context, neighbours):
     lines.append('<div class="panelhead"><h2>Through the space of meaning</h2>'
                  '<div class="m-controls">'
                  '<button type="button" class="smallbutton" id="m-play" aria-pressed="false">Play</button>'
+                 '<div class="ordertoggle m-layout" role="group" aria-label="Layout"><button type="button" data-layout="radial" aria-pressed="true">Projections</button><button type="button" data-layout="paper" aria-pressed="false">As in the paper</button></div>'
+                 '<label class="sort-label adv">Colour for time <select id="m-colour"><option value="continuous">Continuous</option><option value="parts">Ten parts, as in the paper</option><option value="volumes">By {outer_label}</option></select></label>'
+                 '<label class="sort-label adv">Centre <select id="m-centre"><option value="story">The story</option><option value="origin">The centre of meaning</option></select></label>'
                  '<label class="sort-label adv">Window <select id="m-window">{}</select></label>'
-                 "</div></div>".format("".join('<option value="{0}"{1}>{2} tokens</option>'.format(value, " selected" if value == DEFAULT_WINDOW else "", number(value)) for value in WINDOW_CHOICES)))
+                 "</div></div>".replace("{outer_label}", escape(story["headings"][0]["label"].lower())).format("".join('<option value="{0}"{1}>{2} tokens</option>'.format(value, " selected" if value == DEFAULT_WINDOW else "", number(value)) for value in WINDOW_CHOICES)))
     lines.append('<p class="sub">Each point is the average meaning of the words in a stretch of {} tokens, moved along {} tokens at a time. '
-                 'Colours mark ten equal parts of the story, from dark blue at the start to red at the end. '
-                 'Drag the timeline, or any time series, to move through the story; press Play to watch it.</p>'.format(
+                 'Colour marks narrative time, as on the strip under the figure. '
+                 '<span class="m-radial-only">Around the plane, each time series is the path projected onto one direction of meaning, with time running outward (in hundreds of thousands of tokens). </span>'
+                 'Drag the timeline or any time series to move through the story; press Play to watch it.</p>'.format(
                      '<span data-window-text>{}</span>'.format(number(DEFAULT_WINDOW)), series["block"]))
+    lines.append('<div class="m-radial" id="m-radial"><canvas id="m-radial-canvas"></canvas>'
+                 '<svg id="m-radial-svg" role="img" aria-label="The story\'s path through the power-danger plane, with each time series projected outward"></svg>'
+                 '<div class="m-tip" id="m-radial-tip" hidden></div></div>')
     lines.append('<div class="m-grid">')
     lines.append('<figure class="m-plane" style="grid-area: plane"><div class="m-plane-plot"><svg id="m-plane" role="img" aria-label="The story\'s path through the power-danger plane"></svg>'
                  '<div class="m-tip" id="m-tip" hidden></div></div></figure>')
@@ -355,7 +362,7 @@ def method_section(story, context):
     series = story["series"]
     source = series["source"]
     return (
-        '<section class="panel m-method"><h2>How it is made</h2>'
+        '<section class="panel m-method"><h2>Technical details</h2>'
         "<p>Text: {edition}. It is split into tokens: words, numbers, and marks of punctuation, each counted once, in reading order. "
         "Narrative time is a token's place in that order; the story has {tokens} tokens.</p>"
         "<p>Words are scored with the Ousiome's {words} words, each with a goodness, aggression, power, danger, and structure. "
