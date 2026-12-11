@@ -32,7 +32,7 @@ import os
 
 import numpy as np
 
-PEOPLE_BUILD_VERSION = "001"
+PEOPLE_BUILD_VERSION = "002"
 
 # Coordinates are stored as 16-bit integers, in hundredths of a site unit.
 COORDINATE_STEPS = 100
@@ -64,6 +64,14 @@ WEIGHTINGS = [
         "label": "US adults, by gender, age, and Myers-Briggs letters (1998)",
         "population": "People connecting from the United States, aged 20 to 80, who gave a Myers-Briggs type, weighted to match US adults by gender, age, and the four Myers-Briggs letters (the test publisher's 1998 US sample).",
     },
+]
+
+# The sixteen Myers-Briggs types in the order of the usual type table.
+MBTI_TYPES = [
+    "ISTJ", "ISFJ", "INFJ", "INTJ",
+    "ISTP", "ISFP", "INFP", "INTP",
+    "ESTP", "ESFP", "ENFP", "ENTP",
+    "ESTJ", "ESFJ", "ENFJ", "ENTJ",
 ]
 
 DATASET_ADDRESS = "https://doi.org/{}"
@@ -226,6 +234,12 @@ def people_page(release, context):
     lines.append('<div class="choice letters" data-choice="letters" role="group" aria-label="Myers-Briggs letters"><span class="choice-label">Letters</span><span class="choice-buttons">')
     for pair in ("EI", "SN", "TF", "JP"):
         lines.append('<span class="letter-pair" data-pair="{0}"><button type="button" data-value="{1}" aria-pressed="false">{1}</button><button type="button" data-value="{2}" aria-pressed="false">{2}</button></span>'.format(pair, pair[0], pair[1]))
+    lines.append("</span></div>")
+    # The sixteen types, in the usual table order. A type is the same choice
+    # as its four letters, so the two rows always agree (people.js).
+    lines.append('<div class="choice types" data-choice="types" role="group" aria-label="Myers-Briggs types"><span class="choice-label">Types</span><span class="choice-buttons type-grid">')
+    for code in MBTI_TYPES:
+        lines.append('<button type="button" data-value="{0}" aria-pressed="false">{0}</button>'.format(code))
     lines.append("</span></div>")
     lines.append('<div class="choice adv" data-choice="weights"><label class="choice-label" for="people-weights">Weighting</label><span class="choice-buttons"><select id="people-weights"></select></span></div>')
     lines.append("</div>")

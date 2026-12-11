@@ -184,7 +184,9 @@ Files:
 
 Address: the group is carried in the address,
 `?where=US&gender=female&age=2&typed=typed&letters=IxFx&weights=mbti2018`
-(`letters` has one place per Myers-Briggs pair, `x` for either).
+(`letters` has one place per Myers-Briggs pair, `x` for either). The sixteen
+type buttons are the same choice as the letters: a type sets all four, and
+with some letters chosen the types that still fit are marked.
 
 How it is put together:
 

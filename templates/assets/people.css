@@ -38,6 +38,10 @@
 .letter-pair { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 1px; }
 .letter-pair button { border: 0; padding: 4px 11px; min-width: 34px; }
 .letter-pair button[aria-pressed="true"] { border: 0; }
+.type-grid { display: grid; grid-template-columns: repeat(8, minmax(0, max-content)); gap: 6px; }
+.type-grid button { padding: 5px 10px; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; text-align: center; }
+.type-grid button.fits { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.type-grid button.out { opacity: 0.4; }
 .choice.locked { opacity: 0.45; }
 .choice.locked button, .choice.locked select { pointer-events: none; }
 .people-count { margin: 12px 0 0; font-size: 15px; }
@@ -85,6 +89,9 @@
 @media (min-width: 900px) {
   .people-builder { padding: 18px 22px 16px; }
   .people-plot { height: 104px; }
+}
+@media (max-width: 700px) {
+  .type-grid { grid-template-columns: repeat(4, minmax(0, max-content)); }
 }
 @media (max-width: 520px) {
   .choice { grid-template-columns: minmax(0, 1fr); gap: 4px; }

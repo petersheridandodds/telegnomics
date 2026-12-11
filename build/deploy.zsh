@@ -60,7 +60,9 @@ if [[ -f "$people_data/manifest.json" ]]; then
     people_options=(--people-data "$people_data")
 elif [[ "${TELEGNOMICS_WITHOUT_PEOPLE:-}" != "1" ]]; then
     print -u2 "No people dataset at $people_data/manifest.json."
-    print -u2 "Put a release there (sync_site_dataset001.zsh VERSION $people_data), or set TELEGNOMICS_WITHOUT_PEOPLE=1 to deploy without Archetypometrics of People."
+    print -u2 "Put a release there, giving the folder in full so it works from anywhere:"
+    print -u2 "    sync_site_dataset001.zsh VERSION ${people_data:A}"
+    print -u2 "or set TELEGNOMICS_WITHOUT_PEOPLE=1 to deploy without Archetypometrics of People."
     exit 1
 fi
 

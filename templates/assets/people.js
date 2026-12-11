@@ -706,6 +706,20 @@
         });
       });
     });
+    // A type is its four letters: choosing one sets all four, and choosing
+    // the type that is already chosen lets go of all four.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-choice=\"types\"] button"), function (button) {
+      button.addEventListener("click", function () {
+        var type = button.getAttribute("data-value");
+        if (state.letters === type) {
+          state.letters = "xxxx";
+        } else {
+          state.letters = type;
+          state.typed = "typed";
+        }
+        update();
+      });
+    });
     document.getElementById("people-reset").addEventListener("click", function () {
       Object.keys(defaults).forEach(function (key) {
         state[key] = defaults[key];
@@ -727,6 +741,22 @@
       Array.prototype.forEach.call(pairNode.querySelectorAll("button"), function (button) {
         button.setAttribute("aria-pressed", button.getAttribute("data-value") === state.letters[position] ? "true" : "false");
       });
+    });
+    // Types follow the letters: the type whose four letters are all chosen is
+    // pressed; with only some letters chosen, the types that still fit are
+    // marked and the rest are dimmed.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-choice=\"types\"] button"), function (button) {
+      var type = button.getAttribute("data-value");
+      var fits = true;
+      var position;
+      for (position = 0; position < 4; position += 1) {
+        if (state.letters[position] !== "x" && state.letters[position] !== type[position]) {
+          fits = false;
+        }
+      }
+      button.setAttribute("aria-pressed", state.letters === type ? "true" : "false");
+      button.classList.toggle("fits", fits && state.letters !== "xxxx" && state.letters !== type);
+      button.classList.toggle("out", !fits);
     });
     document.getElementById("people-where").value = state.where;
     document.getElementById("people-weights").value = state.weights;
