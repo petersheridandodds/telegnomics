@@ -71,6 +71,7 @@ def main():
     parser.add_argument("--data", default="data/2000")
     parser.add_argument("--derived", default="derived/2000")
     parser.add_argument("--stem", required=True)
+    parser.add_argument("--centre", type=float, default=0.0, help="Leave out characters whose 3-D size is under this (the centre cube); 0 keeps everyone, as in door list 001. Use 25 to match cube list 002.")
     arguments = parser.parse_args()
     data = build_site.load(arguments.data, arguments.derived)
     computed = build_site.compute(data)
@@ -84,6 +85,8 @@ def main():
     best = np.argmax(cosines, axis=1)
     groups = {}
     for index in range(len(people)):
+        if sizes[index] < arguments.centre:
+            continue
         groups.setdefault(cube_label(patterns[best[index]]), []).append(index)
     rows = []
     tertiles = {}
@@ -109,7 +112,8 @@ def main():
 
     lines = ["# Characters at the doors of the 26 outer cubes", "",
              "Dimensions 1 to 3 only (Fool ⇔ Hero, Angel ⇔ Demon, Traditionalist ⇔ Adventurer); dimensions 4 and up are ignored.",
-             "Every character is given the nearest of the 26 directions (largest cosine with the sign patterns), the middle cube's characters included.",
+             ("Every character is given the nearest of the 26 directions (largest cosine with the sign patterns), the middle cube's characters included." if arguments.centre <= 0 else
+              "Rooms as in cube list 002: every character outside the centre (three-dimensional size {:g} and over) goes to the nearest of the 26 directions (largest cosine with the sign patterns); the centre's characters are left out.".format(arguments.centre)),
              "Within each direction, characters are split into tertiles by three-dimensional size: the first tertile is at the door, where the cube meets the centre; the second is just inside. The far third is left out.",
              "Within each tertile, characters are listed from the centre outwards (smallest size first).",
              "Chosen stories: " + ", ".join(CHOSEN[:-1]) + ", and " + CHOSEN[-1] + ".",
