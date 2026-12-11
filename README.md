@@ -125,6 +125,18 @@ The plane is kept in the address (`?plane=1-2`, `?plane=upside-down`). The
 page loads `assets/ousiogram-data.js` (all characters' first six components)
 and `assets/ousiogram.js`.
 
+## Trait pages, both ways round
+
+A trait pair has no primary direction, so each pair has two pages: one per
+way round, such as `traits/realistic--ambitious/` and
+`traits/ambitious--realistic/`. Everything on a page is written from the side
+shown on the left: the archetype differential, every bar, the character
+lists, and the similar traits (which link to their own matching way round).
+The button under the title goes to the other page. Old addresses with
+`?flip=1` forward there. On All Traits, each end of a pair links to the page
+with that end on the left; in the builder, a trait's page link follows the
+way round the trait is shown.
+
 ## Outside links and genres
 
 `build/fetch_story_links.py` finds each story's English Wikipedia article (the

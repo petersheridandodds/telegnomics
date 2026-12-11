@@ -44,7 +44,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "082"
+BUILD_VERSION = "083"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -332,7 +332,10 @@ def trait_identities(traits, suffix):
             if new_slug != slug:
                 old_slug = slug
                 slug = new_slug
-        result.append({"left": left, "right": right, "slug": slug, "old_slug": old_slug, "card": row[5]})
+        first, second = slug.split("--")
+        # A trait pair has no primary direction: it has a page each way round,
+        # left--right and right--left.
+        result.append({"left": left, "right": right, "slug": slug, "reverse_slug": second + "--" + first, "old_slug": old_slug, "card": row[5]})
     return result
 
 
@@ -712,7 +715,10 @@ def character_page(index, context):
 # ---------------------------------------------------------------------------
 # Trait card
 
-def trait_page(trait_index, context):
+def trait_page(trait_index, context, reverse=False):
+    """A trait pair's page, either way round. A pair has no primary direction,
+    so right--left is as much the pair's page as left--right: every bar,
+    list, and differential is written from the side shown on the left."""
     data = context["data"]
     computed = context["computed"]
     people = context["people"]
@@ -720,8 +726,13 @@ def trait_page(trait_index, context):
     linker = context["linker"]
     trait = traits[trait_index]
     total = computed["trait_count"]
-    cosine_row = computed["trait_cosines"][trait_index]
+    sign = -1.0 if reverse else 1.0
+    left, right = (trait["right"], trait["left"]) if reverse else (trait["left"], trait["right"])
+    this_slug, other_slug = (trait["reverse_slug"], trait["slug"]) if reverse else (trait["slug"], trait["reverse_slug"])
+    cosine_row = sign * computed["trait_cosines"][trait_index]
     code = int(computed["trait_dominant"][trait_index])
+    if code and reverse:
+        code = flip_code(code)
 
     eyebrow = '<span class="kindlabel">Trait</span><span class="eyebrow-note">{} of {}</span>'.format(trait_index + 1, total)
     # Under the title, the archetype differential: the archetype at each end,
@@ -730,17 +741,17 @@ def trait_page(trait_index, context):
         archetype = ['<div class="diff archetype-diff"><span class="l">{}</span><span class="vs">⇔</span><span class="r">{}</span></div>'.format(archetype_parts(flip_code(code), -cosine_row, linker), archetype_parts(code, cosine_row, linker))]
     else:
         archetype = ['<div class="diff archetype-diff none-diff"><span class="parts"><span class="part none">No clear archetype</span></span></div>']
-    archetype.append('<div class="flip-row"><button type="button" class="smallbutton" id="trait-flip" aria-pressed="false" data-left="{}" data-right="{}">Flip ⇄</button></div>'.format(escape(trait["left"]), escape(trait["right"])))
+    archetype.append('<div class="flip-row"><a class="smallbutton" id="trait-flip" href="{}" title="The same pair the other way round">{} ⇔ {}</a></div>'.format(escape(linker.page("traits", other_slug)), escape(right), escape(left)))
     advanced = '<div class="measures"><span>Relative trait size <b>{}%</b>, rank {} of {}{}</span><span>Energy in the six archetype dimensions <b>{}%</b></span></div>'.format(
         number(100 * computed["trait_relative"][trait_index], 0), computed["trait_size_rank"][trait_index], total, context["steppers"]["trait_size"][trait_index], number(100 * float((cosine_row[:6] ** 2).sum()))
     )
-    note = 'How this trait pair lines up with each archetype dimension. Each bar points to the archetype that goes with <b class="toward-pole">{}</b>.'.format(escape(trait["right"]))
+    note = "How this trait pair lines up with each archetype dimension. Each bar points to the archetype that goes with <b>{}</b>.".format(escape(right))
 
     lists = []
-    ratings = data["ratings"][trait_index]
-    for pole_name, sign in ((trait["left"], -1.0), (trait["right"], 1.0)):
+    ratings = sign * data["ratings"][trait_index]
+    for pole_name, pole_sign in ((left, -1.0), (right, 1.0)):
         rows = []
-        for position, character in enumerate(np.argsort(-sign * ratings, kind="stable")[:TOP_COUNT], start=1):
+        for position, character in enumerate(np.argsort(-pole_sign * ratings, kind="stable")[:TOP_COUNT], start=1):
             balance = 200 * abs(ratings[character])
             extra = ""
             if data["counts"] is not None:
@@ -748,33 +759,34 @@ def trait_page(trait_index, context):
                 error = 200 * data["stds"][trait_index, character] / np.sqrt(count)
                 extra = '<span class="extra adv"> ±{} · n {}</span>'.format(number(error), int(count))
             rows.append(character_row(people[character], balance, number(balance), linker, position, extra))
-        lists.append(list_section("Most {} characters".format(escape(pole_name)), rows, advanced_note="Balance from 0 to 100, with its standard error and number of ratings.", css_class="pole-list-" + ("left" if sign < 0 else "right"), people=True))
+        lists.append(list_section("Most {} characters".format(escape(pole_name)), rows, advanced_note="Balance from 0 to 100, with its standard error and number of ratings.", people=True))
     distances = computed["trait_distances"][trait_index]
     similar = [other for other in np.argsort(distances, kind="stable") if other != trait_index][:TOP_COUNT]
     rows = []
     for position, other in enumerate(similar, start=1):
         percentile = percentile_farther(computed["trait_pairs"], distances[other])
         other_trait = traits[other]
-        if computed["trait_flipped"][trait_index, other]:
-            first, second = other_trait["right"], other_trait["left"]
+        # each similar pair is written, and linked, the way round that matches this page
+        if bool(computed["trait_flipped"][trait_index, other]) != reverse:
+            first, second, other_page = other_trait["right"], other_trait["left"], other_trait["reverse_slug"]
         else:
-            first, second = other_trait["left"], other_trait["right"]
-        label = '<span class="similar-pair"><b>{}</b> ⇔ <span>{}</span></span>'.format(escape(first), escape(second))
-        rows.append(ranked_row(linker.page("traits", other_trait["slug"]), percentile, label, number(percentile) + "%", "", position))
-    lists.append(list_section("Most similar traits", rows, note='Written the way round that matches <span class="similar-pair"><b>{}</b> ⇔ <span>{}</span></span>.'.format(escape(trait["left"]), escape(trait["right"])), advanced_note="Similarity percentile among all trait pairs, either way round."))
+            first, second, other_page = other_trait["left"], other_trait["right"], other_trait["slug"]
+        label = "<b>{}</b> ⇔ {}".format(escape(first), escape(second))
+        rows.append(ranked_row(linker.page("traits", other_page), percentile, label, number(percentile) + "%", "", position))
+    lists.append(list_section("Most similar traits", rows, note="Written the way round that matches <b>{}</b> ⇔ {}.".format(escape(left), escape(right)), advanced_note="Similarity percentile among all trait pairs, either way round."))
 
     card = {
         "eyebrow": eyebrow,
-        "title_html": '<span class="l">{}</span><span class="vs">⇔</span><span class="r">{}</span>'.format(escape(trait["left"]), escape(trait["right"])),
+        "title_html": '<span class="l">{}</span><span class="vs">⇔</span><span class="r">{}</span>'.format(escape(left), escape(right)),
         "title_class": " title-poles diff",
         "archetype_html": "".join(archetype),
         "advanced": advanced,
-        "panel": profile_panel(computed["trait_components"][trait_index], computed["trait_energies"][trait_index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["trait_limits"], "{} trait pairs".format(computed["trait_components"].shape[0]), note=note),
+        "panel": profile_panel(sign * computed["trait_components"][trait_index], computed["trait_energies"][trait_index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["trait_limits"], "{} trait pairs".format(computed["trait_components"].shape[0]), note=note),
         "lists": lists,
     }
     return {
-        "title": "{} ⇔ {}".format(trait["left"], trait["right"]),
-        "description": "The trait pair {} ⇔ {}: how it lines up with the archetypes, the characters at each end, and similar traits.".format(trait["left"], trait["right"]),
+        "title": "{} ⇔ {}".format(left, right),
+        "description": "The trait pair {} ⇔ {}: how it lines up with the archetypes, the characters at each end, and similar traits.".format(left, right),
         "content": card_layout(card),
         "footer_links": [("PDF card", trait["card"])],
     }
@@ -1044,7 +1056,7 @@ def builder_data(context):
         "softBound": BUILDER_SOFT_BOUND,
         "sizeCap": BUILDER_SIZE_CAP,
         "poles": [[assignment.NEGATIVE[index], assignment.POSITIVE[index]] for index in range(6)],
-        "traits": [{"left": trait["left"], "right": trait["right"], "slug": trait["slug"]} for trait in context["trait_people"]],
+        "traits": [{"left": trait["left"], "right": trait["right"], "slug": trait["slug"], "reverseSlug": trait["reverse_slug"]} for trait in context["trait_people"]],
         "characters": [{"name": person["name"], "story": person["story"], "slug": person["slug"]} for person in context["people"]],
         "oldSlugs": {person["old_slug"]: index for index, person in enumerate(context["people"]) if person["old_slug"]},
         "pairQuantiles": [round(float(value), 5) for value in quantiles],
@@ -1712,7 +1724,7 @@ def all_traits_data(context):
             "z": int(round(100 * computed["trait_relative"][index])),
         }
         items.append(dict(common, n=trait["left"], k=trait["slug"] + "~left", e="left", a=left_names, **{"as": left_slug}))
-        items.append(dict(common, n=trait["right"], k=trait["slug"] + "~right", e="right", a=right_names, **{"as": right_slug}))
+        items.append(dict(common, t=trait["reverse_slug"], n=trait["right"], k=trait["slug"] + "~right", e="right", a=right_names, **{"as": right_slug}))
     payload = {"kind": "traits", "noun": "trait ends", "prefix": linker.prefix + "archetypome/", "suffix": "index.html" if context["offline"] else "", "items": items}
     return "window.EXPLORE_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
 
@@ -2126,6 +2138,7 @@ def main():
         emit(["archetypome", "characters", person["slug"], "index.html"], "characters", 3, lambda index=index: character_page(index, context))
     for index, trait in enumerate(trait_people):
         emit(["archetypome", "traits", trait["slug"], "index.html"], "traits", 3, lambda index=index: trait_page(index, context))
+        emit(["archetypome", "traits", trait["reverse_slug"], "index.html"], "traits", 3, lambda index=index: trait_page(index, context, reverse=True))
     for code in archetype_codes:
         emit(["archetypome", "archetypes", archetype_slug(code), "index.html"], "archetypes", 3, lambda code=code: archetype_page(code, context))
     for index in range(1, dimension_count + 1):

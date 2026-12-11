@@ -533,88 +533,17 @@ document.addEventListener("click", function (event) {
   stack(document);
 })();
 
-// Trait pages: Flip turns the pair round (regular ⇔ zany for zany ⇔ regular):
-// the two differentials, every profile bar, the two character lists, and the
-// similar traits. The state is kept in the address (?flip=1).
+// Trait pages: each way round has its own page (realistic--ambitious and
+// ambitious--realistic). An old address with ?flip=1 goes to the other one.
 (function () {
   "use strict";
-  var button = document.getElementById("trait-flip");
-  if (!button) {
+  var other = document.getElementById("trait-flip");
+  if (!other || !other.getAttribute("href")) {
     return;
   }
-  var flipped = false;
-  function swapEnds(element) {
-    var left = element.querySelector(":scope > .l");
-    var right = element.querySelector(":scope > .r");
-    if (!left || !right) {
-      return;
-    }
-    var holder = document.createElement("span");
-    while (left.firstChild) {
-      holder.appendChild(left.firstChild);
-    }
-    while (right.firstChild) {
-      left.appendChild(right.firstChild);
-    }
-    while (holder.firstChild) {
-      right.appendChild(holder.firstChild);
-    }
-  }
-  function swapSides(pair) {
-    pair.setAttribute("data-side", pair.getAttribute("data-side") === "left" ? "right" : "left");
-    var low = pair.style.getPropertyValue("--lo");
-    var high = pair.style.getPropertyValue("--hi");
-    pair.style.setProperty("--lo", high);
-    pair.style.setProperty("--hi", low);
-    pair.querySelectorAll(".pole, .words a").forEach(function (end) {
-      end.classList.toggle("on");
-    });
-  }
-  function swapSimilar(pair) {
-    var first = pair.querySelector("b");
-    var second = pair.querySelector("span");
-    var text = first.textContent;
-    first.textContent = second.textContent;
-    second.textContent = text;
-  }
-  function apply() {
-    document.querySelectorAll(".diff").forEach(swapEnds);
-    document.querySelectorAll(".profile .pair").forEach(swapSides);
-    document.querySelectorAll(".similar-pair").forEach(swapSimilar);
-    var toward = document.querySelector(".toward-pole");
-    if (toward) {
-      toward.textContent = flipped ? button.getAttribute("data-left") : button.getAttribute("data-right");
-    }
-    var leftList = document.querySelector(".pole-list-left");
-    var rightList = document.querySelector(".pole-list-right");
-    if (leftList && rightList && leftList.parentNode === rightList.parentNode) {
-      if (flipped) {
-        leftList.parentNode.insertBefore(rightList, leftList);
-      } else {
-        leftList.parentNode.insertBefore(leftList, rightList);
-      }
-    }
-    button.setAttribute("aria-pressed", flipped ? "true" : "false");
-    try {
-      var address = new URL(window.location.href);
-      if (flipped) {
-        address.searchParams.set("flip", "1");
-      } else {
-        address.searchParams.delete("flip");
-      }
-      window.history.replaceState(null, "", address.toString());
-    } catch (error) {
-      // the address cannot always be rewritten
-    }
-  }
-  button.addEventListener("click", function () {
-    flipped = !flipped;
-    apply();
-  });
   try {
     if (new URL(window.location.href).searchParams.get("flip") === "1") {
-      flipped = true;
-      apply();
+      window.location.replace(other.href);
     }
   } catch (error) {
     // no flip in the address

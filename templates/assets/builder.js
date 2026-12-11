@@ -516,7 +516,7 @@
         '<span class="trait-tools">' +
         '<button type="button" class="lock flip" data-flip-trait="' + trait + '" aria-pressed="' + (flippedTraits[trait] ? "true" : "false") + '" aria-label="Show ' + poles[1] + " on the left" + '" title="Flip">' + flipIcon + "</button>" +
         '<button type="button" class="lock" data-lock-trait="' + trait + '" aria-pressed="' + (lockedTraits[trait] ? "true" : "false") + '" aria-label="Lock ' + poles[0] + " to " + poles[1] + '" title="Lock">' + lockIcon + "</button>" +
-        '<a class="lock trait-page" href="' + pageAddress("traits", item.slug) + '" title="Trait page" aria-label="Trait page for ' + poles[0] + " and " + poles[1] + '">↗</a>' +
+        '<a class="lock trait-page" href="' + pageAddress("traits", flippedTraits[trait] && item.reverseSlug ? item.reverseSlug : item.slug) + '" title="Trait page" aria-label="Trait page for ' + poles[0] + " and " + poles[1] + '">↗</a>' +
         "</span>" + keyButton(poles[1], "right") + "</div>" +
         '<div class="slider-wrap">' +
         '<input type="range" class="slider trait-slider thumb-slider" min="-100" max="100" step="1" value="' + shownValue(trait).toFixed(0) + '" id="trait-' + trait + '" aria-label="' + poles[0] + " to " + poles[1] + '">' +
