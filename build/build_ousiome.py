@@ -42,7 +42,7 @@ import build_site as archetypome
 import ousiome_data
 import site_shell
 
-OUSIOME_BUILD_VERSION = "010"
+OUSIOME_BUILD_VERSION = "011"
 TOP_COUNT = 20
 MORE_COUNT = 100
 LANDMARK_SECTORS = 16
@@ -1105,7 +1105,19 @@ def safety_page(context):
             chooser.append('<a class="smallbutton sb-choice" data-corpus="{}" href="{}">{}</a>'.format(corpus["slug"], escape(corpus_address(corpus["slug"])), escape(corpus["name"])))
     lines.append('<section class="sb-chooser" id="corpora"><h2 class="sb-heading">Corpora</h2><div class="sb-choices">{}</div></section>'.format("".join(chooser)))
 
-    payload = {"bins": SAFETY_BINS, "reach": context["reach"], "corpora": []}
+    # the eight directions of the compass round each map, as on the ousiograms:
+    # angle from powerful (east), turning towards dangerous (north)
+    table = computed["table"]
+    compass = []
+    for angle, code in ((0, 1), (45, 4), (90, 3), (135, 5), (180, 2), (225, 8), (270, 6), (315, 7)):
+        record = table[code]
+        compass.append({
+            "angle": angle,
+            "text": record["segments"][0]["text"].lower(),
+            "colours": list(record["segments"][0]["colours"]),
+            "href": linker.page("directions", record["slug"]),
+        })
+    payload = {"bins": SAFETY_BINS, "reach": context["reach"], "compass": compass, "corpora": []}
     for position, item in enumerate(ready):
         corpus = item["corpus"]
         totals = corpus["totals"]
@@ -1116,7 +1128,7 @@ def safety_page(context):
         for kind, summary, title in (("types", types, "Each word once"), ("tokens", tokens, "Each use of a word")):
             maps.append(
                 '<figure class="sb-figure"><figcaption><b>{}</b><span>{}% safe</span><span class="adv">median danger {}, median power {}</span></figcaption>'
-                '<div class="sb-map" data-corpus="{}" data-count="{}" role="img" aria-label="{}: {} in the power-danger plane, {}% on the safe side"></div></figure>'.format(
+                '<div class="sb-map" data-corpus="{}" data-count="{}" role="group" aria-label="{}: {} in the power-danger plane, {}% on the safe side"></div></figure>'.format(
                     title, number(100 * summary["safe_share"], 0), signed(summary["median_danger"]), signed(summary["median_power"]),
                     corpus["slug"], kind, escape(corpus["name"]), title.lower(), number(100 * summary["safe_share"], 0),
                 )
@@ -1143,7 +1155,7 @@ def safety_page(context):
             '<div class="sb-corpus-head"><h2>{name}</h2><span class="word-steps">{steps}</span></div>'
             '<p class="note">{description} {words:,} words, of which the word list scores {coverage}%: {scored_types:,} different words.</p>'
             '<div class="sb-maps">{maps}</div>'
-            '<p class="note">Across: weak to powerful. Up: safe to dangerous. The stronger a cell, the more words. The bars on the left add up each row, and the bars on top each column. The ring marks the median.</p>'
+            '<p class="note">Across: weak to powerful. Up: safe to dangerous. Round the edge: the eight directions of the compass. The stronger a cell, the more words. The bars on the left add up each row, and the bars on top each column. The small circle marks the median.</p>'
             '<h3 class="sb-subheading">Most used words with scores</h3>'
             '<p class="sub">Share of all scored uses, and where the word sits on danger.</p>'
             '<ol class="sb-words">{word_items}</ol>'

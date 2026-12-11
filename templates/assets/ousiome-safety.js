@@ -20,15 +20,15 @@
   var MAP_TOP = BAR_REACH + BAR_GAP + 6;
   var WIDTH = MAP_LEFT + MAP_SIDE + 8;
   var HEIGHT = MAP_TOP + MAP_SIDE + 8;
+  var CENTRE_X = MAP_LEFT + MAP_SIDE / 2;
+  var CENTRE_Y = MAP_TOP + MAP_SIDE / 2;
   var SHADE_POWER = 0.4;
-  var TAG_FONT = 13;
-  // pole colours: each pole takes its archetype's colour, as on every Ousiome page
-  var POLES = {
-    weak: {text: "Weak", colour: "fool"},
-    powerful: {text: "Powerful", colour: "hero"},
-    safe: {text: "Safe", colour: "angel"},
-    dangerous: {text: "Dangerous", colour: "demon"}
-  };
+  // the compass ring: curved bands round the disc, as on the ousiograms
+  var RING_FONT = 12.5;
+  var BAND_WIDTH = 2.55 * RING_FONT;
+  var RING_MIDDLE = MAP_SIDE / 2 - BAND_WIDTH / 2 - 1;
+  var DISC_RADIUS = RING_MIDDLE - BAND_WIDTH / 2 - 3;
+  var plotCounter = 0;
 
   function element(name, attributes, parent) {
     var node = document.createElementNS(SVG, name);
@@ -41,45 +41,113 @@
     return node;
   }
 
-  // a rounded label shaded with its pole's colour, as the ousiogram's pole tags are;
-  // x and y give the tag's centre
-  function poleTag(parent, pole, x, y) {
-    var tag = element("g", {"class": "oo-tag sb-tag"}, parent);
-    var box = element("rect", {
-      rx: (TAG_FONT * 0.85).toFixed(1),
-      style: "fill: color-mix(in srgb, var(--" + pole.colour + ") 34%, var(--surface)); stroke: var(--" + pole.colour + ")"
-    }, tag);
-    var text = element("text", {"font-size": TAG_FONT, "text-anchor": "middle", y: (TAG_FONT * 0.34).toFixed(1)}, tag);
-    text.textContent = pole.text;
-    var width = text.getComputedTextLength() + TAG_FONT * 1.2;
-    var height = TAG_FONT * 1.7;
-    box.setAttribute("x", (-width / 2).toFixed(1));
-    box.setAttribute("y", (-height / 2).toFixed(1));
-    box.setAttribute("width", width.toFixed(1));
-    box.setAttribute("height", height.toFixed(1));
-    var centreX = Math.min(Math.max(x, MAP_LEFT + width / 2 + 4), MAP_LEFT + MAP_SIDE - width / 2 - 4);
-    tag.setAttribute("transform", "translate(" + centreX.toFixed(1) + "," + y.toFixed(1) + ")");
-    return tag;
+  // a point at a radius and a compass angle (degrees from east, turning north)
+  function polar(radius, angle) {
+    var radians = angle * Math.PI / 180;
+    return [CENTRE_X + radius * Math.cos(radians), CENTRE_Y - radius * Math.sin(radians)];
+  }
+
+  // an arc from one angle to another; clockwise on the screen when the angle falls
+  function arcPath(radius, from, to) {
+    var start = polar(radius, from);
+    var end = polar(radius, to);
+    var sweep = to < from ? 1 : 0;
+    var large = Math.abs(to - from) > 180 ? 1 : 0;
+    return "M" + start[0].toFixed(2) + "," + start[1].toFixed(2) + " A" + radius.toFixed(2) + "," + radius.toFixed(2) + " 0 " + large + " " + sweep + " " + end[0].toFixed(2) + "," + end[1].toFixed(2);
+  }
+
+  // Labels on the upper half (east and west included) read clockwise, with
+  // their letters standing outward; those on the lower half read the other
+  // way, so that every label is upright.
+  function drawCompass(svg, prefix) {
+    var defs = element("defs", {}, svg);
+    var ring = element("g", {"class": "og-ring sb-ring"}, svg);
+    var placed = [];
+    var font = RING_FONT;
+    for (var attempt = 0; attempt < 8; attempt += 1) {
+      while (ring.firstChild) {
+        ring.removeChild(ring.firstChild);
+      }
+      while (defs.firstChild) {
+        defs.removeChild(defs.firstChild);
+      }
+      placed = setup.compass.map(function (label, position) {
+        var clockwise = label.angle <= 180;
+        var group = element("a", {href: label.href, "class": "og-ring-label " + (label.colours.length === 1 ? "cardinal" : "corner")}, ring);
+        var band = element("path", {"class": "og-band"}, group);
+        var baseline = clockwise ? RING_MIDDLE - 0.36 * font : RING_MIDDLE + 0.36 * font;
+        var pathId = prefix + "text-" + position;
+        var from = clockwise ? label.angle + 80 : label.angle - 80;
+        var to = clockwise ? label.angle - 80 : label.angle + 80;
+        element("path", {id: pathId, d: arcPath(baseline, from, to)}, defs);
+        var words = element("text", {"class": "og-ring-text", "font-size": font.toFixed(1)}, group);
+        var along = element("textPath", {href: "#" + pathId, startOffset: "50%", "text-anchor": "middle"}, words);
+        along.textContent = label.text;
+        var length;
+        try {
+          length = words.getComputedTextLength();
+        } catch (error) {
+          length = label.text.length * font * 0.55;
+        }
+        var halfSpan = (length / 2 + font * 0.3) / RING_MIDDLE * 180 / Math.PI;
+        return {label: label, band: band, clockwise: clockwise, halfSpan: halfSpan};
+      });
+      var widest = 0;
+      placed.forEach(function (item) {
+        widest = Math.max(widest, item.halfSpan);
+      });
+      var capAngle = BAND_WIDTH / 2 / RING_MIDDLE * 180 / Math.PI;
+      placed.forEach(function (item) {
+        item.halfSpan = widest;
+      });
+      if (2 * (widest + capAngle) + 2 <= 45) {
+        break;
+      }
+      font *= 0.94;
+    }
+    placed.forEach(function (item, position) {
+      var label = item.label;
+      var from = item.clockwise ? label.angle + item.halfSpan : label.angle - item.halfSpan;
+      var to = item.clockwise ? label.angle - item.halfSpan : label.angle + item.halfSpan;
+      item.band.setAttribute("d", arcPath(RING_MIDDLE, from, to));
+      item.band.setAttribute("stroke-width", BAND_WIDTH.toFixed(1));
+      if (label.colours.length === 1) {
+        item.band.setAttribute("style", "stroke: color-mix(in srgb, var(--" + label.colours[0] + ") 34%, var(--surface))");
+      } else {
+        // a diagonal blends its two poles across the band, as on the ousiograms
+        var outer = RING_MIDDLE + BAND_WIDTH / 2;
+        var gradientId = prefix + "gradient-" + position;
+        var gradient = element("radialGradient", {id: gradientId, gradientUnits: "userSpaceOnUse", cx: CENTRE_X, cy: CENTRE_Y, r: outer.toFixed(1)}, defs);
+        element("stop", {offset: ((RING_MIDDLE - 0.25 * RING_FONT) / outer).toFixed(4), style: "stop-color: color-mix(in srgb, var(--" + label.colours[1] + ") 32%, var(--surface))"}, gradient);
+        element("stop", {offset: ((RING_MIDDLE + 0.25 * RING_FONT) / outer).toFixed(4), style: "stop-color: color-mix(in srgb, var(--" + label.colours[0] + ") 32%, var(--surface))"}, gradient);
+        item.band.setAttribute("style", "stroke: url(#" + gradientId + ")");
+      }
+    });
   }
 
   function draw(holder, counted) {
     var bins = setup.bins;
     var reach = setup.reach;
-    var cell = MAP_SIDE / bins;
-    var svg = element("svg", {viewBox: "0 0 " + WIDTH + " " + HEIGHT, "class": "sb-plot", "aria-hidden": "true"});
+    var scale = DISC_RADIUS / reach;
+    var cell = 2 * DISC_RADIUS / bins;
+    var prefix = "sb-plot-" + (plotCounter += 1) + "-";
+    var svg = element("svg", {viewBox: "0 0 " + WIDTH + " " + HEIGHT, "class": "sb-plot"});
     holder.textContent = "";
     // in the page before the labels are made, so their text can be measured
     holder.appendChild(svg);
 
     function xOf(value) {
-      return MAP_LEFT + (value + reach) / (2 * reach) * MAP_SIDE;
+      return CENTRE_X + value * scale;
     }
 
     function yOf(value) {
-      return MAP_TOP + MAP_SIDE - (value + reach) / (2 * reach) * MAP_SIDE;
+      return CENTRE_Y - value * scale;
     }
 
-    element("rect", {"class": "sb-ground", x: MAP_LEFT, y: MAP_TOP, width: MAP_SIDE, height: MAP_SIDE}, svg);
+    var clipId = prefix + "disc";
+    var clip = element("clipPath", {id: clipId}, svg);
+    element("circle", {cx: CENTRE_X, cy: CENTRE_Y, r: DISC_RADIUS}, clip);
+    element("circle", {"class": "sb-ground", cx: CENTRE_X, cy: CENTRE_Y, r: DISC_RADIUS}, svg);
 
     // the cells: the stronger, the more words
     var cells = counted.cells;
@@ -88,12 +156,14 @@
     for (position = 2; position < cells.length; position += 3) {
       largest = Math.max(largest, cells[position]);
     }
-    var cellGroup = element("g", {"class": "sb-cells"}, svg);
+    var left = CENTRE_X - DISC_RADIUS;
+    var bottom = CENTRE_Y + DISC_RADIUS;
+    var cellGroup = element("g", {"class": "sb-cells", "clip-path": "url(#" + clipId + ")"}, svg);
     for (position = 0; position < cells.length; position += 3) {
       var shade = Math.pow(cells[position + 2] / largest, SHADE_POWER);
       element("rect", {
-        x: (MAP_LEFT + cells[position] * cell).toFixed(2),
-        y: (MAP_TOP + MAP_SIDE - (cells[position + 1] + 1) * cell).toFixed(2),
+        x: (left + cells[position] * cell).toFixed(2),
+        y: (bottom - (cells[position + 1] + 1) * cell).toFixed(2),
         width: (cell + 0.2).toFixed(2),
         height: (cell + 0.2).toFixed(2),
         "fill-opacity": (0.05 + 0.95 * shade).toFixed(3)
@@ -112,7 +182,7 @@
       element("rect", {
         "class": row < bins / 2 ? "sb-bar-safe" : "sb-bar-dangerous",
         x: (MAP_LEFT - BAR_GAP - length).toFixed(2),
-        y: (MAP_TOP + MAP_SIDE - (row + 1) * cell + 0.5).toFixed(2),
+        y: (bottom - (row + 1) * cell + 0.5).toFixed(2),
         width: length.toFixed(2),
         height: Math.max(0.5, cell - 1).toFixed(2)
       }, barGroup);
@@ -128,7 +198,7 @@
       var length = count / tallestColumn * BAR_REACH;
       element("rect", {
         "class": column < bins / 2 ? "sb-bar-weak" : "sb-bar-powerful",
-        x: (MAP_LEFT + column * cell + 0.5).toFixed(2),
+        x: (left + column * cell + 0.5).toFixed(2),
         y: (MAP_TOP - BAR_GAP - length).toFixed(2),
         width: Math.max(0.5, cell - 1).toFixed(2),
         height: length.toFixed(2)
@@ -136,18 +206,13 @@
     });
 
     // the two lines through the centre, and the medians
-    element("line", {"class": "sb-axis", x1: MAP_LEFT - BAR_GAP - BAR_REACH, x2: MAP_LEFT + MAP_SIDE, y1: yOf(0), y2: yOf(0)}, svg);
-    element("line", {"class": "sb-axis", x1: xOf(0), x2: xOf(0), y1: MAP_TOP - BAR_GAP - BAR_REACH, y2: MAP_TOP + MAP_SIDE}, svg);
+    element("line", {"class": "sb-axis", x1: MAP_LEFT - BAR_GAP - BAR_REACH, x2: CENTRE_X + DISC_RADIUS, y1: CENTRE_Y, y2: CENTRE_Y}, svg);
+    element("line", {"class": "sb-axis", x1: CENTRE_X, x2: CENTRE_X, y1: MAP_TOP - BAR_GAP - BAR_REACH, y2: CENTRE_Y + DISC_RADIUS}, svg);
     element("line", {"class": "sb-median", x1: MAP_LEFT - BAR_GAP - BAR_REACH, x2: MAP_LEFT - BAR_GAP + 4, y1: yOf(counted.median[1]), y2: yOf(counted.median[1])}, svg);
     element("line", {"class": "sb-median", x1: xOf(counted.median[0]), x2: xOf(counted.median[0]), y1: MAP_TOP - BAR_GAP - BAR_REACH, y2: MAP_TOP - BAR_GAP + 4}, svg);
-    element("circle", {"class": "sb-median-ring", cx: xOf(counted.median[0]), cy: yOf(counted.median[1]), r: 7}, svg);
+    element("circle", {"class": "sb-median-ring", cx: xOf(counted.median[0]), cy: yOf(counted.median[1]), r: 6}, svg);
 
-    var tagGroup = element("g", {"class": "sb-tags"}, svg);
-    var inset = TAG_FONT * 1.4;
-    poleTag(tagGroup, POLES.dangerous, MAP_LEFT + MAP_SIDE / 2, MAP_TOP + inset);
-    poleTag(tagGroup, POLES.safe, MAP_LEFT + MAP_SIDE / 2, MAP_TOP + MAP_SIDE - inset);
-    poleTag(tagGroup, POLES.weak, MAP_LEFT, yOf(0) - inset);
-    poleTag(tagGroup, POLES.powerful, MAP_LEFT + MAP_SIDE, yOf(0) - inset);
+    drawCompass(svg, prefix);
   }
 
   var bySlug = {};
