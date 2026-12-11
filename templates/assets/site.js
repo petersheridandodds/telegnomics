@@ -503,10 +503,14 @@ document.addEventListener("click", function (event) {
 // redraws its archetype.
 (function () {
   function stack(scope) {
+    // (the archetype index's capsules stay on one line)
     var capsules = (scope || document).querySelectorAll(".parts:not(.inline)");
     for (var index = 0; index < capsules.length; index++) {
       var capsule = capsules[index];
       capsule.classList.remove("stacked");
+      if (capsule.closest(".archetype-entries")) {
+        continue;
+      }
       var first = capsule.firstElementChild;
       var last = capsule.lastElementChild;
       if (!first || first === last) {

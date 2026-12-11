@@ -44,7 +44,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "081"
+BUILD_VERSION = "082"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1274,6 +1274,25 @@ def traits_index(context):
     return {"title": "Individual Traits", "description": "All trait pairs in the archetypome.", "content": "\n".join(lines), "footer_links": []}
 
 
+def card_order(code):
+    """The PDF index card's order, which favours the primary archetypes:
+    dimensions in order (Fool-Hero first), the positive end before the
+    negative (Hero before Fool), combinations by their dimensions in order,
+    and within a combination the signs run as on the card (for a dual, the
+    higher dimension's sign changes slowest; for a triple, the middle
+    dimension's, then the highest's)."""
+    members = code_members(code)
+    dimensions = sorted(members)
+    rank = {dimension: 0 if members[dimension] == 1 else 1 for dimension in dimensions}
+    if len(dimensions) == 1:
+        signs = (rank[dimensions[0]],)
+    elif len(dimensions) == 2:
+        signs = (rank[dimensions[1]], rank[dimensions[0]])
+    else:
+        signs = (rank[dimensions[1]], rank[dimensions[2]], rank[dimensions[0]])
+    return (tuple(dimensions), signs)
+
+
 def archetypes_index(context):
     computed = context["computed"]
     linker = context["linker"]
@@ -1286,17 +1305,33 @@ def archetypes_index(context):
         v1_counts[int(code)] = v1_counts.get(int(code), 0) + 1
     lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Archetypes</h1><p>Six dimensions, twelve archetypes, and their combinations. Each character has a main archetype, made of one or more archetypes of similar strength, and often a sub-archetype. The number beside each is how many characters have it as their main archetype.</p></section>']
     lines.append(filter_bar("Find an archetype"))
-    lines.append('<div class="groups">')
+    lines.append('<div class="groups archetype-groups">')
+    # Grouped as on the PDF index card: by size, then by how many parts are
+    # primary (dimensions 1 to 3, "major") and how many secondary ("minor").
+    def majors(code):
+        return sum(1 for dimension in code_members(code) if dimension < 3)
+
     sections = [
-        ("Primary archetypes", [code for code in codes if code_size(code) == 1 and list(code_members(code))[0] < 3]),
-        ("Secondary archetypes", [code for code in codes if code_size(code) == 1 and list(code_members(code))[0] >= 3]),
-        ("Dual archetypes", [code for code in codes if code_size(code) == 2]),
-        ("Triple archetypes", [code for code in codes if code_size(code) == 3]),
-        ("Four-way and larger", [code for code in codes if code_size(code) >= 4]),
+        ("Primary archetypes", "", [code for code in codes if code_size(code) == 1 and majors(code) == 1]),
+        ("Secondary archetypes", "", [code for code in codes if code_size(code) == 1 and majors(code) == 0]),
+        ("Dual archetypes", "both major", [code for code in codes if code_size(code) == 2 and majors(code) == 2]),
+        ("Dual archetypes", "one major, one minor", [code for code in codes if code_size(code) == 2 and majors(code) == 1]),
+        ("Dual archetypes", "both minor", [code for code in codes if code_size(code) == 2 and majors(code) == 0]),
+        ("Triple archetypes", "all major", [code for code in codes if code_size(code) == 3 and majors(code) == 3]),
+        ("Triple archetypes", "two major, one minor", [code for code in codes if code_size(code) == 3 and majors(code) == 2]),
+        ("Triple archetypes", "one major, two minor", [code for code in codes if code_size(code) == 3 and majors(code) == 1]),
+        ("Triple archetypes", "all minor", [code for code in codes if code_size(code) == 3 and majors(code) == 0]),
+        ("Four-way and larger", "", [code for code in codes if code_size(code) >= 4]),
     ]
-    for heading, group in sections:
-        group = sorted(group, key=lambda code: (-dominant_counts.get(code, 0), fixed_label(code)))
-        lines.append('<section class="group" data-group><h2>{}<span class="count">{}</span></h2><ul class="entries">'.format(heading, len(group)))
+    for heading, subheading, group in sections:
+        if not group:
+            continue
+        if code_size(group[0]) <= 3:
+            group = sorted(group, key=card_order)
+        else:
+            group = sorted(group, key=lambda code: (-dominant_counts.get(code, 0), fixed_label(code)))
+        sub_html = '<span class="group-sub">{}</span>'.format(escape(subheading)) if subheading else ""
+        lines.append('<section class="group" data-group><h2>{}<span class="count">{}</span>{}</h2><ul class="entries archetype-entries">'.format(heading, len(group), sub_html))
         for code in group:
             label = fixed_label(code)
             alias = context["archetype_names"].get(label, "")

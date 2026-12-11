@@ -1023,3 +1023,19 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 @media (min-width: 900px) {
   .explore-panel { position: sticky; top: 16px; }
 }
+
+/* Archetypes index: the card's subgroups ("both major", "one major, one minor") */
+.group h2 .group-sub { display: block; font-family: var(--sans, inherit); font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); margin-top: 2px; }
+/* Opposite ends sit side by side (Hero, Fool), so on a wide screen four
+   columns hold one dimension pair per half row and one dual per row. */
+@media (min-width: 1100px) {
+  .archetype-entries { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 14px; }
+  .archetype-entries a { gap: 6px; }
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  .archetype-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.archetype-entries .from { display: block; font-size: 13px; color: var(--muted); margin: 2px 0 0 6px; }
+@media (min-width: 1100px) {
+  .archetype-entries .parts.small .part { font-size: 14px; }
+}
