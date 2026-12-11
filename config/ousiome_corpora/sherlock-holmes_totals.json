@@ -1,12 +1,12 @@
 {
   "slug": "sherlock-holmes",
-  "word_rule": "^[a-z][a-z'-]*$",
+  "word_rule": "tokens of kind word, build/telegnomics_parse.py",
   "input_files": 1,
-  "strings": 688173,
-  "word_tokens": 575664,
-  "word_types": 19885,
-  "scored_tokens": 175930,
-  "scored_types": 8623,
+  "tokens": 691971,
+  "word_tokens": 575717,
+  "word_types": 19384,
+  "scored_tokens": 177049,
+  "scored_types": 8641,
   "set_aside_tokens": 63,
   "set_aside_types": 3,
   "lexicon_words": 19975

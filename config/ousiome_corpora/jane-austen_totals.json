@@ -1,12 +1,12 @@
 {
   "slug": "jane-austen",
-  "word_rule": "^[a-z][a-z'-]*$",
+  "word_rule": "tokens of kind word, build/telegnomics_parse.py",
   "input_files": 6,
-  "strings": 722658,
-  "word_tokens": 722658,
-  "word_types": 14461,
-  "scored_tokens": 220899,
-  "scored_types": 6799,
+  "tokens": 853305,
+  "word_tokens": 722676,
+  "word_types": 14470,
+  "scored_tokens": 220901,
+  "scored_types": 6797,
   "set_aside_tokens": 46,
   "set_aside_types": 6,
   "lexicon_words": 19975

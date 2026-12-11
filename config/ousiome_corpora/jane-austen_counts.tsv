@@ -1,4 +1,4 @@
-be	8168
+be	8170
 have	5267
 would	3244
 do	2321
@@ -130,7 +130,7 @@ rest	281
 answer	280
 old	278
 character	275
-end	274
+end	275
 person	274
 affection	272
 chapter	272
@@ -1233,6 +1233,7 @@ matrimony	31
 positive	31
 rejoice	31
 safety	31
+season	31
 shop	31
 stranger	31
 tomorrow	31
@@ -1257,7 +1258,6 @@ peculiarly	30
 restraint	30
 risk	30
 running	30
-season	30
 secrecy	30
 seek	30
 sorrow	30
@@ -1501,6 +1501,7 @@ momentary	23
 newspaper	23
 occasional	23
 passion	23
+press	23
 promote	23
 quarrel	23
 refusal	23
@@ -1552,7 +1553,6 @@ musical	22
 older	22
 oppose	22
 precisely	22
-press	22
 proceeding	22
 prudence	22
 punishment	22
@@ -2085,7 +2085,6 @@ holidays	14
 impertinence	14
 inferiority	14
 insist	14
-king	14
 meal	14
 merry	14
 misled	14
@@ -2170,6 +2169,7 @@ impulse	13
 incessant	13
 incumbent	13
 intimately	13
+king	13
 lesson	13
 luxury	13
 maternal	13
@@ -2476,6 +2476,7 @@ lie	10
 march	10
 mental	10
 mirth	10
+missing	10
 mixed	10
 negative	10
 numbers	10
@@ -2631,7 +2632,6 @@ madness	9
 mend	9
 mercy	9
 mildness	9
-missing	9
 mourning	9
 ornament	9
 pang	9
@@ -5039,7 +5039,6 @@ responsible	2
 restorative	2
 restraining	2
 retrace	2
-rev	2
 reversion	2
 reverting	2
 revolt	2
@@ -6671,7 +6670,6 @@ tumbler	1
 turban	1
 turnip	1
 twelfth	1
-twill	1
 tyrannical	1
 ultimately	1
 umpire	1

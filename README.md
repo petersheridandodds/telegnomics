@@ -394,18 +394,20 @@ counting every use (tokens). The chosen corpus is in the address
   reduces one corpus to two small files that are kept, in `config/ousiome_corpora/`:
   `<slug>_counts.tsv` (word, count, for words with scores) and `<slug>_totals.json`.
   The site build reads only these, so it needs no corpus on the machine.
-- The same rule for every corpus: lowercased; a word is `^[a-z][a-z'-]*$` (the
-  rule of `ngrammify-latin-lowercase.pl`), so punctuation and numbers are out of
-  every total; no stop list; the words in `config/ousiome_words_removed.json`
-  are put to one side and never printed.
+- Every corpus is read by `build/telegnomics_parse.py`, the parser the whole
+  site shares (see "Parsing texts" below): lowercased; only tokens of the kind
+  word count, so punctuation, numbers, and clitics such as 's pass by and
+  "man's" is a use of "man"; no stop list; the words in
+  `config/ousiome_words_removed.json` are put to one side and never printed.
 
 To add a corpus (zsh), then rebuild:
 
     python3 build/ousiome_corpus_counts.py --slug wikipedia --kind counts \
         --data data/ousiome path/to/word_counts.txt
 
-`--kind counts` reads files of word, tab, count; `--kind text` reads text files
-whose words are separated by white space (the spacified files).
+`--kind counts` reads files of entry, tab, count made by someone else's
+tokeniser and re-reads each entry by the parser's rules; `--kind text` parses
+plain texts.
 
 ## The Mythome
 
@@ -476,3 +478,24 @@ How it is put together:
 - Headings (volume, book, chapter) are found in the token series: a heading
   word in capitals, a numeral, and a title in capitals. A heading word after
   OF, IN, THE, SEE, or "[" is a mention, not a heading.
+
+## Parsing texts
+
+`build/telegnomics_parse.py` is the one parser for every part of the site: the
+Ousiome's corpora and the Mythome's books. It replaces `textspacify.pl` and
+`ngrammify-latin-lowercase.pl`. The rules are at the top of the file; the hard
+cases are in `build/test_telegnomics_parse.py` (run it after any change).
+
+- The record of a text is its exact sequence of symbols, with spaces added to
+  separate them, case kept, one paragraph per line. Nothing is thrown away.
+- N-grams (1 to 3) are counted over the whole record, punctuation included,
+  lowercased, within paragraphs. A measure that wants only words, such as the
+  ousiometer, lets everything else pass by.
+- Clitics are split off ('s, 're, 've, 'll, 'd, 'm); negatives stay whole
+  (don't, can't, won't); elisions ('tis, 'em), abbreviations (Mr., M.),
+  and acronyms (U.S.) are words; accented letters are letters.
+- `<name>_series.txt` is the record with one token per line, the form the
+  Mythome's `mythome_series.py` reads.
+
+    python3 build/telegnomics_parse.py --out ~/corpora/parsed/jane-austen \
+        --corpus jane-austen ~/corpora/2020-08gutenberg-jane-austen/data/*.txt

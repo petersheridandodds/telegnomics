@@ -42,7 +42,7 @@ import build_site as archetypome
 import ousiome_data
 import site_shell
 
-OUSIOME_BUILD_VERSION = "008"
+OUSIOME_BUILD_VERSION = "009"
 TOP_COUNT = 20
 MORE_COUNT = 100
 LANDMARK_SECTORS = 16
@@ -1145,7 +1145,7 @@ def safety_page(context):
             '<p class="sub">Share of all scored uses, and where the word sits on danger.</p>'
             '<ol class="sb-words">{word_items}</ol>'
             '<p class="measures adv"><span>Words <b>{words:,}</b></span><span>Different words <b>{word_types:,}</b></span><span>Scored uses <b>{scored:,}</b></span><span>Scored words <b>{scored_types:,}</b></span><span>Safe, each word once <b>{types_share}%</b></span><span>Safe, each use <b>{tokens_share}%</b></span><span>Powerful, each use <b>{powerful_share}%</b></span><span>Set aside <b>{set_aside:,}</b> uses of <b>{set_aside_types}</b> words left out of the Ousiome</span></p>'
-            '<p class="sub adv">Lowercased. A word starts with a letter and goes on with letters, hyphens, and apostrophes; punctuation and numbers are not counted. Source: {source}.</p>'
+            '<p class="sub adv">Lowercased. Only words are counted: punctuation, numbers, and endings such as \u2019s pass by, so man\u2019s is a use of man. Source: {source}.</p>'
             '</section>'.format(
                 slug=corpus["slug"], name=escape(corpus["name"]), steps=" ".join(steps), description=escape(corpus["description"]),
                 words=totals["word_tokens"], coverage=number(coverage, 0), scored_types=totals["scored_types"], maps="".join(maps),

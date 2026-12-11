@@ -8,33 +8,31 @@ repository; this script reduces one corpus to two small files that are kept:
     config/ousiome_corpora/<slug>_counts.tsv    word <tab> count, scored words only
     config/ousiome_corpora/<slug>_totals.json   totals for the whole corpus
 
-How a corpus is read (the same rule for every corpus):
+Every corpus is read by build/telegnomics_parse.py, the parser shared by the
+whole site, so the same rules hold for all of them (see the top of that file):
 
-  - Everything is lowercased.
-  - In text files, "mr." and "mrs." become "mr" and "mrs" (textspacify.pl
-    keeps the full stop on these two; ngrammify-latin-lowercase.pl takes
-    it off).
-  - A word is a string that starts with a letter a-z and continues with
-    letters, hyphens, and apostrophes: ^[a-z][a-z'-]*$. This is the rule of
-    ngrammify-latin-lowercase.pl. Punctuation, numbers, and transcript marks
-    such as [noise] are not words and are left out of every total.
+  - Everything is lowercased for counting.
+  - Only tokens of the kind "word" are words: punctuation, numbers, marks
+    such as [noise], and clitics ('s, 'll, ...) pass by. A clitic is split
+    off its word, so "man's" is a use of "man".
   - No stop list. Every word counts.
   - The words in config/ousiome_words_removed.json are put to one side: they
     are counted in the corpus totals but never scored, and never printed.
 
 Two kinds of input:
 
-  --kind text     one or more text files already split so that words are
-                  separated by white space (the "spacified" files made by
-                  textspacify.pl). Counts are added across files.
-  --kind counts   one or more files of word <tab> count, with or without a
-                  header line. Counts are added across files.
+  --kind text     one or more plain texts (a book, the novels of an author).
+                  They are parsed here. Counts are added across files.
+  --kind counts   one or more files of entry <tab> count made by someone
+                  else's tokeniser, with or without a header line. Each entry
+                  is re-read by the parser's rules. Counts are added across
+                  files.
 
 Examples (zsh):
 
-    python3 build/ousiome_corpus_counts.py --slug jane-austen --kind counts \
+    python3 build/ousiome_corpus_counts.py --slug jane-austen --kind text \
         --data data/ousiome \
-        ~/corpora/2020-08gutenberg-jane-austen/ngrams-latin-lowercase/*_1grams.txt
+        ~/corpora/2020-08gutenberg-jane-austen/data/*.txt
 
     python3 build/ousiome_corpus_counts.py --slug talk-radio --kind counts \
         --data data/ousiome \
@@ -43,53 +41,29 @@ Examples (zsh):
 
 import argparse
 import collections
-import csv
 import json
 import os
 import re
 import sys
 
+import telegnomics_parse
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-WORD_PATTERN = re.compile(r"^[a-z][a-z'\-]*$")
-WORD_RULE = "^[a-z][a-z'-]*$"
-HONORIFIC_PATTERN = re.compile(r"^(mr|mrs)\.$")
-
-
-def is_word(token):
-    return WORD_PATTERN.match(token) is not None
+WORD_RULE = "tokens of kind word, build/telegnomics_parse.py"
 
 
 def count_text(paths):
-    """Counts of every white-space-separated string, lowercased."""
+    """Lowercase 1-gram counts and kinds of plain texts."""
     counts = collections.Counter()
+    kinds = {}
     for path in paths:
         with open(path, encoding="utf-8") as handle:
-            text = handle.read().lower()
-        tokens = [HONORIFIC_PATTERN.sub(r"\1", token) for token in text.split()]
-        counts.update(tokens)
-    return counts
-
-
-def count_table(paths):
-    """Counts from files of word <tab> count, lowercased and added together."""
-    counts = collections.Counter()
-    for path in paths:
-        with open(path, encoding="utf-8", newline="") as handle:
-            first_line = handle.readline()
-            handle.seek(0)
-            first_fields = first_line.rstrip("\n").split("\t")
-            has_header = len(first_fields) < 2 or not re.fullmatch(r"[0-9.]+", first_fields[1])
-            if has_header:
-                # a file with a header is a quoted table (a quotation mark is written as four)
-                reader = csv.reader(handle, delimiter="\t")
-                next(reader)
-                rows = ((row[0], row[1]) for row in reader if len(row) >= 2)
-            else:
-                rows = ((fields[0], fields[1]) for fields in (line.rstrip("\n").split("\t") for line in handle) if len(fields) >= 2)
-            for token, count in rows:
-                counts[token.lower()] += int(float(count))
-    return counts
+            paragraphs = telegnomics_parse.parse_text(handle.read())
+        one_grams, file_kinds = telegnomics_parse.count_ngrams(paragraphs, longest=1)
+        counts.update(one_grams[0])
+        kinds.update(file_kinds)
+    return counts, kinds
 
 
 def read_lexicon(data_folder):
@@ -116,18 +90,18 @@ def main():
     lexicon_set = set(lexicon)
 
     if arguments.kind == "text":
-        raw = count_text(arguments.inputs)
+        raw, kinds = count_text(arguments.inputs)
     else:
-        raw = count_table(arguments.inputs)
+        raw, kinds = telegnomics_parse.count_table(arguments.inputs)
 
-    words = {token: count for token, count in raw.items() if is_word(token)}
+    words = {token: count for token, count in raw.items() if kinds.get(token) == "word"}
     scored = {token: count for token, count in words.items() if token in lexicon_set}
     set_aside = {token: count for token, count in words.items() if token in removed}
     totals = {
         "slug": arguments.slug,
         "word_rule": WORD_RULE,
         "input_files": len(arguments.inputs),
-        "strings": int(sum(raw.values())),
+        "tokens": int(sum(raw.values())),
         "word_tokens": int(sum(words.values())),
         "word_types": len(words),
         "scored_tokens": int(sum(scored.values())),
