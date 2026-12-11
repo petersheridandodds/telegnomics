@@ -1039,3 +1039,7 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 @media (min-width: 1100px) {
   .archetype-entries .parts.small .part { font-size: 14px; }
 }
+
+/* Flip control on trait pages: same icon as the builder's flip */
+#trait-flip { display: inline-flex; align-items: center; gap: 0.4em; }
+#trait-flip .flip-icon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

@@ -44,7 +44,9 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "083"
+BUILD_VERSION = "084"
+
+FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -741,7 +743,7 @@ def trait_page(trait_index, context, reverse=False):
         archetype = ['<div class="diff archetype-diff"><span class="l">{}</span><span class="vs">⇔</span><span class="r">{}</span></div>'.format(archetype_parts(flip_code(code), -cosine_row, linker), archetype_parts(code, cosine_row, linker))]
     else:
         archetype = ['<div class="diff archetype-diff none-diff"><span class="parts"><span class="part none">No clear archetype</span></span></div>']
-    archetype.append('<div class="flip-row"><a class="smallbutton" id="trait-flip" href="{}" title="The same pair the other way round">{} ⇔ {}</a></div>'.format(escape(linker.page("traits", other_slug)), escape(right), escape(left)))
+    archetype.append('<div class="flip-row"><a class="smallbutton" id="trait-flip" href="{}" title="{} ⇔ {}: the same pair the other way round">{}Flip</a></div>'.format(escape(linker.page("traits", other_slug)), escape(right), escape(left), FLIP_ICON))
     advanced = '<div class="measures"><span>Relative trait size <b>{}%</b>, rank {} of {}{}</span><span>Energy in the six archetype dimensions <b>{}%</b></span></div>'.format(
         number(100 * computed["trait_relative"][trait_index], 0), computed["trait_size_rank"][trait_index], total, context["steppers"]["trait_size"][trait_index], number(100 * float((cosine_row[:6] ** 2).sum()))
     )
