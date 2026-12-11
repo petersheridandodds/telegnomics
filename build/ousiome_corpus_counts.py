@@ -11,6 +11,9 @@ repository; this script reduces one corpus to two small files that are kept:
 How a corpus is read (the same rule for every corpus):
 
   - Everything is lowercased.
+  - In text files, "mr." and "mrs." become "mr" and "mrs" (textspacify.pl
+    keeps the full stop on these two; ngrammify-latin-lowercase.pl takes
+    it off).
   - A word is a string that starts with a letter a-z and continues with
     letters, hyphens, and apostrophes: ^[a-z][a-z'-]*$. This is the rule of
     ngrammify-latin-lowercase.pl. Punctuation, numbers, and transcript marks
@@ -29,9 +32,9 @@ Two kinds of input:
 
 Examples (zsh):
 
-    python3 build/ousiome_corpus_counts.py --slug jane-austen --kind text \
+    python3 build/ousiome_corpus_counts.py --slug jane-austen --kind counts \
         --data data/ousiome \
-        ~/corpora/2020-08gutenberg-jane-austen/spacified/*_spacified.txt
+        ~/corpora/2020-08gutenberg-jane-austen/ngrams-latin-lowercase/*_1grams.txt
 
     python3 build/ousiome_corpus_counts.py --slug talk-radio --kind counts \
         --data data/ousiome \
@@ -50,6 +53,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 WORD_PATTERN = re.compile(r"^[a-z][a-z'\-]*$")
 WORD_RULE = "^[a-z][a-z'-]*$"
+HONORIFIC_PATTERN = re.compile(r"^(mr|mrs)\.$")
 
 
 def is_word(token):
@@ -62,7 +66,8 @@ def count_text(paths):
     for path in paths:
         with open(path, encoding="utf-8") as handle:
             text = handle.read().lower()
-        counts.update(text.split())
+        tokens = [HONORIFIC_PATTERN.sub(r"\1", token) for token in text.split()]
+        counts.update(tokens)
     return counts
 
 
