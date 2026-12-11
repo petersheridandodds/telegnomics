@@ -998,3 +998,28 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 #trait-flip[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
 .archetype > .diff, .archetype > .flip-row { justify-self: stretch; }
 .identity > h1.diff, .identity > .archetype { justify-self: stretch; width: 100%; }
+
+/* All Characters and All Traits: search and details on the left, one
+   ousiogram of every point on the right */
+.explore-panel { display: grid; gap: 12px; align-content: start; }
+.explore-search-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.explore-search { position: relative; }
+.explore-search input { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.explore-results { position: absolute; z-index: 15; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); max-height: 360px; overflow-y: auto; }
+.explore-results[hidden] { display: none; }
+.explore-results li { margin: 0; }
+.explore-results li.sub { padding: 8px 10px; }
+.explore-results button { display: block; width: 100%; text-align: left; font: inherit; padding: 7px 10px; border: 0; border-radius: 7px; background: none; color: var(--ink); cursor: pointer; }
+.explore-results button:hover, .explore-results button:focus { background: var(--rule); }
+.explore-info { display: grid; gap: 10px; align-content: start; min-height: 220px; }
+.explore-info p { margin: 0; }
+.explore-name { margin: 0; font-family: var(--display); font-size: 30px; line-height: 1.1; }
+.explore-name a { color: var(--ink); text-decoration: none; }
+.explore-info .smallbutton { justify-self: start; text-decoration: none; }
+.ousiogram.explore svg { cursor: crosshair; }
+.og-focus { pointer-events: none; }
+.og-focus-dot { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+.og-focus-item.chosen .og-focus-dot { fill: #c0392b; }
+@media (min-width: 900px) {
+  .explore-panel { position: sticky; top: 16px; }
+}

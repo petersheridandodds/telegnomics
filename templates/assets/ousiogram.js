@@ -26,6 +26,9 @@
   if (!data || !story) {
     return;
   }
+  // On the All Characters and All Traits pages there is no cast: every point
+  // can be explored, and its details appear in the panel on the left.
+  var explore = story.explore ? window.EXPLORE_DATA : null;
 
   var dimensionCount = data.dimensions;
   var characterCount = data.count;
@@ -310,6 +313,14 @@
 
   // ---- pole and corner labels ----
 
+  function pointsSentence() {
+    var text = "The grey points are all " + characterCount.toLocaleString() + " " + (data.noun || "characters") + "; the alternating wedges are the eight directions of the compass";
+    if (explore) {
+      return text + ". Hover over or click a point to see it on the left.";
+    }
+    return text + "; each number is a character’s distance from the centre.";
+  }
+
   function drawLabels(spec) {
     var left;
     var right;
@@ -376,11 +387,11 @@
       cornerEntry(corners.tr, 315),
     ];
     if (spec.dnd) {
-      caption.textContent = "The Upside Down: dimension 3 across as lawful ⇔ chaotic, dimension 2 flipped and up as evil ⇔ good. The grey points are all " + characterCount.toLocaleString() + " characters; the alternating wedges are the eight directions of the compass; each number is a character’s distance from the centre.";
+      caption.textContent = "The Upside Down: dimension 3 across as lawful ⇔ chaotic, dimension 2 flipped and up as evil ⇔ good. " + pointsSentence();
     } else {
       var across = data.poles[spec.x][0] + " ⇔ " + data.poles[spec.x][1];
       var up = data.poles[spec.y][0] + " ⇔ " + data.poles[spec.y][1];
-      var text = "Dimension " + (spec.x + 1) + " across (" + across + "), dimension " + (spec.y + 1) + " up (" + up + "). The grey points are all " + characterCount.toLocaleString() + " characters; the alternating wedges are the eight directions of the compass; each number is a character’s distance from the centre.";
+      var text = "Dimension " + (spec.x + 1) + " across (" + across + "), dimension " + (spec.y + 1) + " up (" + up + "). " + pointsSentence();
       if (currentPlane === dndPlane) {
         text += " This is the D&D plane: ▼ under Change plane goes down.";
       }
@@ -589,6 +600,11 @@
     if (hot >= 0) {
       setHot(hot);
     }
+    if (explore) {
+      currentSpec = spec;
+      plotSize = size;
+      drawFocus(animatePlane);
+    }
   }
 
   // ---- all characters as points ----
@@ -604,6 +620,7 @@
     element.style.transform = "translate(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px)";
   }
   var pointCircles = [];
+  var pointPlaces = [];
 
   function placePoints(spec, toX, toY, radius, animate) {
     if (!pointsLayer) {
@@ -628,6 +645,7 @@
       var x = toX(component(position, spec.x));
       var y = toY(component(position, spec.y));
       pointCircles[position].setAttribute("r", radius);
+      pointPlaces[position] = [x, y];
       pointCircles[position].style.transform = "translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px)";
     }
     if (!animate) {
@@ -875,6 +893,259 @@
     setHot(-1);
   });
 
+  // ---- exploring every point (All Characters, All Traits) ----
+
+  var currentSpec = null;
+  var plotSize = 0;
+  var hovered = -1;
+  var selected = -1;
+  var focusTimer = null;
+  var info = document.getElementById("explore-info");
+  var introHTML = info ? info.innerHTML : "";
+  var searchBox = document.getElementById("explore-search");
+  var results = document.getElementById("explore-results");
+
+  function nearestPoint(event, limit) {
+    var box = svg.getBoundingClientRect();
+    var x = event.clientX - box.left;
+    var y = event.clientY - box.top;
+    var best = -1;
+    var bestDistance = limit * limit;
+    for (var index = 0; index < pointPlaces.length; index += 1) {
+      var place = pointPlaces[index];
+      if (!place) {
+        continue;
+      }
+      var dx = place[0] - x;
+      var dy = place[1] - y;
+      var distance = dx * dx + dy * dy;
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = index;
+      }
+    }
+    return best;
+  }
+
+  function address(kind, slug) {
+    return explore.prefix + kind + "/" + slug + "/" + explore.suffix;
+  }
+
+  function pageOf(item) {
+    return explore.kind === "traits" ? address("traits", item.t) : address("characters", item.k);
+  }
+
+  function capsule(item) {
+    if (!item.a || !item.a.length) {
+      return '<span class="parts small"><span class="part none">Non-archetype</span></span>';
+    }
+    var parts = item.a.map(function (name, position) {
+      var blend = position + 1 < item.a.length ? ' style="--next: var(--' + cssName(item.a[position + 1]) + ')"' : "";
+      return '<span class="part a-' + cssName(name) + '"' + blend + ">" + escapeText(name) + "</span>";
+    }).join("");
+    return '<a class="parts small" href="' + escapeText(address("archetypes", item.as)) + '">' + parts + "</a>";
+  }
+
+  function renderInfo() {
+    if (!info) {
+      return;
+    }
+    var index = hovered >= 0 ? hovered : selected;
+    if (index < 0 || !currentSpec) {
+      info.innerHTML = introHTML;
+      return;
+    }
+    var item = explore.items[index];
+    var across = Math.round(component(index, currentSpec.x));
+    var up = Math.round(currentSpec.ySign * component(index, currentSpec.y));
+    var page = pageOf(item);
+    var html = '<h3 class="explore-name"><a href="' + escapeText(page) + '">' + escapeText(item.n) + "</a></h3>";
+    if (explore.kind === "traits") {
+      var left = item.e === "left" ? "<b>" + escapeText(item.l) + "</b>" : escapeText(item.l);
+      var right = item.e === "right" ? "<b>" + escapeText(item.r) + "</b>" : escapeText(item.r);
+      html += '<p class="explore-story">One end of <a href="' + escapeText(page) + '">' + left + " ⇔ " + right + "</a></p>";
+      html += '<div class="explore-archetype">' + capsule(item) + "</div>";
+      html += '<p class="sub">Magnitude <b>' + item.z + "</b> of 100. Here: across " + across + ", up " + up + ".</p>";
+      html += '<a class="smallbutton" href="' + escapeText(page) + '">Open the trait page</a>';
+    } else {
+      if (item.s) {
+        html += '<p class="explore-story">from <a href="' + escapeText(address("stories", item.ss)) + '">' + escapeText(item.s) + "</a></p>";
+      }
+      html += '<div class="explore-archetype">' + capsule(item) + "</div>";
+      html += '<p class="sub">Overall strength <b>' + item.z + "</b> of 100. Here: across " + across + ", up " + up + ".</p>";
+      html += '<a class="smallbutton" href="' + escapeText(page) + '">Open the character page</a>';
+    }
+    if (hovered >= 0 && hovered !== selected) {
+      html += '<p class="sub explore-hint">Click to keep it here.</p>';
+    }
+    info.innerHTML = html;
+  }
+
+  function drawFocus(delayed) {
+    var old = svg.querySelector(".og-focus");
+    if (old) {
+      old.remove();
+    }
+    if (focusTimer) {
+      clearTimeout(focusTimer);
+      focusTimer = null;
+    }
+    if (delayed) {
+      // wait for the points to finish gliding to the new plane
+      focusTimer = setTimeout(function () {
+        drawFocus(false);
+      }, 850);
+      return;
+    }
+    var layer = make("g", { class: "og-focus" }, svg);
+    var fontSize = plotSize < 440 ? 12 : 14;
+    [selected, hovered].forEach(function (index, order) {
+      if (index < 0 || (order === 1 && index === selected) || !pointPlaces[index]) {
+        return;
+      }
+      var place = pointPlaces[index];
+      var group = make("g", { class: "og-focus-item" + (index === selected ? " chosen" : "") }, layer);
+      make("circle", { cx: place[0].toFixed(1), cy: place[1].toFixed(1), r: 6, class: "og-focus-dot" }, group);
+      var box = make("rect", { class: "og-box", rx: 3 }, group);
+      var label = make("text", { class: "og-name", "font-size": fontSize }, group);
+      label.textContent = explore.items[index].n;
+      var width = textWidth(label) + 10;
+      var height = fontSize + 8;
+      var left = place[0] + 10;
+      if (left + width > plotSize - 4) {
+        left = place[0] - 10 - width;
+      }
+      var top = Math.max(4, Math.min(plotSize - height - 4, place[1] - height / 2));
+      box.setAttribute("x", left.toFixed(1));
+      box.setAttribute("y", top.toFixed(1));
+      box.setAttribute("width", width.toFixed(1));
+      box.setAttribute("height", height.toFixed(1));
+      label.setAttribute("x", (left + 5).toFixed(1));
+      label.setAttribute("y", (top + height / 2 + fontSize * 0.36).toFixed(1));
+    });
+  }
+
+  function writeItem() {
+    try {
+      var address = new URL(window.location.href);
+      if (selected >= 0) {
+        address.searchParams.set("item", explore.items[selected].k);
+      } else {
+        address.searchParams.delete("item");
+      }
+      window.history.replaceState(null, "", address.toString());
+    } catch (error) {
+      // the address cannot always be rewritten
+    }
+  }
+
+  function setHovered(index) {
+    if (index === hovered) {
+      return;
+    }
+    hovered = index;
+    drawFocus(false);
+    renderInfo();
+  }
+
+  function setSelected(index) {
+    selected = index;
+    hovered = -1;
+    writeItem();
+    drawFocus(false);
+    renderInfo();
+  }
+
+  function showMatches() {
+    var query = searchBox.value.trim().toLowerCase();
+    results.innerHTML = "";
+    if (!query) {
+      results.hidden = true;
+      return;
+    }
+    var starts = [];
+    var contains = [];
+    explore.items.forEach(function (item, index) {
+      var name = item.n.toLowerCase();
+      if (name.indexOf(query) === 0) {
+        starts.push(index);
+      } else if (name.indexOf(query) > 0) {
+        contains.push(index);
+      }
+    });
+    var matches = starts.concat(contains).slice(0, 12);
+    matches.forEach(function (index) {
+      var item = explore.items[index];
+      var entry = document.createElement("li");
+      var button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-index", index);
+      var detail = explore.kind === "traits" ? item.l + " ⇔ " + item.r : item.s;
+      button.innerHTML = "<b>" + escapeText(item.n) + "</b>" + (detail ? ' <span class="sub">' + escapeText(detail) + "</span>" : "");
+      entry.appendChild(button);
+      results.appendChild(entry);
+    });
+    if (!matches.length) {
+      results.innerHTML = '<li class="sub">No match</li>';
+    }
+    results.hidden = false;
+  }
+
+  if (explore) {
+    svg.addEventListener("mousemove", function (event) {
+      setHovered(nearestPoint(event, 12));
+    });
+    svg.addEventListener("mouseleave", function () {
+      setHovered(-1);
+    });
+    svg.addEventListener("click", function (event) {
+      var index = nearestPoint(event, 18);
+      if (index >= 0) {
+        setSelected(index);
+      }
+    });
+    if (searchBox && results) {
+      searchBox.addEventListener("input", showMatches);
+      searchBox.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          var first = results.querySelector("button");
+          if (first) {
+            first.click();
+          }
+          event.preventDefault();
+        } else if (event.key === "Escape") {
+          results.hidden = true;
+        }
+      });
+      results.addEventListener("click", function (event) {
+        var button = event.target.closest("button[data-index]");
+        if (!button) {
+          return;
+        }
+        setSelected(parseInt(button.getAttribute("data-index"), 10));
+        searchBox.value = explore.items[selected].n;
+        results.hidden = true;
+      });
+      document.addEventListener("click", function (event) {
+        if (!results.contains(event.target) && event.target !== searchBox) {
+          results.hidden = true;
+        }
+      });
+    }
+    try {
+      var wanted = new URL(window.location.href).searchParams.get("item");
+      if (wanted) {
+        explore.items.forEach(function (item, index) {
+          if (item.k === wanted) {
+            selected = index;
+          }
+        });
+      }
+    } catch (error) {
+      // no item in the address
+    }
+  }
+
   // ---- drawing ----
 
   function draw() {
@@ -911,4 +1182,7 @@
 
   currentPlane = readPlane();
   draw();
+  if (explore) {
+    renderInfo();
+  }
 })();

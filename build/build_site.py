@@ -44,7 +44,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "079"
+BUILD_VERSION = "080"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -1184,7 +1184,7 @@ def characters_index(context):
     people = context["people"]
     linker = context["linker"]
     story_count = len(set(person["story"] for person in people))
-    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Characters</h1><p>{} characters from {} stories. Each is placed in a six-dimensional space of archetypes from how thousands of people rated them on {} trait pairs.</p></section>'.format(len(people), story_count, computed["trait_count"])]
+    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Individual Characters</h1><p>{} characters from {} stories. Each is placed in a six-dimensional space of archetypes from how thousands of people rated them on {} trait pairs.</p></section>'.format(len(people), story_count, computed["trait_count"])]
     lines.append(
         '<div class="filterbar sortbar">'
         '<input type="search" id="filter" placeholder="Find a character, story, or archetype" aria-label="Find a character, story, or archetype" autocomplete="off">'
@@ -1229,7 +1229,7 @@ def characters_index(context):
             )
         )
     lines.append("</ol>")
-    return {"title": "Characters", "description": "All characters in the archetypome.", "content": "\n".join(lines), "footer_links": []}
+    return {"title": "Individual Characters", "description": "All characters in the archetypome.", "content": "\n".join(lines), "footer_links": []}
 
 def traits_index(context):
     """All trait pairs in one list, sortable in the browser: by magnitude
@@ -1237,7 +1237,7 @@ def traits_index(context):
     traits = context["trait_people"]
     computed = context["computed"]
     linker = context["linker"]
-    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Traits</h1><p>{} trait pairs. Every character was rated on where they sit between the two ends of each pair.</p></section>'.format(len(traits))]
+    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Individual Traits</h1><p>{} trait pairs. Every character was rated on where they sit between the two ends of each pair.</p></section>'.format(len(traits))]
     lines.append(
         '<div class="filterbar sortbar">'
         '<input type="search" id="filter" placeholder="Find a trait" aria-label="Find a trait" autocomplete="off">'
@@ -1266,7 +1266,7 @@ def traits_index(context):
             )
         )
     lines.append("</ol>")
-    return {"title": "Traits", "description": "All trait pairs in the archetypome.", "content": "\n".join(lines), "footer_links": []}
+    return {"title": "Individual Traits", "description": "All trait pairs in the archetypome.", "content": "\n".join(lines), "footer_links": []}
 
 
 def archetypes_index(context):
@@ -1594,6 +1594,148 @@ def story_page(story_slug, context):
     }
 
 
+# ---------------------------------------------------------------------------
+# All characters and all traits: one ousiogram to explore
+
+def ordered_archetype(code, cosine_row):
+    """Names of an archetype's parts, weakest first as on the cards, and its slug."""
+    if not code:
+        return [], ""
+    members = code_members(code)
+    ordered = sorted(members.items(), key=lambda item: cosine_row[item[0]] ** 2)
+    return [assignment.pole_name(dimension, digit) for dimension, digit in ordered], archetype_slug(code)
+
+
+def all_characters_data(context):
+    """What the all-characters ousiogram shows for each point, in the same
+    order as the points of ousiogram-data.js. Addresses are relative to the
+    All Characters page, two folders down."""
+    computed = context["computed"]
+    linker = Linker(2, context["offline"])
+    story_of = {}
+    for story_slug, story in context["stories"].items():
+        for index in story["members"]:
+            story_of[int(index)] = (story["name"], story_slug)
+    items = []
+    for index, person in enumerate(context["people"]):
+        names, slug = ordered_archetype(int(computed["dominant"][index]), computed["cosines"][index])
+        story_name, story_slug = story_of.get(index, ("", ""))
+        items.append({
+            "n": person["name"],
+            "k": person["slug"],
+            "s": story_name,
+            "ss": story_slug,
+            "a": names,
+            "as": slug,
+            "z": int(round(100 * computed["character_relative"][index])),
+        })
+    # addresses are made in the browser from the slugs: prefix + kind + "/" + slug + "/" + suffix
+    payload = {"kind": "characters", "noun": "characters", "prefix": linker.prefix + "archetypome/", "suffix": "index.html" if context["offline"] else "", "items": items}
+    return "window.EXPLORE_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
+
+
+def all_traits_points(context):
+    """Both ends of every trait pair as points: the right-hand end at the
+    pair's components, the left-hand end opposite it, so a pair is an axis
+    through the centre and its direction carries no meaning."""
+    components = context["computed"]["trait_components"][:, :6]
+    points = np.empty((2 * components.shape[0], 6))
+    points[0::2] = -components
+    points[1::2] = components
+    packed = np.round(points * OUSIOGRAM_SCALE).astype("<i2")
+    payload = {
+        "scale": OUSIOGRAM_SCALE,
+        "count": int(points.shape[0]),
+        "dimensions": 6,
+        "noun": "trait ends",
+        "components": base64.b64encode(packed.tobytes()).decode("ascii"),
+        "poles": [[dimension["negative"]["name"], dimension["positive"]["name"]] for dimension in context["dimensions"][:6]],
+        "cubeNames": {label: plural_name(name) for label, name in context["archetype_names"].items()},
+    }
+    return "window.OUSIOGRAM_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n"
+
+
+def all_traits_data(context):
+    """Addresses are relative to the All Traits page, two folders down."""
+    computed = context["computed"]
+    linker = Linker(2, context["offline"])
+    items = []
+    for index, trait in enumerate(context["trait_people"]):
+        code = int(computed["trait_dominant"][index])
+        cosine_row = computed["trait_cosines"][index]
+        right_names, right_slug = ordered_archetype(code, cosine_row)
+        left_names, left_slug = ordered_archetype(flip_code(code) if code else 0, -cosine_row)
+        common = {
+            "t": trait["slug"],
+            "l": trait["left"],
+            "r": trait["right"],
+            "z": int(round(100 * computed["trait_relative"][index])),
+        }
+        items.append(dict(common, n=trait["left"], k=trait["slug"] + "~left", e="left", a=left_names, **{"as": left_slug}))
+        items.append(dict(common, n=trait["right"], k=trait["slug"] + "~right", e="right", a=right_names, **{"as": right_slug}))
+    payload = {"kind": "traits", "noun": "trait ends", "prefix": linker.prefix + "archetypome/", "suffix": "index.html" if context["offline"] else "", "items": items}
+    return "window.EXPLORE_DATA = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
+
+
+def explore_page(context, kind):
+    """One ousiogram with every character (or every end of every trait pair)
+    as a point: hover over or click a point, or search by name, and its
+    details appear on the left."""
+    computed = context["computed"]
+    linker = context["linker"]
+    if kind == "characters":
+        title = "All Characters"
+        intro = "All {:,} characters on one ousiogram. Hover over or click a point, or find a character by name, and their details appear here.".format(computed["character_count"])
+        search_label = "Find a character"
+        individual = ("characters", "Individual Characters")
+        scripts = ["ousiogram-data.js", "all-characters-data.js", "ousiogram.js"]
+    else:
+        title = "All Traits"
+        intro = "Both ends of all {:,} trait pairs on one ousiogram: each pair is a line through the centre, one end on each side. Hover over or click a point, or find a trait by name, and its details appear here.".format(computed["trait_count"])
+        search_label = "Find a trait"
+        individual = ("traits", "Individual Traits")
+        scripts = ["all-traits-points.js", "all-traits-data.js", "ousiogram.js"]
+    lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Explore</span><a class="eyebrow-action" href="{}">{}</a></div><h1 class="story-title">{}</h1></section>'.format(escape(linker.page(individual[0])), escape(individual[1]), escape(title))]
+    lines.append('<div class="story-layout">')
+    lines.append(
+        '<section class="panel explore-panel">'
+        '<label class="explore-search-label" for="explore-search">{label}</label>'
+        '<div class="explore-search"><input type="search" id="explore-search" placeholder="{label}" autocomplete="off" aria-controls="explore-results">'
+        '<ul class="explore-results" id="explore-results" role="listbox" hidden></ul></div>'
+        '<div class="explore-info" id="explore-info" aria-live="polite"><p class="sub">{intro}</p></div>'
+        "</section>".format(label=escape(search_label), intro=escape(intro))
+    )
+    lines.append(
+        '<section class="panel story-ousiogram">'
+        '<div class="og-head"><h2 id="og-title">Ousiogram: Dimensions 1 vs 2</h2>'
+        '<div class="plane-chooser">'
+        '<button type="button" class="smallbutton plane-button" id="plane-button" aria-expanded="false" aria-controls="plane-popup">Change plane</button>'
+        '<div class="plane-popup" id="plane-popup" hidden><span class="plane-title">Planes: across–up</span><div class="plane-selector" id="plane-selector" role="group" aria-label="Choose a plane"></div></div>'
+        '</div></div>'
+        '<div class="ousiogram explore" id="ousiogram"><div class="og-plot"><svg id="og-svg" role="img" aria-label="Ousiogram"></svg></div></div>'
+        '<p class="sub og-caption" id="og-caption"></p>'
+        '<div class="og-easter" id="og-easter" hidden>{d20}<p>D&amp;D’s alignment chart is in the Upside Down of the Archetypome</p></div>'
+        "</section>".format(d20=D20_ICON)
+    )
+    lines.append("</div>")
+    story_data = {
+        "members": [],
+        "explore": kind,
+        "archetypePrefix": linker.prefix + "archetypome/archetypes/",
+        "pageSuffix": "index.html" if context["offline"] else "",
+    }
+    lines.append("<script>window.STORY = " + json.dumps(story_data, separators=(",", ":")).replace("</", "<\\/") + ";</script>")
+    return {
+        "title": title,
+        "description": "Every {} in the archetypome on one ousiogram.".format("character" if kind == "characters" else "trait"),
+        "content": "\n".join(lines),
+        "footer_links": [],
+        "scripts": scripts,
+        # laid out like a story page: one column, the panels side by side inside it
+        "page_class": "storiespage explorepage",
+    }
+
+
 D20_ICON = (
     '<svg class="d20" viewBox="0 0 100 100" aria-hidden="true">'
     '<polygon points="50,4 90,27 90,73 50,96 10,73 10,27" class="d20-face"></polygon>'
@@ -1611,7 +1753,7 @@ def stories_index(context):
     computed = context["computed"]
     linker = context["linker"]
     stories = context["stories"]
-    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Stories</h1><p>{} stories. Each has a page with its characters ranked and placed on an ousiogram.</p></section>'.format(len(stories))]
+    lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Individual Stories</h1><p>{} stories. Each has a page with its characters ranked and placed on an ousiogram.</p></section>'.format(len(stories))]
     lines.append(
         '<div class="filterbar sortbar">'
         '<input type="search" id="filter" placeholder="Find a story" aria-label="Find a story" autocomplete="off">'
@@ -1661,7 +1803,7 @@ def stories_index(context):
             )
         )
     lines.append("</ul>")
-    return {"title": "Stories", "description": "All stories in the archetypome.", "content": "\n".join(lines), "footer_links": []}
+    return {"title": "Individual Stories", "description": "All stories in the archetypome.", "content": "\n".join(lines), "footer_links": []}
 
 
 def title_key(title):
@@ -1677,10 +1819,12 @@ def home_page(context):
     computed = context["computed"]
     lines = ['<section class="intro"><h1>The Archetypome</h1><p>Where {} fictional characters sit in a space of archetypes, measured from how volunteers rated them on {} trait pairs. Six dimensions emerge: Fool ⇔ Hero, Angel ⇔ Demon, and Traditionalist ⇔ Adventurer, then Lone Wolf ⇔ Diva, Outcast ⇔ Sophisticate, and Brute ⇔ Geek.</p></section>'.format(computed["character_count"], computed["trait_count"])]
     cards = [
-        ("characters", "Characters", "{} characters, each with an archetype profile.".format(computed["character_count"])),
-        ("stories", "Stories", "{} stories, each with its characters on an ousiogram.".format(context["story_count"])),
+        ("all-characters", "All Characters", "All {} characters on one ousiogram, to explore and search.".format(computed["character_count"])),
+        ("characters", "Individual Characters", "{} characters, each with an archetype profile.".format(computed["character_count"])),
+        ("stories", "Individual Stories", "{} stories, each with its characters on an ousiogram.".format(context["story_count"])),
         ("archetypes", "Archetypes", "The twelve archetypes and their combinations."),
-        ("traits", "Traits", "{} trait pairs and the characters at each end.".format(computed["trait_count"])),
+        ("all-traits", "All Traits", "Both ends of all {} trait pairs on one ousiogram, to explore and search.".format(computed["trait_count"])),
+        ("traits", "Individual Traits", "{} trait pairs and the characters at each end.".format(computed["trait_count"])),
         ("dimensions", "Dimensions", "The essential dimensions of character space."),
         ("build-a-character", "Build a character", "Rough in a character with archetype sliders, then tune its traits."),
     ]
@@ -1740,7 +1884,7 @@ def render(page, kind, depth, context, shell, stylesheet, script, catalog):
         "root": "../" * depth,
         "offline": "true" if context["offline"] else "false",
         "address_mode": address_mode,
-        "page_class": kind + "page" if kind else "indexpage",
+        "page_class": built.get("page_class") or (kind + "page" if kind else "indexpage"),
         "url_home": linker.home(),
         # Top left: "Telegnomics" on the Archetypome's main page; elsewhere
         # "Telegnomics:" stacked over "The Archetypome".
@@ -1906,6 +2050,9 @@ def main():
     write_text(os.path.join(out, "assets", "builder-data.js"), builder_data(context))
     write_text(os.path.join(out, "assets", "builder.js"), read_text("templates", "assets", "builder.js"))
     write_text(os.path.join(out, "assets", "ousiogram-data.js"), ousiogram_data(context))
+    write_text(os.path.join(out, "assets", "all-characters-data.js"), all_characters_data(context))
+    write_text(os.path.join(out, "assets", "all-traits-points.js"), all_traits_points(context))
+    write_text(os.path.join(out, "assets", "all-traits-data.js"), all_traits_data(context))
     write_text(os.path.join(out, "assets", "ousiogram.js"), read_text("templates", "assets", "ousiogram.js"))
 
     def emit(path_parts, kind, depth, page):
@@ -1916,6 +2063,8 @@ def main():
 
     emit(["archetypome", "index.html"], "", 1, lambda: home_page(context))
     emit(["archetypome", "characters", "index.html"], "characters", 2, lambda: characters_index(context))
+    emit(["archetypome", "all-characters", "index.html"], "characters", 2, lambda: explore_page(context, "characters"))
+    emit(["archetypome", "all-traits", "index.html"], "traits", 2, lambda: explore_page(context, "traits"))
     emit(["archetypome", "traits", "index.html"], "traits", 2, lambda: traits_index(context))
     emit(["archetypome", "archetypes", "index.html"], "archetypes", 2, lambda: archetypes_index(context))
     emit(["archetypome", "dimensions", "index.html"], "dimensions", 2, lambda: dimensions_index(context))
