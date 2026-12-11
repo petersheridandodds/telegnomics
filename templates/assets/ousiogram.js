@@ -1093,13 +1093,13 @@
 
   if (explore) {
     svg.addEventListener("mousemove", function (event) {
-      setHovered(nearestPoint(event, 12));
+      setHovered(nearestPoint(event, 16));
     });
     svg.addEventListener("mouseleave", function () {
       setHovered(-1);
     });
     svg.addEventListener("click", function (event) {
-      var index = nearestPoint(event, 18);
+      var index = nearestPoint(event, 22);
       if (index >= 0) {
         setSelected(index);
       }

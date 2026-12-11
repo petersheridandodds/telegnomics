@@ -44,7 +44,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "080"
+BUILD_VERSION = "081"
 TOP_COUNT = 12
 # Character pages list more: 30 traits and 30 similar characters on wide screens,
 # the first PHONE_LIST_COUNT on phones with a button for the rest.
@@ -364,7 +364,12 @@ class Linker:
         return path
 
     def asset(self, name):
-        return self.prefix + "assets/" + name
+        # The build number on the end makes browsers fetch a script or
+        # stylesheet afresh after each deploy instead of reusing an old copy.
+        # (Not in the offline copy, opened from disk, where it is not needed.)
+        if self.offline:
+            return self.prefix + "assets/" + name
+        return self.prefix + "assets/" + name + "?v=" + BUILD_VERSION
 
 
 # ---------------------------------------------------------------------------
@@ -1886,6 +1891,9 @@ def render(page, kind, depth, context, shell, stylesheet, script, catalog):
         "address_mode": address_mode,
         "page_class": built.get("page_class") or (kind + "page" if kind else "indexpage"),
         "url_home": linker.home(),
+        # No menu of sections: inner pages lead back to the Archetypome's
+        # main page, which links to everything.
+        "nav_back": "" if built.get("home") else '<a href="{}">← The Archetypome</a>'.format(escape(linker.home())),
         # Top left: "Telegnomics" on the Archetypome's main page; elsewhere
         # "Telegnomics:" stacked over "The Archetypome".
         "brand": site_shell.brand_html(linker.root()) if built.get("home") else site_shell.brand_html(linker.root(), "The Archetypome", linker.home()),
