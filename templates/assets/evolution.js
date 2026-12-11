@@ -348,12 +348,12 @@
       return (year - axis.start) / span * width;
     };
     clear(svg);
-    svg.setAttribute("viewBox", "-12 0 324 28");
+    svg.setAttribute("viewBox", "-14 0 328 32");
     make("rect", { x: 0, y: barTop, width: width, height: barHeight, class: "evo-time-bar" }, svg);
     make("rect", { x: xOf(start).toFixed(2), y: barTop, width: Math.max(1.5, xOf(end + 1) - xOf(start)).toFixed(2), height: barHeight, class: "evo-time-range" }, svg);
     axis.ticks.forEach(function (tick) {
       make("line", { x1: xOf(tick), y1: barTop, x2: xOf(tick), y2: barTop + barHeight + 2, class: "evo-time-tick" }, svg);
-      var label = make("text", { x: xOf(tick), y: barTop + barHeight + 12, class: "evo-time-label", "text-anchor": "middle" }, svg);
+      var label = make("text", { x: xOf(tick), y: barTop + barHeight + 15, class: "evo-time-label", "text-anchor": "middle" }, svg);
       label.textContent = String(tick);
     });
   }
