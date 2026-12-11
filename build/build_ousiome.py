@@ -42,7 +42,7 @@ import build_site as archetypome
 import ousiome_data
 import site_shell
 
-OUSIOME_BUILD_VERSION = "009"
+OUSIOME_BUILD_VERSION = "010"
 TOP_COUNT = 20
 MORE_COUNT = 100
 LANDMARK_SECTORS = 16
@@ -985,7 +985,9 @@ def weighting_summary(weights, context):
     reach = context["reach"]
     total = float(weights.sum())
     grid, _, _ = np.histogram2d(power, danger, bins=SAFETY_BINS, range=[[-reach, reach], [-reach, reach]], weights=weights)
+    # rows added up: how the words spread along danger; columns: along power
     marginal = grid.sum(axis=0)
+    power_marginal = grid.sum(axis=1)
     cells = []
     for across in range(SAFETY_BINS):
         for up in range(SAFETY_BINS):
@@ -999,6 +1001,7 @@ def weighting_summary(weights, context):
         "median_power": ousiome_data.weighted_median(power, weights),
         "cells": cells,
         "marginal": [int(round(value)) for value in marginal],
+        "power_marginal": [int(round(value)) for value in power_marginal],
     }
 
 
@@ -1140,7 +1143,7 @@ def safety_page(context):
             '<div class="sb-corpus-head"><h2>{name}</h2><span class="word-steps">{steps}</span></div>'
             '<p class="note">{description} {words:,} words, of which the word list scores {coverage}%: {scored_types:,} different words.</p>'
             '<div class="sb-maps">{maps}</div>'
-            '<p class="note">Across: weak to powerful. Up: safe to dangerous. The stronger a cell, the more words. The bars on the left add up each row. The ring marks the median.</p>'
+            '<p class="note">Across: weak to powerful. Up: safe to dangerous. The stronger a cell, the more words. The bars on the left add up each row, and the bars on top each column. The ring marks the median.</p>'
             '<h3 class="sb-subheading">Most used words with scores</h3>'
             '<p class="sub">Share of all scored uses, and where the word sits on danger.</p>'
             '<ol class="sb-words">{word_items}</ol>'
@@ -1157,8 +1160,8 @@ def safety_page(context):
         payload["corpora"].append({
             "slug": corpus["slug"],
             "name": corpus["name"],
-            "types": {"cells": types["cells"], "marginal": types["marginal"], "median": [round(types["median_power"], 2), round(types["median_danger"], 2)]},
-            "tokens": {"cells": tokens["cells"], "marginal": tokens["marginal"], "median": [round(tokens["median_power"], 2), round(tokens["median_danger"], 2)]},
+            "types": {"cells": types["cells"], "marginal": types["marginal"], "powerMarginal": types["power_marginal"], "median": [round(types["median_power"], 2), round(types["median_danger"], 2)]},
+            "tokens": {"cells": tokens["cells"], "marginal": tokens["marginal"], "powerMarginal": tokens["power_marginal"], "median": [round(tokens["median_power"], 2), round(tokens["median_danger"], 2)]},
         })
     if pending:
         lines.append('<p class="note sb-to-come">To come: {}.</p>'.format(escape(plain_join([corpus["name"] for corpus in pending], lower=False))))

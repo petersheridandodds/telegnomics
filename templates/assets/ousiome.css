@@ -152,16 +152,17 @@ body[data-part="ousiome"] .measures .parts { white-space: nowrap; }
 .sb-figure figcaption { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; margin-bottom: 6px; font-size: 15px; }
 .sb-figure figcaption b { font-family: var(--display); font-size: 18px; }
 .sb-figure figcaption span { color: var(--muted); font-variant-numeric: tabular-nums; }
-.sb-map { aspect-ratio: 400 / 340; }
+.sb-map { aspect-ratio: 400 / 400; }
 .sb-plot { display: block; width: 100%; height: auto; }
 .sb-ground { fill: var(--tint); opacity: 0.5; }
 .sb-cells rect { fill: var(--ink); }
 .sb-bar-safe { fill: var(--angel); }
 .sb-bar-dangerous { fill: var(--demon); }
+.sb-bar-weak { fill: var(--fool); }
+.sb-bar-powerful { fill: var(--hero); }
 .sb-axis { stroke: var(--muted); stroke-width: 1; opacity: 0.7; }
 .sb-median { stroke: var(--link); stroke-width: 2.5; }
 .sb-median-ring { fill: none; stroke: var(--link); stroke-width: 2.5; }
-.sb-pole { font-family: var(--display); font-weight: 700; font-size: 14px; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
 .sb-subheading { font-family: var(--display); font-weight: 700; font-size: 18px; margin: 18px 0 6px; }
 .sb-words { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 28px; }
 .sb-words li { display: grid; grid-template-columns: minmax(0, 1fr) 52px 112px; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--tint); font-size: 15px; }
