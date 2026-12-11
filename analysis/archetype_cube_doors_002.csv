@@ -1,0 +1,358 @@
+cube,character,story,chosen_story,fool_hero,angel_demon,traditionalist_adventurer,threshold_in_bands
+Fool,Tom Wambsgans,Succession,1,-18.5,6.8,-2.7,1.12
+Fool,Charlie Cheswick,One Flew Over the Cuckoo's Nest,1,-21.9,-7.1,0.0,1.34
+Fool,Cyndee Pokorny,Unbreakable Kimmy Schmidt,0,-23.6,-9.5,1.8,1.44
+Hero,Gabriel,Emily in Paris,0,16.5,-6.1,9.0,1.0
+Hero,Margo Dunne,Gone Girl,0,16.5,-6.8,-8.9,1.0
+Hero,The Nurse,Romeo and Juliet,0,16.5,-14.9,-4.3,1.01
+Hero,Samantha LaRusso,Cobra Kai,0,16.7,-6.2,4.0,1.01
+Hero,Liz Lemon,30 Rock,0,16.7,3.2,-0.4,1.02
+Hero,Nog,Star Trek: Deep Space Nine,0,16.9,-6.3,12.4,1.03
+Hero,Telemachus,The Odyssey,0,17.4,-2.9,-1.6,1.06
+Hero,Michael 'Newmie' Newman,Baywatch,0,18.0,0.2,-2.2,1.1
+Hero,Marion Crane,Psycho,0,18.9,2.3,6.0,1.15
+Hero,Stan Marsh,South Park,0,19.0,-14.0,-7.7,1.16
+Hero,Jerry Seinfeld,Seinfeld,0,19.2,10.6,11.4,1.17
+Hero,Angela Moss,Mr. Robot,0,19.5,-11.2,-10.2,1.19
+Hero,Cyclops,X-Men,0,19.6,-2.1,-1.8,1.19
+Hero,Toby Cavanaugh,Pretty Little Liars,0,19.7,-5.6,-10.0,1.2
+Hero,Stevie Budd,Schitt's Creek,0,19.8,5.1,-5.6,1.2
+Hero,Diana Rayburn,Bloodline,0,19.9,-12.3,0.2,1.21
+Hero,Claire Standish,The Breakfast Club,0,20.7,-8.5,-8.0,1.26
+Hero,Sally Rayburn,Bloodline,0,21.1,0.4,-11.5,1.28
+Hero,Charlotte Byrde,Ozark,0,21.3,7.6,7.0,1.3
+Hero,Mary Cooper,The Big Bang Theory,1,21.8,-7.0,-6.6,1.33
+Hero,Judith of Northumbria,Vikings,0,21.8,6.8,5.1,1.33
+Hero,Nathan Miller,The 100,0,21.8,-11.7,-6.2,1.33
+Hero,Lilah MacManus,Ctrl+Alt+Del,0,21.8,-14.2,-2.3,1.33
+Hero,Angelica Turing,Sense8,0,21.9,12.7,8.1,1.33
+Hero,Istredd,The Witcher,0,21.9,-13.7,-1.4,1.34
+Hero,Silvio Dante,The Sopranos,1,23.2,12.1,-11.8,1.41
+Hero,Emma Nelson,Degrassi: The Next Generation,0,23.6,-4.1,11.4,1.44
+Hero,Tyler Locke,Locke & Key,0,23.6,-10.8,5.8,1.44
+Hero,Carl Grimes,The Walking Dead,0,23.8,-11.2,12.2,1.45
+Hero,Matt Hooper,Jaws,0,23.8,-7.4,5.5,1.45
+Hero,Galen Tyrol,Battlestar Galactica,0,24.4,-13.8,-8.5,1.49
+Hero,Jonas Kahnwald,Dark,0,24.4,-9.9,0.5,1.49
+Hero,C-Note Franklin,Prison Break,0,24.6,0.7,2.7,1.5
+Hero,Jayce Talis,Arcane,0,25.0,13.1,2.3,1.52
+Hero,Guy Montag,Fahrenheit 451,0,25.8,3.1,-3.7,1.57
+Hero,Martha Nielsen,Dark,0,26.2,-5.3,4.8,1.6
+Hero,Lucas Sinclair,Stranger Things,0,26.4,-13.7,5.5,1.61
+Hero,Mary Alice Young,Desperate Housewives,0,26.5,-6.9,-12.1,1.62
+Hero,Nick Blaine,The Handmaid's Tale,0,26.7,-1.4,-12.0,1.63
+Hero,Bert Cooper,Mad Men,0,26.8,0.1,0.4,1.63
+Hero,Maggie Hart,True Detective,0,26.9,-13.2,-5.1,1.64
+Hero,Hester Prynne,The Scarlet Letter,0,27.0,-9.1,6.9,1.64
+Hero,Will Graham,Hannibal,0,27.6,5.3,-4.1,1.68
+Hero,Lincoln Burrows,Prison Break,0,27.8,4.5,2.0,1.69
+Hero,Charles Darnay,A Tale of Two Cities,0,27.8,-8.7,-5.1,1.69
+Hero,Rand al'Thor,The Wheel of Time,0,28.2,-10.7,6.8,1.72
+Hero,Gale Hawthorne,The Hunger Games,0,28.3,1.2,-0.3,1.73
+Hero,Hawkeye,Marvel Cinematic Universe,0,28.6,-9.6,2.7,1.74
+Hero,Dallas,Alien,0,29.3,-0.6,-11.0,1.79
+Hero,Bunk Moreland,The Wire,1,29.3,-1.5,9.6,1.79
+Hero,Fern,Nomadland,0,29.6,-13.6,6.1,1.8
+Hero,Murtagh Fraser,Outlander,0,30.4,2.9,11.9,1.85
+Hero,Baby,Baby Driver,0,30.8,-12.9,9.2,1.88
+Hero,Laurel Castillo,How to Get Away with Murder,0,30.9,13.7,1.3,1.88
+Hero,Mike Delfino,Desperate Housewives,0,31.1,-14.3,2.0,1.9
+Hero,Liz,Shaun of the Dead,0,32.0,-9.9,-8.3,1.95
+Hero,Carmela Soprano,The Sopranos,1,32.0,-1.3,-6.1,1.95
+Angel,Jimmy Price,Hannibal,0,10.9,-15.0,-4.9,1.0
+Angel,Iceman,X-Men,0,9.4,-15.3,1.5,1.02
+Angel,Ted Mosby,How I Met Your Mother,0,-0.8,-15.3,1.6,1.02
+Angel,Saitama,One Punch Man,0,11.1,-16.3,9.1,1.08
+Angel,Tina Belcher,Bob's Burgers,0,-8.4,-16.3,3.5,1.09
+Angel,Tom Scavo,Desperate Housewives,0,-14.7,-16.4,8.7,1.09
+Angel,Nate Archibald,Gossip Girl,0,10.9,-17.6,8.1,1.17
+Angel,Kate Pearson,This Is Us,0,14.8,-17.6,7.2,1.17
+Angel,Eric Forman,That '70s Show,0,-9.8,-17.9,-7.8,1.19
+Angel,Choi Yeon-gyo,Parasite,0,-4.4,-17.9,-8.3,1.19
+Angel,Artie Abrams,Glee,0,15.0,-18.3,-7.2,1.22
+Angel,Grace Florrick,The Good Wife,0,13.5,-18.4,1.2,1.23
+Angel,Aaron Samuels,Mean Girls,0,-8.5,-18.6,6.1,1.24
+Angel,Shoshanna Shapiro,Girls,0,15.7,-18.7,6.5,1.25
+Angel,Ubbe Ragnarsson,Vikings,0,15.1,-20.0,-4.1,1.33
+Angel,Ken Cosgrove,Mad Men,0,7.1,-20.0,-1.7,1.33
+Angel,Ray Stantz,Ghostbusters,0,3.7,-21.5,10.8,1.44
+Angel,Rufus Humphrey,Gossip Girl,0,7.4,-22.2,8.3,1.48
+Angel,Colby,Yellowstone,0,15.3,-22.5,8.5,1.5
+Angel,Wesley Crusher,Star Trek: The Next Generation,0,10.9,-22.5,4.4,1.5
+Angel,Grandpa Joe,Willy Wonka & the Chocolate Factory,0,3.7,-22.9,9.3,1.53
+Angel,Randall McHolland,Chicago Fire,0,7.6,-23.4,5.8,1.56
+Angel,Henry Jennings,The Americans,0,0.7,-23.8,-5.8,1.59
+Angel,Apu Nahasapeemapetilon,The Simpsons,1,8.5,-23.9,1.6,1.59
+Angel,Darrell C. (Shifty) Powers,Band of Brothers,0,11.6,-23.9,7.5,1.6
+Angel,Rom,Star Trek: Deep Space Nine,0,-14.7,-25.0,10.9,1.66
+Angel,Becca,Superbad,0,3.7,-25.1,8.9,1.67
+Angel,Otis Milburn,Sex Education,0,12.5,-25.2,-9.3,1.68
+Angel,Cally Henderson,Battlestar Galactica,0,-0.3,-25.3,5.4,1.69
+Angel,Louis Tully,Ghostbusters,0,-13.5,-25.4,-2.5,1.69
+Angel,Dara,The Witcher,0,13.0,-25.8,-4.5,1.72
+Angel,Petrie,The Land Before Time,0,-11.9,-27.1,3.6,1.8
+Angel,Flynn White,Breaking Bad,1,-2.5,-28.1,0.9,1.87
+Angel,Monica Gaztambide,Money Heist,0,3.0,-28.1,8.4,1.87
+Angel,Wayne Rigsby,The Mentalist,0,12.4,-28.1,-1.9,1.87
+Angel,Roland Pryzbylewski,The Wire,1,2.2,-28.6,-9.0,1.91
+Angel,Connell Waldron,Normal People,0,14.9,-28.9,-11.6,1.93
+Demon,Piper Chapman,Orange Is the New Black,0,10.1,16.2,3.7,1.08
+Demon,Andrea,The Walking Dead,0,14.0,17.0,5.9,1.14
+Demon,Marie Schrader,Breaking Bad,1,-0.9,18.5,-3.8,1.23
+Demon,Vanessa Abrams,Gossip Girl,0,4.5,21.3,8.9,1.42
+Demon,Summer Smith,Rick and Morty,0,8.4,21.4,11.9,1.42
+Demon,Allison Reynolds,The Breakfast Club,0,0.8,21.6,9.4,1.44
+Demon,Dr. Jumba Jookiba,Lilo & Stitch,0,13.5,21.8,12.3,1.45
+Demon,Shrek,Shrek,0,11.9,22.1,4.8,1.47
+Demon,Marty Hart,True Detective,0,8.2,22.2,-6.9,1.48
+Demon,Nick Sobotka,The Wire,1,-0.9,23.5,5.5,1.57
+Demon,Chung-sook,Parasite,0,3.1,23.6,2.8,1.57
+Demon,Mrs. Bennet,Pride and Prejudice,1,-7.7,25.0,9.5,1.67
+Demon,Edna Krabappel,The Simpsons,1,2.3,25.4,-10.1,1.7
+Demon,Lee Sizemore,Westworld,0,-6.8,25.8,11.8,1.72
+Demon,Tony Johnson,After Life,0,15.3,25.9,-1.9,1.73
+Demon,Agatha,Chilling Adventures of Sabrina,0,-5.6,26.4,-11.3,1.76
+Demon,Harvey Bullock,Gotham,0,7.8,26.7,6.2,1.78
+Demon,Prof. Farnsworth,Futurama,0,13.2,27.0,9.3,1.8
+Demon,Norman Bates,Psycho,0,10.1,27.8,-12.0,1.86
+Demon,The Wizard of Oz,The Wizard of Oz,1,3.9,29.6,-5.6,1.97
+Angel-Fool,Morty Smith,Rick and Morty,0,-22.4,-22.7,7.3,1.52
+Angel-Fool,The Cowardly Lion,The Wizard of Oz,1,-19.7,-23.0,5.2,1.53
+Angel-Fool,Greg Hirsch,Succession,1,-26.8,-29.0,10.6,1.94
+Angel-Fool,Chip Dove,Jennifer's Body,0,-16.8,-29.4,-8.9,1.96
+Demon-Hero,Fitzgerald Grant,Scandal,0,17.9,15.6,-1.5,1.09
+Demon-Hero,Ezra Fitz,Pretty Little Liars,0,17.1,16.8,-4.0,1.12
+Demon-Hero,Beast,Beauty and the Beast,0,19.7,18.1,-3.8,1.21
+Demon-Hero,Quinn Perkins,Scandal,0,23.5,16.3,9.8,1.43
+Demon-Hero,Ashley Marin,Pretty Little Liars,0,22.9,21.5,-4.5,1.44
+Demon-Hero,Tycho Brahe,Penny Arcade,0,21.4,22.2,-11.7,1.48
+Demon-Hero,Katharina Nielsen,Dark,0,24.3,17.7,-1.7,1.48
+Demon-Hero,Viktor Krum,Harry Potter,1,25.0,20.4,-4.1,1.52
+Demon-Hero,Elliot Alderson,Mr. Robot,0,26.0,20.6,-9.2,1.58
+Demon-Hero,Jughead Jones,Riverdale,0,27.0,15.7,7.3,1.65
+Demon-Hero,Meg Rayburn,Bloodline,0,27.4,16.4,2.0,1.67
+Demon-Hero,Cera,The Land Before Time,0,20.3,25.3,2.3,1.69
+Demon-Hero,Butch Coolidge,Pulp Fiction,0,28.1,26.1,7.9,1.74
+Demon-Hero,Michael Gray,Peaky Blinders,0,20.3,26.4,-2.9,1.76
+Demon-Hero,Boromir,The Lord of the Rings,0,29.6,26.5,0.3,1.8
+Demon-Hero,Kimiko Miyashiro,The Boys,0,31.4,18.6,11.1,1.91
+Demon-Hero,Nacho Varga,Better Call Saul,0,31.4,23.4,2.2,1.91
+Demon-Hero,Carlos Solis,Desperate Housewives,0,25.9,28.9,-5.0,1.93
+Demon-Hero,Leigh Teabing,The Da Vinci Code,0,29.3,29.4,-4.1,1.96
+Demon-Hero,Hank Schrader,Breaking Bad,1,32.7,15.6,-7.7,1.99
+Demon-Fool,Theon Greyjoy,Game of Thrones,0,-24.6,24.2,-1.5,1.61
+Demon-Fool,Tommy,Shameless,0,-27.3,22.3,-8.5,1.66
+Demon-Fool,Moaning Myrtle,Harry Potter,1,-18.9,25.7,10.4,1.71
+Demon-Fool,James Taggart,Atlas Shrugged,0,-30.9,29.7,-9.1,1.98
+Angel-Hero,Jonathan Byers,Stranger Things,0,16.4,-16.9,-11.3,1.13
+Angel-Hero,Sakura Haruno,Naruto,0,18.4,-19.1,5.1,1.27
+Angel-Hero,Friar Laurence,Romeo and Juliet,0,21.7,-22.7,-9.4,1.51
+Angel-Hero,Bean,Ender's Game,0,25.5,-16.9,6.8,1.55
+Angel-Hero,Clarissa Dalloway,Mrs Dalloway,0,25.5,-16.0,0.1,1.56
+Angel-Hero,Wes Gibbins,How to Get Away with Murder,0,26.0,-18.8,5.0,1.58
+Angel-Hero,Linus Caldwell,Ocean's Eleven,0,21.2,-23.8,-9.9,1.59
+Angel-Hero,Lila Crane,Psycho,0,26.3,-19.0,-7.4,1.6
+Angel-Hero,Violet Parr,The Incredibles,0,26.9,-20.3,-10.5,1.64
+Angel-Hero,Lana Lang,Smallville,0,26.0,-24.9,3.6,1.66
+Angel-Hero,Taya Kyle,American Sniper,0,24.1,-25.1,-3.1,1.67
+Angel-Hero,Mitchell Pritchett,Modern Family,0,28.3,-15.5,-12.5,1.72
+Angel-Hero,Fantine,Les Misérables,0,23.4,-26.1,5.4,1.74
+Angel-Hero,Paige Jennings,The Americans,0,28.6,-18.1,-0.7,1.74
+Angel-Hero,Kyle Broflovski,South Park,0,29.2,-17.1,-11.2,1.78
+Angel-Hero,Torvi,Vikings,0,29.6,-17.5,5.3,1.81
+Angel-Hero,Horatio,Hamlet,0,21.2,-27.1,3.3,1.81
+Angel-Hero,Coach Beard,Ted Lasso,1,30.1,-15.3,10.2,1.83
+Angel-Hero,Homer,The OA,0,17.6,-28.1,3.9,1.87
+Angel-Hero,Nancy Thompson,A Nightmare on Elm Street,0,30.8,-15.6,8.8,1.88
+Angel-Hero,Holden McCrea,The Cabin in the Woods,0,31.1,-25.8,-8.4,1.89
+Angel-Hero,Hazel Grace Lancaster,The Fault in Our Stars,0,31.2,-26.1,-4.1,1.9
+Angel-Hero,Ms. Sharon Norbury,Mean Girls,0,31.4,-26.8,0.9,1.91
+Angel-Hero,Castiel,Supernatural,0,30.7,-28.7,-9.0,1.91
+Angel-Hero,Jason Street,Friday Night Lights,0,31.6,-18.5,-2.7,1.92
+Angel-Hero,Ilsa Lund,Casablanca,0,31.6,-23.3,12.1,1.93
+Angel-Hero,Ben Hargreeves,The Umbrella Academy,0,31.0,-29.4,3.4,1.96
+Angel-Hero,Sophie,This Is Us,0,27.5,-29.5,3.6,1.96
+Angel-Hero,Perrin Aybara,The Wheel of Time,0,23.7,-29.5,-11.8,1.97
+Angel-Hero,Sam Baldwin,Sleepless in Seattle,0,28.6,-29.5,-7.5,1.97
+Angel-Hero,Shirley Bennett,Community,0,24.8,-29.6,8.0,1.98
+Traditionalist-Fool,Stuart Bloom,The Big Bang Theory,1,-30.6,-8.4,-22.1,1.86
+Traditionalist-Hero,Nina Sayers,Black Swan,0,20.7,-8.9,-19.5,1.54
+Traditionalist-Hero,Skyler White,Breaking Bad,1,26.2,14.9,-18.3,1.6
+Traditionalist-Hero,Tom Shayes,Damages,0,25.7,3.3,-20.9,1.65
+Traditionalist-Hero,Helen Seinfeld,Seinfeld,0,19.5,-5.6,-21.2,1.67
+Traditionalist-Hero,Jasper Hale,Twilight,0,27.8,0.3,-17.0,1.69
+Traditionalist-Hero,Rose Weissman,The Marvelous Mrs. Maisel,0,29.2,7.1,-17.7,1.78
+Traditionalist-Hero,Peter Gregory,Silicon Valley,0,29.7,7.3,-18.1,1.81
+Traditionalist-Hero,Ennis Del Mar,Brokeback Mountain,0,18.5,-1.9,-23.0,1.81
+Traditionalist-Hero,Julia,Cowboy Bebop,0,30.1,-4.8,-15.0,1.83
+Traditionalist-Hero,"Lon Hammond, Jr.",The Notebook,0,23.4,1.3,-23.4,1.84
+Traditionalist-Hero,Filius Flitwick,Harry Potter,1,28.9,-14.5,-23.7,1.87
+Traditionalist-Hero,Brandon Stark,Game of Thrones,0,24.7,-8.8,-24.5,1.93
+Traditionalist-Hero,Felix Gaeta,Battlestar Galactica,0,28.3,-11.6,-25.3,1.99
+Traditionalist-Angel,Joel Barish,Eternal Sunshine of the Spotless Mind,0,-1.5,-21.3,-16.2,1.42
+Traditionalist-Angel,Shuichi Aizawa,Death Note,0,7.6,-26.6,-15.3,1.77
+Traditionalist-Angel,Lucas Davidowicz,Ctrl+Alt+Del,0,13.5,-17.6,-24.2,1.91
+Traditionalist-Angel,Caleb Smith,Ex Machina,0,9.5,-29.4,-17.7,1.96
+Traditionalist-Demon,Divya Narendra,The Social Network,0,10.7,16.8,-14.8,1.17
+Traditionalist-Demon,Alvy Singer,Annie Hall,0,-1.0,20.7,-13.4,1.38
+Traditionalist-Demon,Betty Draper,Mad Men,0,9.6,17.5,-19.7,1.55
+Traditionalist-Demon,Mr. Potato Head,Toy Story,0,12.6,23.7,-15.6,1.58
+Traditionalist-Demon,Nick Dunne,Gone Girl,0,-16.4,27.0,-15.8,1.8
+Traditionalist-Demon,Louis Litt,Suits,0,11.4,28.0,-13.0,1.87
+Traditionalist-Angel-Fool,Shinji Ikari,Neon Genesis Evangelion,0,-16.4,-15.7,-20.8,1.64
+Traditionalist-Demon-Hero,Frank Sobotka,The Wire,1,18.1,23.2,-16.1,1.54
+Traditionalist-Demon-Hero,Chris Partlow,The Wire,1,29.1,21.8,-18.5,1.77
+Traditionalist-Demon-Hero,Huck,Scandal,0,30.0,15.8,-14.5,1.83
+Traditionalist-Demon-Hero,Jay Pritchett,Modern Family,0,30.9,19.8,-23.8,1.88
+Traditionalist-Demon-Hero,Countess Vronskaya,Anna Karenina,0,23.1,15.6,-24.4,1.93
+Traditionalist-Demon-Hero,Lawrence Yee,Succession,1,29.3,20.4,-24.6,1.94
+Traditionalist-Demon-Hero,Reiner Braun,Attack on Titan,0,18.2,20.0,-24.8,1.96
+Traditionalist-Demon-Hero,Thelonious Jaha,The 100,0,20.4,30.0,-17.9,2.0
+Traditionalist-Angel-Hero,Archie 'Snake' Simpson,Degrassi: The Next Generation,0,25.7,-21.0,-18.5,1.57
+Traditionalist-Angel-Hero,Paul Varjak,Breakfast at Tiffany's,0,26.8,-15.8,-18.2,1.64
+Traditionalist-Angel-Hero,Ben Scott,Yellowjackets,0,17.6,-24.8,-17.6,1.65
+Traditionalist-Angel-Hero,D.I. Greg Lestrade,Sherlock,0,21.2,-18.5,-21.1,1.66
+Traditionalist-Angel-Hero,David Phillips,CSI: Crime Scene Investigation,0,18.2,-25.2,-20.1,1.68
+Traditionalist-Angel-Hero,Betsy Heron,Mean Girls,0,28.5,-16.4,-21.5,1.74
+Traditionalist-Angel-Hero,Dr. Marcus Brody,Raiders of the Lost Ark,0,18.1,-26.4,-22.3,1.76
+Traditionalist-Angel-Hero,Colossus,X-Men,0,29.4,-20.4,-19.1,1.79
+Traditionalist-Angel-Hero,Becca Butcher,The Boys,0,23.5,-28.1,-13.2,1.87
+Traditionalist-Angel-Hero,Hermes Conrad,Futurama,0,23.2,-18.2,-24.2,1.91
+Traditionalist-Angel-Hero,Chief Bromden,One Flew Over the Cuckoo's Nest,1,30.3,-28.9,-13.3,1.92
+Traditionalist-Angel-Hero,Harry Bright,Mamma Mia!,0,21.1,-29.3,-13.3,1.95
+Traditionalist-Angel-Hero,Ed Hurley,Twin Peaks,0,18.6,-27.7,-24.9,1.96
+Traditionalist,Andrew Clark,The Breakfast Club,0,9.8,-1.0,-12.9,1.02
+Traditionalist,Harry Crane,Mad Men,0,-6.3,-2.7,-13.4,1.06
+Traditionalist,Dan Humphrey,Gossip Girl,0,3.1,6.1,-14.2,1.12
+Traditionalist,Winston Smith,Nineteen Eighty-Four,0,11.6,2.4,-15.0,1.18
+Traditionalist,Marnie Michaels,Girls,0,13.3,14.8,-15.4,1.22
+Traditionalist,Ryan Cooper,Promising Young Woman,0,-4.6,9.1,-16.3,1.28
+Traditionalist,Vanya Hargreeves,The Umbrella Academy,0,13.8,-11.4,-17.1,1.35
+Traditionalist,Richard Hendricks,Silicon Valley,0,14.1,-3.5,-17.4,1.37
+Traditionalist,Calvin Weir-Fields,Ruby Sparks,0,1.6,11.1,-18.7,1.47
+Traditionalist,Dan Espinoza,Lucifer,0,4.4,-7.4,-19.2,1.51
+Traditionalist,Drew Baylor,Elizabethtown,0,16.4,-8.6,-19.7,1.55
+Traditionalist,Charlie Strong,Peaky Blinders,0,5.3,-9.4,-21.2,1.67
+Traditionalist,Morty Seinfeld,Seinfeld,0,0.9,10.0,-21.7,1.71
+Traditionalist,Queen Gertrude,Hamlet,0,4.1,9.3,-21.8,1.72
+Traditionalist,Luther Hargreeves,The Umbrella Academy,0,7.4,0.7,-22.8,1.79
+Traditionalist,India Wilkes,Gone with the Wind,1,-0.8,9.8,-24.0,1.89
+Traditionalist,Pete Hornberger,30 Rock,0,-15.3,3.3,-24.7,1.95
+Traditionalist,Ray Ploshansky,Girls,0,15.1,-0.2,-24.9,1.96
+Adventurer-Fool,Dr. Zoidberg,Futurama,0,-22.5,4.9,21.1,1.66
+Adventurer-Fool,Nick Miller,New Girl,0,-19.3,11.1,24.2,1.91
+Adventurer-Fool,Asher Millstone,How to Get Away with Murder,0,-19.0,12.3,24.3,1.92
+Adventurer-Hero,General Mark R. Naird,Space Force,0,18.1,-1.6,15.1,1.19
+Adventurer-Hero,Ellis Carver,The Wire,1,17.3,-2.3,15.4,1.21
+Adventurer-Hero,Sydney Carton,A Tale of Two Cities,0,20.4,4.3,13.4,1.24
+Adventurer-Hero,Lyla Garrity,Friday Night Lights,0,20.7,-13.9,12.8,1.26
+Adventurer-Hero,Bob Parr,The Incredibles,0,19.6,2.2,16.7,1.32
+Adventurer-Hero,Vitruvius,The Lego Movie,0,23.2,-11.2,17.3,1.41
+Adventurer-Hero,Lewis Nixon,Band of Brothers,0,24.0,2.7,14.2,1.46
+Adventurer-Hero,Rita,Mulholland Drive,0,17.3,6.8,18.7,1.47
+Adventurer-Hero,Olivia,Twelfth Night,0,22.5,-4.1,19.0,1.49
+Adventurer-Hero,Schmidt,New Girl,0,25.0,13.7,16.6,1.52
+Adventurer-Hero,Donna Hayward,Twin Peaks,0,25.3,5.8,13.5,1.54
+Adventurer-Hero,Salvatore Romano,Mad Men,0,17.4,-7.2,19.8,1.56
+Adventurer-Hero,Sebastian Wilder,La La Land,0,26.6,3.6,19.1,1.62
+Adventurer-Hero,Michael,The Good Place,0,27.3,9.6,16.7,1.66
+Adventurer-Hero,Caleb Rivers,Pretty Little Liars,0,19.0,2.2,21.5,1.69
+Adventurer-Hero,Julien,Emily in Paris,0,17.7,7.6,21.8,1.72
+Adventurer-Hero,Amy March,Little Women,0,28.6,2.4,19.6,1.74
+Adventurer-Hero,Kinsey Locke,Locke & Key,0,27.4,9.3,22.1,1.75
+Adventurer-Hero,Mozzie,White Collar,0,26.6,8.1,22.3,1.76
+Adventurer-Hero,Meadow Soprano,The Sopranos,1,29.2,-9.4,18.0,1.78
+Adventurer-Hero,Rose DeWitt Bukater,Titanic,0,29.4,-10.9,21.5,1.79
+Adventurer-Hero,Mitch Buchannon,Baywatch,0,29.6,-1.3,22.3,1.8
+Adventurer-Hero,Heloise,Portrait of a Lady on Fire,0,29.6,-0.8,20.7,1.81
+Adventurer-Hero,John Hammond,Jurassic Park,0,25.2,-5.9,23.3,1.84
+Adventurer-Hero,Debra Morgan,Dexter,0,30.5,14.5,23.5,1.86
+Adventurer-Hero,Samuel 'Longshot' Anders,Battlestar Galactica,0,23.1,5.1,24.1,1.9
+Adventurer-Hero,Javier Esposito,Castle,0,31.4,-12.8,23.5,1.91
+Adventurer-Hero,Basher Tarr,Ocean's Eleven,0,16.4,-1.1,24.4,1.92
+Adventurer-Hero,Joyce Byers,Stranger Things,0,31.6,-13.1,23.1,1.92
+Adventurer-Hero,Curt Vaughan,The Cabin in the Woods,0,24.5,9.7,24.8,1.96
+Adventurer-Angel,Agt. Wendell Pleakley,Lilo & Stitch,0,0.5,-19.0,13.7,1.26
+Adventurer-Angel,Guinevere Beck,You,0,-1.2,-20.9,17.9,1.41
+Adventurer-Angel,Greg Sanders,CSI: Crime Scene Investigation,0,14.8,-15.3,18.0,1.42
+Adventurer-Angel,Finn Hudson,Glee,0,-12.3,-22.3,14.2,1.49
+Adventurer-Angel,Abbi Abrams,Broad City,0,6.4,-23.3,13.3,1.55
+Adventurer-Angel,Ophelia,Hamlet,0,-1.5,-19.9,20.7,1.63
+Adventurer-Angel,Bianca Stratford,10 Things I Hate About You,0,-2.0,-15.3,21.2,1.67
+Adventurer-Angel,Kumail Nanjiani,The Big Sick,0,9.1,-20.0,21.9,1.73
+Adventurer-Angel,Daisy Mason,Downton Abbey,0,-0.1,-25.0,22.7,1.79
+Adventurer-Angel,Shelly Johnson,Twin Peaks,0,10.2,-20.9,22.9,1.81
+Adventurer-Angel,Claire Littleton,Lost,0,-0.6,-21.1,23.0,1.81
+Adventurer-Angel,Kevin Keller,Riverdale,0,9.1,-27.9,14.5,1.86
+Adventurer-Angel,Nino Quincampoix,Amélie,0,5.8,-29.3,13.0,1.95
+Adventurer-Angel,Seong Gi-hun,Squid Game,0,-5.0,-25.3,24.9,1.96
+Adventurer-Demon,Garrett McNeill,Superstore,0,9.6,16.8,14.5,1.15
+Adventurer-Demon,Berta,Two and a Half Men,0,13.4,22.1,16.5,1.48
+Adventurer-Demon,Pat Solitano,Silver Linings Playbook,0,7.9,17.8,19.1,1.5
+Adventurer-Demon,Robby Keene,Cobra Kai,0,12.4,23.4,15.1,1.56
+Adventurer-Demon,Danny Vinyard,American History X,0,-3.1,23.9,14.1,1.59
+Adventurer-Demon,Christy Lee,The Social Network,0,0.7,25.5,20.6,1.7
+Adventurer-Demon,Rue Bennett,Euphoria,0,-2.9,21.3,22.1,1.74
+Adventurer-Demon,Karen Wheeler,Stranger Things,0,-10.2,18.3,22.2,1.75
+Adventurer-Demon,Shannon Rutherford,Lost,0,-11.6,27.1,13.4,1.81
+Adventurer-Demon,Jack Maine,A Star Is Born,0,2.6,23.2,23.4,1.84
+Adventurer-Demon,Tugg Speedman,Tropic Thunder,0,-2.6,16.9,24.2,1.91
+Adventurer-Demon,Erin Naird,Space Force,0,0.9,18.1,25.1,1.98
+Adventurer-Angel-Fool,Jimmy Hurdstrom,Yellowstone,0,-19.8,-22.4,21.4,1.69
+Adventurer-Angel-Fool,Billy Bibbit,One Flew Over the Cuckoo's Nest,1,-16.5,-27.2,20.5,1.81
+Adventurer-Demon-Hero,Jaime Lannister,Game of Thrones,0,23.2,20.8,17.7,1.41
+Adventurer-Demon-Hero,Gimli,The Lord of the Rings,0,23.2,16.3,13.9,1.42
+Adventurer-Demon-Hero,Roy Harper,Arrow,0,21.1,15.0,18.9,1.49
+Adventurer-Demon-Hero,FP Jones,Riverdale,0,20.2,22.8,19.1,1.52
+Adventurer-Demon-Hero,Lip Gallagher,Shameless,0,25.7,22.0,17.4,1.57
+Adventurer-Demon-Hero,Bodie Broadus,The Wire,1,16.7,21.7,20.0,1.58
+Adventurer-Demon-Hero,Will Hunting,Good Will Hunting,0,26.1,17.7,16.6,1.59
+Adventurer-Demon-Hero,Mateo Liwanag,Superstore,0,17.1,18.8,20.3,1.6
+Adventurer-Demon-Hero,Rene Ramirez,Arrow,0,17.8,26.2,17.2,1.75
+Adventurer-Demon-Hero,Connor Walsh,How to Get Away with Murder,0,17.8,26.4,17.9,1.76
+Adventurer-Demon-Hero,Heather Davis,Crazy Ex-Girlfriend,0,21.4,21.3,22.5,1.77
+Adventurer-Demon-Hero,Jordan Baker,The Great Gatsby,0,30.3,18.7,15.7,1.84
+Adventurer-Demon-Hero,David Mills,Se7en,0,30.9,19.8,20.7,1.88
+Adventurer-Demon-Hero,River Tam,Firefly + Serenity,0,29.4,18.2,24.6,1.94
+Adventurer-Angel-Hero,Alex Kamal,The Expanse,0,19.8,-17.9,18.5,1.46
+Adventurer-Angel-Hero,Henry Mills,Once Upon a Time,0,25.2,-22.9,18.8,1.53
+Adventurer-Angel-Hero,Alina Starkov,Shadow and Bone,0,27.2,-22.3,19.3,1.66
+Adventurer-Angel-Hero,Lane Kim,Gilmore Girls,0,27.9,-21.4,21.9,1.72
+Adventurer-Angel-Hero,Jackson Marchetti,Sex Education,0,28.4,-20.4,13.0,1.73
+Adventurer-Angel-Hero,Miguel Diaz,Cobra Kai,0,21.9,-23.6,22.7,1.79
+Adventurer-Angel-Hero,Jonah Simms,Superstore,0,16.8,-27.5,14.5,1.83
+Adventurer-Angel-Hero,Marius Pontmercy,Les Misérables,0,23.3,-27.8,23.0,1.85
+Adventurer-Angel-Hero,Mrs. Hudson,Sherlock,0,26.5,-27.8,16.3,1.85
+Adventurer-Angel-Hero,Allison Hamilton,The Notebook,0,24.9,-18.5,23.6,1.86
+Adventurer-Angel-Hero,Benjamin Button,The Curious Case of Benjamin Button,0,23.1,-27.0,24.0,1.89
+Adventurer-Angel-Hero,Buttercup,The Princess Bride,0,25.0,-28.7,23.0,1.91
+Adventurer-Angel-Hero,Chuny Marquez,ER,0,30.0,-28.8,22.7,1.92
+Adventurer-Angel-Hero,Finn,Star Wars: The Last Jedi,0,18.5,-29.1,21.7,1.94
+Adventurer-Angel-Hero,Ryan Evans,High School Musical,0,16.6,-23.9,24.6,1.94
+Adventurer-Angel-Hero,Mia Dolan,La La Land,0,27.4,-25.2,25.3,1.99
+Adventurer-Angel-Hero,The Amphibian Man,The Shape of Water,0,23.6,-19.3,25.3,1.99
+Adventurer,Kath,After Life,0,-0.1,1.9,12.7,1.0
+Adventurer,Jackie,Yellowjackets,0,11.9,11.1,13.0,1.02
+Adventurer,Elliot Reid,Scrubs,0,7.4,-3.4,14.0,1.1
+Adventurer,Clementine Pennyfeather,Westworld,0,-5.6,-8.7,14.2,1.12
+Adventurer,Duke Orsino,Twelfth Night,0,4.5,11.6,14.6,1.15
+Adventurer,Chandler Bing,Friends,0,0.9,-7.0,14.9,1.17
+Adventurer,Princess Elizaveta Tverskaya,Anna Karenina,0,-2.4,14.3,15.3,1.21
+Adventurer,Mark,The Room,0,-9.4,11.5,15.8,1.24
+Adventurer,Will Schuester,Glee,0,1.9,0.2,15.8,1.24
+Adventurer,Howard Wolowitz,The Big Bang Theory,1,-9.4,8.8,17.4,1.37
+Adventurer,Betty Elms,Mulholland Drive,0,2.2,-6.2,17.5,1.38
+Adventurer,Gretchen Wieners,Mean Girls,0,-14.5,8.7,18.1,1.42
+Adventurer,Kenny McCormick,South Park,0,-5.3,-7.9,18.1,1.42
+Adventurer,Destiny,Hustlers,0,12.8,-13.1,18.6,1.46
+Adventurer,Tony Lip,Green Book,0,7.9,9.2,19.4,1.53
+Adventurer,Sam Witwicky,Transformers,0,5.8,-7.0,20.0,1.58
+Adventurer,Daisy Buchanan,The Great Gatsby,0,-12.7,3.0,20.3,1.6
+Adventurer,Fangs Fogarty,Riverdale,0,-1.9,14.1,20.9,1.64
+Adventurer,Vince Masuka,Dexter,0,3.3,-0.8,21.6,1.7
+Adventurer,Mike Wazowski,"Monsters, Inc.",0,9.1,-12.1,21.8,1.72
+Adventurer,Prince Stepan Oblonsky,Anna Karenina,0,-12.0,-0.2,21.9,1.72
+Adventurer,Hobie Buchannon,Baywatch,0,-0.1,7.0,22.2,1.75
+Adventurer,Jenna Middleton,Degrassi: The Next Generation,0,-6.5,10.3,22.2,1.75
+Adventurer,Archie Andrews,Riverdale,0,11.3,-6.3,23.1,1.82
+Adventurer,Sebastian,Twelfth Night,0,1.4,-12.8,24.4,1.92
