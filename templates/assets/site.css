@@ -1043,3 +1043,13 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 /* Flip control on trait pages: same icon as the builder's flip */
 #trait-flip { display: inline-flex; align-items: center; gap: 0.4em; }
 #trait-flip .flip-icon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Trait pages: the two pole lists sit under the trait box, left pole on the
+   left and right pole on the right, on every screen width. */
+.pole-lists { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.pole-lists .listpanel { min-width: 0; }
+.pole-lists .listpanel h2 { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .pole-lists { gap: 8px; }
+  .pole-lists .listpanel { padding-left: 10px; padding-right: 10px; }
+}

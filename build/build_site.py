@@ -44,7 +44,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "084"
+BUILD_VERSION = "085"
 
 FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12
@@ -545,6 +545,8 @@ def card_layout(card):
     if card.get("outside"):
         lines.append(card["outside"])
     lines.append("</section>")
+    if card.get("under_identity"):
+        lines.append(card["under_identity"])
     lines.append(card["panel"])
     lines.append("</div>")
     people = [section for section in card["lists"] if PEOPLE_MARK in section]
@@ -749,6 +751,7 @@ def trait_page(trait_index, context, reverse=False):
     )
     note = "How this trait pair lines up with each archetype dimension. Each bar points to the archetype that goes with <b>{}</b>.".format(escape(right))
 
+    pole_lists = []
     lists = []
     ratings = sign * data["ratings"][trait_index]
     for pole_name, pole_sign in ((left, -1.0), (right, 1.0)):
@@ -761,7 +764,7 @@ def trait_page(trait_index, context, reverse=False):
                 error = 200 * data["stds"][trait_index, character] / np.sqrt(count)
                 extra = '<span class="extra adv"> ±{} · n {}</span>'.format(number(error), int(count))
             rows.append(character_row(people[character], balance, number(balance), linker, position, extra))
-        lists.append(list_section("Most {} characters".format(escape(pole_name)), rows, advanced_note="Balance from 0 to 100, with its standard error and number of ratings.", people=True))
+        pole_lists.append(list_section("Most {} characters".format(escape(pole_name)), rows, advanced_note="Balance from 0 to 100, with its standard error and number of ratings.", css_class="pole-list"))
     distances = computed["trait_distances"][trait_index]
     similar = [other for other in np.argsort(distances, kind="stable") if other != trait_index][:TOP_COUNT]
     rows = []
@@ -775,7 +778,7 @@ def trait_page(trait_index, context, reverse=False):
             first, second, other_page = other_trait["left"], other_trait["right"], other_trait["slug"]
         label = "<b>{}</b> ⇔ {}".format(escape(first), escape(second))
         rows.append(ranked_row(linker.page("traits", other_page), percentile, label, number(percentile) + "%", "", position))
-    lists.append(list_section("Most similar traits", rows, note="Written the way round that matches <b>{}</b> ⇔ {}.".format(escape(left), escape(right)), advanced_note="Similarity percentile among all trait pairs, either way round."))
+    lists.append(list_section("Most similar traits", rows, advanced_note="Similarity percentile among all trait pairs, either way round."))
 
     card = {
         "eyebrow": eyebrow,
@@ -783,6 +786,7 @@ def trait_page(trait_index, context, reverse=False):
         "title_class": " title-poles diff",
         "archetype_html": "".join(archetype),
         "advanced": advanced,
+        "under_identity": '<div class="pole-lists">' + "".join(pole_lists) + "</div>",
         "panel": profile_panel(sign * computed["trait_components"][trait_index], computed["trait_energies"][trait_index], context["dimensions"][:DIMENSIONS_SHOWN_ON_PROFILES], linker, computed["trait_limits"], "{} trait pairs".format(computed["trait_components"].shape[0]), note=note),
         "lists": lists,
     }
