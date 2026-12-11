@@ -406,3 +406,73 @@ To add a corpus (zsh), then rebuild:
 
 `--kind counts` reads files of word, tab, count; `--kind text` reads text files
 whose words are separated by white space (the spacified files).
+
+## The Mythome
+
+The third of the big three: stories, and how each moves through the
+Ousiome's space of meaning as it is read. A story's page is the ousiometric
+time series of the paper's Figure 9 made interactive: the story's path
+through the power-danger plane, its five time series (goodness, aggression,
+power, danger, structure), and a timeline to move through it. Les Misérables
+is first.
+
+The Mythome needs no data folder. Each story is reduced once, from its token
+series, to one small file that is committed, and `build/build_site.py` always
+builds the Mythome (before the Mappings, which write the main page). To build
+it alone (it then links to the other parts on the web):
+
+    python3 build/build_mythome.py --out site-mythome
+
+Reducing a story (the book's text never enters the repository):
+
+    python3 build/mythome_series.py --slug Les-Miserables \
+        --tokens ~/work/stories/2025-06ousiometric-time-series-books/data/narrativetimeseries/les_miserables_narrativetimeseries.txt \
+        --words data/ousiome/ousiometry_GPADS.txt
+
+The token series comes from `textspacify001.py` in the books project (one
+token per line; words, numbers, and punctuation all count, so a token's line
+number is its narrative time). A new story needs an entry in
+`config/mythome/stories.json` first: its title, author, the Archetypome story
+it matches (if any), and the words that open its headings.
+
+Files:
+
+    build/build_mythome.py                   the pages; MYTHOME_BUILD_VERSION
+    build/mythome_series.py                  a story's token series reduced to config/mythome/stories/<slug>.json
+    config/mythome/stories.json              the stories, their headings, and their Archetypome matches
+    config/mythome/stories/<slug>.json       one story, reduced (made by mythome_series.py)
+    templates/assets/mythome.css             additions to site.css; changes no other part's page
+    templates/assets/mythome.js              the plane, the series, the timeline, Play, and the words
+
+Addresses:
+
+    mythome/                          one card per story
+    mythome/stories/<slug>/           ?t=<token>&window=<tokens>&part=<volume-3>
+
+A story's slug is its Archetypome slug where it has one, and its page links to
+`archetypome/stories/<slug>/` for its characters.
+
+How it is put together:
+
+- Scoring follows the paper's lexical lens, with one rule for case: a token is
+  scored as written; a capitalised token is scored lowercased only at the start
+  of a sentence, and never when the story uses it as a name (its capitalised
+  form is used mid-sentence more often than its lowercase form anywhere).
+  "Jean" in Les Misérables is never denim. Words in capitals throughout
+  (headings) are not scored. The Ousiome's removed words are never scored.
+- The reduced file keeps, for each block of 100 tokens, the number of scored
+  words and the sums of their five scores. A window of any multiple of 100
+  tokens is a ratio of sums, so the page smooths at any width (2,500 to 40,000
+  tokens, in the advanced view; 10,000 by default, as in the paper). Windows
+  start at tokens 1, 101, 201, ..., as in `figtelegnomic_timeseries9017.m`.
+- Colours mark ten equal parts of the story (turbo, as in the paper), sampled
+  later in dark mode so the first part stays visible.
+- The five time series share one vertical span, each centred on its own
+  middle, as in the paper.
+- "Words pulling this stretch" ranks the words of the current window by how far
+  each pulls it from the story's average in the direction it leans: times used,
+  times the word's distance along that direction. The reduced file keeps, for
+  each 2,500 tokens, the 40 words that pull hardest there, as counts only.
+- Headings (volume, book, chapter) are found in the token series: a heading
+  word in capitals, a numeral, and a title in capitals. A heading word after
+  OF, IN, THE, SEE, or "[" is a mention, not a heading.

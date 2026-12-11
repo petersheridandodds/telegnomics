@@ -1,0 +1,168 @@
+/* The Mythome: additions to site.css.
+   A story's page is the paper's Figure 9 made interactive: the story's path
+   through the power-danger plane, its five time series, and a timeline to
+   move through it. Colours of the path mark ten equal parts of the story
+   (turbo, as in the paper), sampled a little later in dark mode so the first
+   part stays visible. Poles take their archetype colours, as in the Ousiome.
+   Nothing here changes another part's page: every rule is new, or scoped to
+   body[data-part="mythome"]. */
+:root {
+  --m-epoch-0: #493dab; --m-epoch-1: #3c7ef8; --m-epoch-2: #26bbe2; --m-epoch-3: #31e8a9; --m-epoch-4: #63fd6f;
+  --m-epoch-5: #abf546; --m-epoch-6: #ebd22e; --m-epoch-7: #ff9a21; --m-epoch-8: #f15816; --m-epoch-9: #b82008;
+  --m-gel: rgba(27, 26, 56, 0.55);
+  --m-grid: rgba(27, 26, 56, 0.08);
+  --m-axis: rgba(27, 26, 56, 0.45);
+  --m-band-a: rgba(27, 26, 56, 0.05);
+  --m-band-b: rgba(27, 26, 56, 0.11);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --m-epoch-0: #3a82f8; --m-epoch-1: #26bae3; --m-epoch-2: #2ee4b0; --m-epoch-3: #56fb7b; --m-epoch-4: #94fb51;
+    --m-epoch-5: #d4e336; --m-epoch-6: #ffb827; --m-epoch-7: #ff7f1d; --m-epoch-8: #e24412; --m-epoch-9: #ab1804;
+    --m-gel: rgba(0, 0, 0, 0.6);
+    --m-grid: rgba(237, 237, 248, 0.08);
+    --m-axis: rgba(237, 237, 248, 0.45);
+    --m-band-a: rgba(237, 237, 248, 0.04);
+    --m-band-b: rgba(237, 237, 248, 0.10);
+  }
+}
+:root[data-theme="dark"] {
+  --m-epoch-0: #3a82f8; --m-epoch-1: #26bae3; --m-epoch-2: #2ee4b0; --m-epoch-3: #56fb7b; --m-epoch-4: #94fb51;
+  --m-epoch-5: #d4e336; --m-epoch-6: #ffb827; --m-epoch-7: #ff7f1d; --m-epoch-8: #e24412; --m-epoch-9: #ab1804;
+  --m-gel: rgba(0, 0, 0, 0.6);
+  --m-grid: rgba(237, 237, 248, 0.08);
+  --m-axis: rgba(237, 237, 248, 0.45);
+  --m-band-a: rgba(237, 237, 248, 0.04);
+  --m-band-b: rgba(237, 237, 248, 0.10);
+}
+.m-epoch-0 { stroke: var(--m-epoch-0); }
+.m-epoch-1 { stroke: var(--m-epoch-1); }
+.m-epoch-2 { stroke: var(--m-epoch-2); }
+.m-epoch-3 { stroke: var(--m-epoch-3); }
+.m-epoch-4 { stroke: var(--m-epoch-4); }
+.m-epoch-5 { stroke: var(--m-epoch-5); }
+.m-epoch-6 { stroke: var(--m-epoch-6); }
+.m-epoch-7 { stroke: var(--m-epoch-7); }
+.m-epoch-8 { stroke: var(--m-epoch-8); }
+.m-epoch-9 { stroke: var(--m-epoch-9); }
+
+/* a compass diagonal's capsule: from one pole's colour (--hue) to the other's (--mate) */
+.part.m-blend {
+  background:
+    linear-gradient(to right, color-mix(in srgb, var(--hue) var(--fill), var(--surface)), color-mix(in srgb, var(--mate) var(--fill), var(--surface))) padding-box,
+    linear-gradient(to right, var(--hue), var(--mate)) border-box;
+}
+.parts.small .part { font-size: 13px; padding: 1px 8px 2px; --edge: 1.5px; --fill: 18%; }
+.textlink { color: var(--link); border-bottom: 1px solid currentColor; }
+
+/* main page: one card per story, with a small picture of its path */
+.m-cards .m-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; align-items: start; }
+.m-cards .m-card .m-thumb { grid-row: 1 / span 2; width: 96px; height: 96px; }
+.m-thumb polyline { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+
+/* story page */
+body[data-part="mythome"] .page.mythomepage { max-width: 1240px; grid-template-columns: minmax(0, 1fr); }
+body[data-part="mythome"] .page.mythomepage > * { grid-column: 1 / -1; }
+.m-cross { margin: 4px 0 0; font-size: 15px; }
+.m-figure .panelhead { align-items: center; }
+.m-controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.m-controls .sort-label { font-size: 14px; color: var(--muted); }
+.m-controls select { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 4px 6px; }
+#m-play[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+
+/* the figure: plane and five series, laid out as in the paper on a wide screen */
+.m-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "plane" "timeline" "goodness" "aggression" "power" "danger" "structure";
+}
+@media (min-width: 900px) {
+  .m-grid {
+    max-width: 1040px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto 210px auto;
+    grid-template-areas:
+      "plane plane goodness"
+      "plane plane aggression"
+      "power danger structure"
+      "timeline timeline timeline";
+  }
+}
+.m-grid figure { margin: 0; min-width: 0; }
+.m-plane-plot { position: relative; aspect-ratio: 1 / 1; width: 100%; }
+.m-plane-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.m-compass { position: absolute; pointer-events: none; white-space: nowrap; }
+.m-compass .part { font-size: 15px; padding: 2px 10px 3px; }
+
+.m-series { display: flex; flex-direction: column; min-height: 150px; }
+.m-series figcaption { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.m-symbol { font-family: var(--display); font-weight: 700; color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; font-size: 13px; }
+.m-value { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+.m-series-plot { position: relative; flex: 1; min-height: 130px; }
+.m-series-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: ew-resize; }
+.m-pole { position: absolute; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--muted); pointer-events: none; z-index: 1; white-space: nowrap; }
+.m-pole-top { top: 2px; }
+.m-pole-bottom { bottom: 42px; }
+
+/* lines */
+.m-grid-line { stroke: var(--m-grid); stroke-width: 1; }
+.m-axis-line { stroke: var(--m-axis); stroke-width: 1; }
+.m-diagonal { stroke: var(--m-axis); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.7; }
+.m-tick { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.m-path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.m-path.faded { opacity: 0.18; stroke-width: 1.2; }
+.m-path.stretch { opacity: 0.42; stroke-width: 1.3; }
+.m-path.gel { stroke: var(--m-gel); stroke-width: 3; }
+.m-path.done { stroke-width: 1.6; }
+.m-series .m-path { stroke-width: 1.3; }
+.m-series .m-path.gel { stroke-width: 2.6; }
+.m-outside { fill: var(--ground); opacity: 0.7; }
+.m-volume-line { stroke: var(--m-axis); stroke-width: 1; opacity: 0.35; }
+.m-cursor { stroke: var(--ink); stroke-width: 1.2; }
+.m-dot { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.m-dot-ring { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.35; }
+.m-ghost { fill: none; stroke: var(--link); stroke-width: 2; }
+.m-average { stroke: var(--ink); stroke-width: 1.5; }
+.m-average-label { font-size: 11px; fill: var(--muted); }
+.m-tip { position: absolute; z-index: 2; pointer-events: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 9px; font-size: 13px; line-height: 1.3; max-width: 260px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); }
+
+/* the timeline: parts of the story as bands, the ten colours under them, a slider over all */
+.m-timeline { position: relative; margin-top: 4px; }
+#m-parts { display: block; width: 100%; height: 46px; }
+.m-band.a { fill: var(--m-band-a); }
+.m-band.b { fill: var(--m-band-b); }
+.m-band.on { fill: color-mix(in srgb, var(--link) 22%, transparent); }
+.m-band-label { font-size: 12px; fill: var(--ink); }
+.m-book-tick { stroke: var(--m-axis); stroke-width: 1; opacity: 0.5; }
+.m-epoch-strip rect { stroke: none; }
+/* The slider is for the keyboard and screen readers; the pointer drags the bands under it. */
+#m-time { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 46px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; pointer-events: none; }
+#m-parts { cursor: ew-resize; touch-action: pan-y; }
+#m-time::-webkit-slider-runnable-track { height: 46px; background: transparent; }
+#m-time::-moz-range-track { height: 46px; background: transparent; }
+#m-time::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 46px; background: var(--ink); border-radius: 2px; border: 0; }
+#m-time::-moz-range-thumb { width: 4px; height: 46px; background: var(--ink); border-radius: 2px; border: 0; }
+#m-time:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.m-readout { margin-top: 8px; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 14px; min-height: 2.6em; }
+.m-readout b { color: var(--ink); font-weight: 600; }
+.m-stretch { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 12px; }
+.m-stretch .smallbutton { padding: 5px 11px; }
+.m-stretch .smallbutton[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+
+/* words pulling the stretch */
+.m-word-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.m-word-list li { display: inline-flex; align-items: baseline; gap: 4px; }
+.m-word-list .count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.m-word-list a:hover .part { text-decoration: underline; }
+.m-subhead { font-family: var(--display); font-weight: 600; font-size: 17px; margin: 16px 0 8px; }
+.m-words .note { margin-top: 12px; }
+.m-method p { max-width: 75ch; line-height: 1.5; }
+.m-method .note { margin-top: 8px; }
+
+/* phone: the timeline sits under the plane, so the path can be scrubbed in view */
+@media (max-width: 899px) {
+  .m-series-plot { min-height: 180px; }
+  .m-compass .part { font-size: 12px; padding: 1px 7px 2px; }
+  .m-band-label { font-size: 10px; }
+}

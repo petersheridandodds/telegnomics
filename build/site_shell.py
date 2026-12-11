@@ -96,10 +96,10 @@ PARTS = [
         "group": "main",
     },
     {
-        "folder": None,
+        "folder": "mythome",
         "title": "The Mythome",
         "chip": "Mythome",
-        "text": "Stories. To come.",
+        "text": "Stories. How a story moves through the space of meaning as it is read, Les Misérables first.",
         "group": "main",
     },
     {

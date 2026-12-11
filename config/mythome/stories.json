@@ -1,0 +1,23 @@
+{
+  "note": "The Mythome's stories. Each listed story with a file config/mythome/stories/<slug>.json (made by build/mythome_series.py) gets a page; one without is listed as to come. archetypome_story is the story's address in the Archetypome (archetypome/stories/<slug>/), or null. headings lists, outermost first, the words that open a heading in the book, in capitals; names gives each part of the outermost level a name, in order.",
+  "stories": [
+    {
+      "slug": "Les-Miserables",
+      "title": "Les Misérables",
+      "author": "Victor Hugo",
+      "year": 1862,
+      "edition": "English translation, from Project Gutenberg",
+      "public_domain": true,
+      "archetypome_story": "Les-Miserables",
+      "source_file": "les_miserables_narrativetimeseries.txt",
+      "headings": [
+        {"level": "volume", "word": "VOLUME", "label": "Volume"},
+        {"level": "book", "word": "BOOK", "label": "Book"},
+        {"level": "chapter", "word": "CHAPTER", "label": "Chapter"}
+      ],
+      "names": {
+        "volume": ["Fantine", "Cosette", "Marius", "Saint-Denis", "Jean Valjean"]
+      }
+    }
+  ]
+}

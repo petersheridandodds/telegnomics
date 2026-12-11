@@ -1971,6 +1971,10 @@ def main():
     if arguments.ousiome_data:
         import build_ousiome
         build_ousiome.build(arguments.ousiome_data, out, arguments.offline)
+    # The Mythome needs no data folder either (each story is reduced to a file
+    # in config/mythome/stories/ by build/mythome_series.py).
+    import build_mythome
+    build_mythome.build(out, arguments.offline)
     # The Mappings need no data folder (their numbers are in config/mappings/),
     # so they are always built. They go last and write the main page, which
     # then lists every part that is in the folder.
