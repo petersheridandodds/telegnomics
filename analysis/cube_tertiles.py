@@ -15,7 +15,7 @@ where the cube is outer, it lies in the inner half of the outer band,
 band_d < |c_d| <= 2 * band_d.
 
 Usage:
-    python3 analysis/cube_tertiles.py --cubes analysis/archetype_cubes_characters_003 --doors analysis/archetype_cube_doors_002
+    python3 analysis/cube_tertiles.py --cubes analysis/archetype_cubes_characters_004 --doors analysis/archetype_cube_doors_002
 writes <cubes>.md, <cubes>.tex, <doors>.md, <doors>.tex, and <doors>.csv.
 """
 
@@ -87,11 +87,13 @@ def main():
         cube_of.append(cube_label(signs) if any(signs) else "Centre")
 
     def depth(index):
-        """How firmly a character sits in its cube: outer dimensions push in, middle dimensions pull to zero."""
+        """How far a character goes on its cube's own outer axes, in band units.
+        Leans on the cube's middle axes are not counted. In the centre cube,
+        nearest to zero comes first."""
         signs = labels[index]
-        outer = sum(abs(scaled[index, d]) for d in range(3) if signs[d] != 0)
-        middle = sum(abs(scaled[index, d]) for d in range(3) if signs[d] == 0)
-        return outer - middle
+        if not any(signs):
+            return -float(np.sum(np.abs(scaled[index])))
+        return sum(abs(scaled[index, d]) for d in range(3) if signs[d] != 0)
 
     def at_door(index):
         signs = labels[index]
@@ -123,7 +125,7 @@ def main():
     ]
 
     lines = ["# Characters in the 27 cubes of the first three archetype dimensions (scaled tertile bands)", ""] + preamble + [
-        "Under each cube, every character from the chosen stories is listed, firmest fit first; then the firmest examples from other stories.",
+        "Under each cube, every character from the chosen stories is listed, furthest out on the cube's own axes first (nearest zero first in the centre); then the furthest-out examples from other stories.",
         "Numbers in brackets: how many of the 2,000 characters are in the cube.", ""]
     for title, cubes in ordered_cubes():
         lines += ["## " + title, ""]
