@@ -76,7 +76,18 @@ def main():
     if counts[1].get("two .") != 1:
         failures += 1
         print("FAIL punctuation missing from 2-grams")
-    print("{} of {} cases passed".format(len(CASES) + len(TABLE_CASES) + 2 - failures, len(CASES) + len(TABLE_CASES) + 2))
+    # names: titles take the capitalised words after them; a form a book
+    # capitalises mid-sentence more than it writes lowercase is a name
+    import telegnomics_names
+    book = "Frank came in. We saw Frank and Mrs. Long. He spoke frankly, and was frank. Then Frank left with Lady Catherine de Bourgh."
+    paragraphs = telegnomics_parse.parse_text(book)
+    marks = telegnomics_names.find_names(paragraphs)
+    runs = telegnomics_names.name_runs(paragraphs, marks)
+    expected_runs = {"Frank": 3, "Mrs. Long": 1, "Lady Catherine de Bourgh": 1}
+    if dict(runs) != expected_runs:
+        failures += 1
+        print("FAIL names", dict(runs), "expected", expected_runs)
+    print("{} of {} cases passed".format(len(CASES) + len(TABLE_CASES) + 3 - failures, len(CASES) + len(TABLE_CASES) + 3))
     sys.exit(1 if failures else 0)
 
 

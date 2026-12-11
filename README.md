@@ -520,3 +520,16 @@ cases are in `build/test_telegnomics_parse.py` (run it after any change).
 
     python3 build/telegnomics_parse.py --out ~/corpora/parsed/jane-austen \
         --corpus jane-austen ~/corpora/2020-08gutenberg-jane-austen/data/*.txt
+
+### Names and characters
+
+Two layers on top of the parser's record; the record itself never changes.
+
+- `build/telegnomics_names.py` finds which tokens are part of a name, one
+  book at a time: a title and the capitalised words after it (Mr. Darcy,
+  Lady Catherine de Bourgh), and any form the book capitalises in the middle
+  of a sentence more often than it writes lowercase (Frank in Emma; "frank"
+  lowercase stays a word).
+- `build/telegnomics_cast.py` says which character a name means, from a cast
+  list in `config/casts/<story>.json` (case-sensitive, longest name first),
+  and writes the replaced view: `CHAR_Elizabeth-Bennet`.
