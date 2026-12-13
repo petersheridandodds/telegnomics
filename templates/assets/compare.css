@@ -170,3 +170,10 @@ tr.dim { opacity: 0.4; }
 @media (max-width: 760px) {
   .ensemble-controls { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Swap sits between the two pickers; the other buttons are centred below it. */
+.compare-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.compare-actions a.smallbutton { text-decoration: none; }
+@media (max-width: 640px) {
+  .compare-buttons { order: 0; justify-content: center; }
+}
