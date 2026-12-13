@@ -161,8 +161,8 @@ Two spaces: **traits** (raw trait scores x, vector χ) and **archetype space**
 (essential trait scores y on the essential dimensions, vector ψ: the same
 vector rotated by the SVD, so similarity and alignment are unchanged while the
 map and list are not). In archetype space, dimensions 1 to 6 carry their archetype names, 7 to 11
-their complex semantic differentials in full, and the rest numbers only
-(`13−`, `13+`), each linking to its page. Shared and opposing are Okabe and
+their complex semantic differentials in full, and the rest just
+"Essential Dimension #13" and so on, with no direction, each linking to its page. Shared and opposing are Okabe and
 Ito's colour-blind-safe blue (#0072b2) and vermilion (#d55e00). The map shows one dot per point, as on the ousiograms;
 the MATLAB cards' two-dimensional histogram is still there (`--cells`).
 

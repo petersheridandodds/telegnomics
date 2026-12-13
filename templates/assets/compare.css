@@ -115,3 +115,6 @@
 .cmp-sub { font-size: 0.72em; }
 .cmp-inset-label { font-size: 14px; }
 .compare-controls .viewtoggle { align-self: end; }
+
+/* Essential dimensions 12 and up: a number, no name, greyed out */
+.cmp-svg text.cmp-unnamed { fill: var(--dx); }

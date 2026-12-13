@@ -81,7 +81,8 @@ def meta_file(context, build_site):
     # The essential dimensions, for the comparison in archetype space. Only
     # the first eleven carry words: the six archetype dimensions by their
     # poles' names, and 7 to 11 by their complex semantic differentials in
-    # full (words joined by slashes: or). The rest are numbers alone, since
+    # full (words joined by slashes: or). The rest are numbers alone, with
+    # no direction, since
     # words for them would mean little; each links to its own page.
     dimensions = []
     for dimension in context["dimensions"]:
@@ -89,9 +90,11 @@ def meta_file(context, build_site):
         code = "{:03d}".format(index)
         if index <= NAMED_DIMENSIONS:
             sides = [dimension[side].get("name") or "/".join(dimension[side]["words"]) for side in ("negative", "positive")]
+            dimensions.append([sides[0], sides[1], code, code])
         else:
-            sides = ["{}−".format(index), "{}+".format(index)]
-        dimensions.append([sides[0], sides[1], code, code])
+            # one name, no direction: the fifth entry says so
+            name = "Essential Dimension #{}".format(index)
+            dimensions.append([name, name, code, code, 1])
     default = []
     for name, story in (DEFAULT_PAIR[:2], DEFAULT_PAIR[2:]):
         matches = [person["slug"] for person in context["people"] if person["name"] == name and person["story"] == story]
@@ -178,7 +181,7 @@ def compare_page(context):
         "Alignment is the cosine of the angle between them. "
         "In archetype space, the same two characters are written on the essential dimensions instead of the trait pairs: the six archetype dimensions first, then the rest. "
         "Similarity and alignment do not change; the map and the list do. "
-        "Dimensions 1 to 6 are named by their archetypes and 7 to 11 by their complex semantic differentials; the rest are given by number (− and + for their two ends), and each links to its own page. "
+        "Dimensions 1 to 6 are named by their archetypes and 7 to 11 by their complex semantic differentials; the rest are given by number alone, and each links to its own page. "
         'Shared and opposing are shown in blue and vermilion, a pair chosen by Masataka Okabe and Kei Ito to stay distinct for people with <a href="https://en.wikipedia.org/wiki/Color_blindness">colour blindness</a> '
         '(<a href="https://jfly.uni-koeln.de/color/">Okabe and Ito, Color Universal Design</a>); place on the map and side of the list tell them apart as well.</p>'.format(traits=computed["trait_count"], characters=computed["character_count"])
     )

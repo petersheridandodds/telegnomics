@@ -243,10 +243,12 @@
   // positive) pole as the positive end, orientation 1 the other.
   function poles(meta, space, index, orientation) {
     var pair = meta[space.poles][index];
+    // a type with one name and no direction (essential dimensions 12 and up)
+    var single = pair[4] === 1;
     if (orientation === 0) {
-      return { negative: pair[0], positive: pair[1], slug: pair[2] };
+      return { negative: pair[0], positive: pair[1], slug: pair[2], single: single };
     }
-    return { negative: pair[1], positive: pair[0], slug: pair[3] };
+    return { negative: pair[1], positive: pair[0], slug: pair[3], single: single };
   }
 
   // ------------------------------------------------------------------
@@ -601,10 +603,12 @@
       var barX = outward ? 0 : -barLength;
       bars.push('<rect class="cmp-bar ' + kind + '" data-t="' + point.index + '" transform="' + transform + '" x="' + round(barX) + '" y="-8.5" width="' + round(barLength) + '" height="17"/>');
       leaders.push('<line class="cmp-leader" x1="' + round(point.x) + '" y1="' + round(point.y) + '" x2="' + round(label.anchor.x) + '" y2="' + round(label.anchor.y) + '"/>');
-      var wording = outward
+      var wording = named.single
+        ? escapeText(named.positive)
+        : outward
         ? " " + escapeText(named.negative) + '⇒<tspan class="cmp-strong">' + escapeText(named.positive) + "</tspan>"
         : '<tspan class="cmp-strong">' + escapeText(named.positive) + "</tspan>⇐" + escapeText(named.negative) + " ";
-      var text = '<text class="cmp-label" transform="' + transform + '" x="' + (outward ? 3 : -3) + '" y="4.5" text-anchor="' + (outward ? "start" : "end") + '">' + wording + "</text>";
+      var text = '<text class="cmp-label' + (named.single ? " cmp-unnamed" : "") + '" transform="' + transform + '" x="' + (outward ? 3 : -3) + '" y="4.5" text-anchor="' + (outward ? "start" : "end") + '">' + wording + "</text>";
       var address = options.link ? options.link(space.linkKind, named.slug) : "";
       if (address) {
         text = '<a href="' + escapeText(address) + '">' + text + "</a>";
@@ -702,12 +706,14 @@
         // written towards the end both characters share
         named = poles(meta, space, item, result.a[item] >= 0 ? 0 : 1);
         row = '<rect class="cmp-bar shared" x="' + centre + '" y="' + y + '" width="' + round(width) + '" height="' + (LIST.rowHeight - 4) + '"/>';
-        row += '<text class="cmp-row-text" text-anchor="end" x="' + (LIST.width - 8) + '" y="' + (y + 17) + '">' + escapeText(named.negative) + '⇒<tspan class="cmp-strong">' + escapeText(named.positive) + "</tspan>—" + (position + 1) + "</text>";
+        var sharedWords = named.single ? escapeText(named.positive) : escapeText(named.negative) + '⇒<tspan class="cmp-strong">' + escapeText(named.positive) + "</tspan>";
+        row += '<text class="cmp-row-text' + (named.single ? " cmp-unnamed" : "") + '" text-anchor="end" x="' + (LIST.width - 8) + '" y="' + (y + 17) + '">' + sharedWords + "—" + (position + 1) + "</text>";
       } else {
         // character 1's end on the left, character 2's on the right
         named = poles(meta, space, item, result.a[item] >= 0 ? 1 : 0);
         row = '<rect class="cmp-bar opposing" x="' + round(centre - width) + '" y="' + y + '" width="' + round(width) + '" height="' + (LIST.rowHeight - 4) + '"/>';
-        row += '<text class="cmp-row-text" text-anchor="start" x="8" y="' + (y + 17) + '">' + (position + 1) + "—" + escapeText(named.negative) + " ⇔ " + escapeText(named.positive) + "</text>";
+        var opposingWords = named.single ? escapeText(named.positive) : escapeText(named.negative) + " ⇔ " + escapeText(named.positive);
+        row += '<text class="cmp-row-text' + (named.single ? " cmp-unnamed" : "") + '" text-anchor="start" x="8" y="' + (y + 17) + '">' + (position + 1) + "—" + opposingWords + "</text>";
       }
       row = '<rect class="cmp-row-hit" x="0" y="' + (y - 2) + '" width="' + LIST.width + '" height="' + LIST.rowHeight + '"/>' + row;
       var address = options.link ? options.link(space.linkKind, named.slug) : "";
@@ -760,6 +766,7 @@
     ".cmp-fit-word { fill: #e0232e; font-weight: 700; }",
     ".cmp-leader { stroke: #8c8aa6; stroke-width: 0.6; }",
     ".cmp-label { font-size: 13px; }",
+    "text.cmp-unnamed { fill: #9a98b4; }",
     ".cmp-strong { font-weight: 700; }",
     ".cmp-bar.shared { fill: #0072b2; fill-opacity: 0.22; }",
     ".cmp-bar.opposing { fill: #d55e00; fill-opacity: 0.26; }",
