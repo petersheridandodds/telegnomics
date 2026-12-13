@@ -46,7 +46,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "091"
+BUILD_VERSION = "092"
 
 FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12

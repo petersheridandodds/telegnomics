@@ -28,6 +28,7 @@ import numpy as np
 SCORE_SCALE = 1000
 HISTOGRAM_BINS = 100
 QUANTILE_COUNT = 1001
+NAMED_DIMENSIONS = 11
 DEFAULT_PAIR = ("Buffy Summers", "Buffy the Vampire Slayer", "Bella Swan", "Twilight")
 
 
@@ -77,16 +78,19 @@ def meta_file(context, build_site):
             "r": round(float(computed["archetype_ratio"][index]), 1),
         })
     traits = [[trait["left"], trait["right"], trait["slug"], trait["reverse_slug"]] for trait in context["trait_people"]]
-    # The essential dimensions, for the comparison in archetype space: named
-    # poles for the six archetype dimensions, two descriptor words a side for
-    # the rest (joined by slashes: or).
+    # The essential dimensions, for the comparison in archetype space. Only
+    # the first eleven carry words: the six archetype dimensions by their
+    # poles' names, and 7 to 11 by their complex semantic differentials in
+    # full (words joined by slashes: or). The rest are numbers alone, since
+    # words for them would mean little; each links to its own page.
     dimensions = []
     for dimension in context["dimensions"]:
-        sides = []
-        for side in ("negative", "positive"):
-            name = dimension[side].get("name") or "/".join(dimension[side]["words"][:2])
-            sides.append(name)
-        code = "{:03d}".format(int(dimension["index"]))
+        index = int(dimension["index"])
+        code = "{:03d}".format(index)
+        if index <= NAMED_DIMENSIONS:
+            sides = [dimension[side].get("name") or "/".join(dimension[side]["words"]) for side in ("negative", "positive")]
+        else:
+            sides = ["{}−".format(index), "{}+".format(index)]
         dimensions.append([sides[0], sides[1], code, code])
     default = []
     for name, story in (DEFAULT_PAIR[:2], DEFAULT_PAIR[2:]):
@@ -168,12 +172,15 @@ def compare_page(context):
     )
     lines.append(
         '<p class="sub compare-note">Each dot on the map is a trait pair, placed by the two characters’ scores on it (from −0.5 to 0.5), with every pair shown both ways round. '
-        "Green dots are pairs the two characters share; orange dots are pairs they split on. "
+        "Blue dots are pairs the two characters share; vermilion dots are pairs they split on. "
         "Pairs near the top describe both characters; pairs to the left and right describe one and not the other. "
         "Similarity is the inner product of the two characters’ scores over all {traits} trait pairs, scaled so that the most similar two of the {characters:,} characters score 100. "
         "Alignment is the cosine of the angle between them. "
         "In archetype space, the same two characters are written on the essential dimensions instead of the trait pairs: the six archetype dimensions first, then the rest. "
-        "Similarity and alignment do not change; the map and the list do.</p>".format(traits=computed["trait_count"], characters=computed["character_count"])
+        "Similarity and alignment do not change; the map and the list do. "
+        "Dimensions 1 to 6 are named by their archetypes and 7 to 11 by their complex semantic differentials; the rest are given by number (− and + for their two ends), and each links to its own page. "
+        'Shared and opposing are shown in blue and vermilion, a pair chosen by Masataka Okabe and Kei Ito to stay distinct for people with <a href="https://en.wikipedia.org/wiki/Color_blindness">colour blindness</a> '
+        '(<a href="https://jfly.uni-koeln.de/color/">Okabe and Ito, Color Universal Design</a>); place on the map and side of the list tell them apart as well.</p>'.format(traits=computed["trait_count"], characters=computed["character_count"])
     )
     page_data = {
         "prefix": linker.prefix + "archetypome/",

@@ -3,22 +3,25 @@
    the site's colours, in the light and dark themes. */
 :root {
   --cmp-cell: #2f6fb5;
-  --cmp-shared: #58b47c;
-  --cmp-opposing: #f08a3c;
+  /* Okabe and Ito's colour-blind-safe blue and vermilion */
+  --cmp-shared: #0072b2;
+  --cmp-opposing: #d55e00;
   --cmp-fit: #e0232e;
   --cmp-mark: #b80148;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --cmp-cell: #6fb1f5;
-    --cmp-shared: #58b47c;
-    --cmp-opposing: #f08a3c;
+    --cmp-shared: #56b4e9;
+    --cmp-opposing: #e36c17;
     --cmp-fit: #ff6b73;
     --cmp-mark: #ff7fb0;
   }
 }
 :root[data-theme="dark"] {
   --cmp-cell: #6fb1f5;
+  --cmp-shared: #56b4e9;
+  --cmp-opposing: #e36c17;
   --cmp-fit: #ff6b73;
   --cmp-mark: #ff7fb0;
 }
@@ -55,8 +58,8 @@
 .cmp-leader { stroke: var(--dx); stroke-width: 0.6; }
 .cmp-label { font-size: 13px; }
 .cmp-strong { font-weight: 700; }
-.cmp-bar.shared { fill: var(--cmp-shared); fill-opacity: 0.32; }
-.cmp-bar.opposing { fill: var(--cmp-opposing); fill-opacity: 0.36; }
+.cmp-bar.shared { fill: var(--cmp-shared); fill-opacity: 0.22; }
+.cmp-bar.opposing { fill: var(--cmp-opposing); fill-opacity: 0.26; }
 .cmp-bar.total { fill-opacity: 0.6; }
 .cmp-bar.hot { fill-opacity: 0.8; }
 .cmp-svg .cmp-corner { font-size: 17px; fill: var(--muted); }

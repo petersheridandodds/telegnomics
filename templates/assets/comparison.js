@@ -586,11 +586,6 @@
 
     // Names around the edge.
     var labels = edgeLabels(points, frame);
-    // What the words for the corners and edges must clear: the dots, the
-    // names around the edge (their length estimated from their letters),
-    // and, in the advanced view, the offset axes.
-    var obstacles = points.slice();
-    var showsAdvanced = options.view !== "basic";
     var bars = [];
     var leaders = [];
     var texts = [];
@@ -615,14 +610,6 @@
         text = '<a href="' + escapeText(address) + '">' + text + "</a>";
       }
       texts.push('<g class="cmp-edge" data-t="' + point.index + '">' + text + "</g>");
-      var reachOut = Math.max(barLength, 7.2 * (named.negative.length + named.positive.length + 2) + 6);
-      var normalAngle = (label.angle * Math.PI) / 180;
-      for (var piece = 1; piece <= 4; piece++) {
-        obstacles.push({
-          x: label.anchor.x + ((reachOut * piece) / 4) * Math.cos(normalAngle),
-          y: label.anchor.y + ((reachOut * piece) / 4) * Math.sin(normalAngle),
-        });
-      }
     }
     parts.push('<g class="cmp-bars">' + bars.join("") + "</g>");
     parts.push('<g class="cmp-leaders">' + leaders.join("") + "</g>");
@@ -641,51 +628,29 @@
     // Words for the four corners and the four edges, arrows above or below.
     var nameA = escapeText(names.a);
     var nameB = escapeText(names.b);
-    // Each sits just beyond whatever lies out in its direction (within
-    // 25 degrees either side), no nearer than the frame and no further
-    // than its place on the full map.
-    var halfDiagonal = MAP.halfDiagonal;
-    var edgeDistance = halfDiagonal * SQRT_HALF;
-    var axisReach = edgeDistance + MAP.axisGap + 64;
-    if (showsAdvanced) {
-      [-1, 1].forEach(function (sideSign) {
-        obstacles.push({ x: MAP.centreX + sideSign * axisReach * SQRT_HALF, y: MAP.centreY + axisReach * SQRT_HALF });
-      });
-    }
-    function placed(angleDegrees, nearest, furthest, clearance) {
+    // Each in a fixed place, the same for every pair.
+    function placed(angleDegrees, distanceOut) {
       var angle = (angleDegrees * Math.PI) / 180;
-      var directionX = Math.cos(angle);
-      var directionY = Math.sin(angle);
-      var reach = 0;
-      for (var which = 0; which < obstacles.length; which++) {
-        var offsetX = obstacles[which].x - MAP.centreX;
-        var offsetY = obstacles[which].y - MAP.centreY;
-        var distance = Math.hypot(offsetX, offsetY);
-        if (distance === 0) {
-          continue;
-        }
-        if ((offsetX * directionX + offsetY * directionY) / distance >= Math.cos((25 * Math.PI) / 180)) {
-          reach = Math.max(reach, offsetX * directionX + offsetY * directionY);
-        }
-      }
-      var distanceOut = Math.min(furthest, Math.max(nearest, reach + clearance));
-      return { x: MAP.centreX + distanceOut * directionX, y: MAP.centreY + distanceOut * directionY };
+      return { x: MAP.centreX + distanceOut * Math.cos(angle), y: MAP.centreY + distanceOut * Math.sin(angle) };
     }
-    var at = placed(-90, halfDiagonal + 40, MAP.centreY - 44, 40);
+    var cardinal = 452;
+    var upperDiagonal = 440;
+    var lowerDiagonal = 470;
+    var at = placed(-90, MAP.centreY - 44);
     parts.push(stacked(at.x, at.y, ["↑", "like", "both"], 0));
-    at = placed(90, halfDiagonal + 40, 452, 40);
+    at = placed(90, cardinal);
     parts.push(stacked(at.x, at.y, ["unlike", "both", "↓"], 0));
-    at = placed(180, halfDiagonal + 40, MAP.centreX - 52, 40);
+    at = placed(180, MAP.centreX - 52);
     parts.push(stacked(at.x, at.y, ["↑", "like " + nameA, "but unlike " + nameB], -90));
-    at = placed(0, halfDiagonal + 40, MAP.centreX - 52, 40);
+    at = placed(0, MAP.centreX - 52);
     parts.push(stacked(at.x, at.y, ["unlike " + nameA, "but like " + nameB, "↓"], -90));
-    at = placed(-135, edgeDistance + 40, 470, 40);
+    at = placed(-135, upperDiagonal);
     parts.push(stacked(at.x, at.y, ["↑", "like", nameA], -45));
-    at = placed(-45, edgeDistance + 40, 470, 40);
+    at = placed(-45, upperDiagonal);
     parts.push(stacked(at.x, at.y, ["↑", "like", nameB], 45));
-    at = placed(135, edgeDistance + 40, 500, 40);
+    at = placed(135, lowerDiagonal);
     parts.push(stacked(at.x, at.y, ["unlike", nameB, "↓"], 45));
-    at = placed(45, edgeDistance + 40, 500, 40);
+    at = placed(45, lowerDiagonal);
     parts.push(stacked(at.x, at.y, ["unlike", nameA, "↓"], -45));
 
     // Key to the cells.
@@ -780,8 +745,8 @@
     "text { font-family: 'Schibsted Grotesk', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif; fill: #1b1a38; }",
     ".cmp-cell { fill: #2f6fb5; stroke: #8c8aa6; stroke-width: 0.25; }",
     ".cmp-dot { fill-opacity: 0.6; stroke: #ffffff; stroke-width: 0.4; }",
-    ".cmp-dot.shared { fill: #2f8f57; }",
-    ".cmp-dot.opposing { fill: #d9661a; }",
+    ".cmp-dot.shared { fill: #0072b2; }",
+    ".cmp-dot.opposing { fill: #d55e00; }",
     ".cmp-contour { fill: none; stroke: #1b1a38; stroke-width: 0.6; stroke-dasharray: 1 3; opacity: 0.55; }",
     ".cmp-frame { fill: none; stroke: #8c8aa6; stroke-width: 1; }",
     ".cmp-zero { fill: none; stroke: #3b3a55; stroke-width: 1.5; }",
@@ -796,9 +761,9 @@
     ".cmp-leader { stroke: #8c8aa6; stroke-width: 0.6; }",
     ".cmp-label { font-size: 13px; }",
     ".cmp-strong { font-weight: 700; }",
-    ".cmp-bar.shared { fill: #9fd3b0; fill-opacity: 0.5; }",
-    ".cmp-bar.opposing { fill: #f7a35c; fill-opacity: 0.45; }",
-    ".cmp-bar.total { fill-opacity: 0.8; }",
+    ".cmp-bar.shared { fill: #0072b2; fill-opacity: 0.22; }",
+    ".cmp-bar.opposing { fill: #d55e00; fill-opacity: 0.26; }",
+    ".cmp-bar.total { fill-opacity: 0.7; }",
     ".cmp-marker { display: none; }",
     ".cmp-corner { font-size: 17px; fill: #5b5978; }",
     ".cmp-small { font-size: 12px; fill: #5b5978; }",
