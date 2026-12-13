@@ -77,6 +77,17 @@ def meta_file(context, build_site):
             "r": round(float(computed["archetype_ratio"][index]), 1),
         })
     traits = [[trait["left"], trait["right"], trait["slug"], trait["reverse_slug"]] for trait in context["trait_people"]]
+    # The essential dimensions, for the comparison in archetype space: named
+    # poles for the six archetype dimensions, two descriptor words a side for
+    # the rest (joined by slashes: or).
+    dimensions = []
+    for dimension in context["dimensions"]:
+        sides = []
+        for side in ("negative", "positive"):
+            name = dimension[side].get("name") or "/".join(dimension[side]["words"][:2])
+            sides.append(name)
+        code = "{:03d}".format(int(dimension["index"]))
+        dimensions.append([sides[0], sides[1], code, code])
     default = []
     for name, story in (DEFAULT_PAIR[:2], DEFAULT_PAIR[2:]):
         matches = [person["slug"] for person in context["people"] if person["name"] == name and person["story"] == story]
@@ -87,6 +98,7 @@ def meta_file(context, build_site):
     payload = {
         "scoreScale": SCORE_SCALE,
         "traits": traits,
+        "dimensions": dimensions,
         "characters": characters,
         "default": default,
         "counts": {"characters": int(computed["character_count"]), "traits": int(computed["trait_count"]), "stories": int(context["story_count"])},
@@ -96,12 +108,18 @@ def meta_file(context, build_site):
 
 
 def character_files(context):
-    """(slug, text) for each character: their trait scores times 1000."""
+    """(slug, text) for each character: their raw trait scores and their
+    essential trait scores (the same vector on the essential dimensions),
+    both times 1000. The rotation keeps inner products, so similarity is the
+    same in both spaces; only the list of contributions differs."""
     ratings = context["data"]["ratings"]
+    essential = context["computed"]["basis"].T @ ratings
     scaled = np.round(ratings * SCORE_SCALE).astype(int)
+    scaled_essential = np.round(essential * SCORE_SCALE).astype(int)
     for index, person in enumerate(context["people"]):
         values = ",".join(str(int(value)) for value in scaled[:, index])
-        yield person["slug"], "compareLoaded(" + json.dumps(person["slug"]) + ",[" + values + "]);\n"
+        essential_values = ",".join(str(int(value)) for value in scaled_essential[:, index])
+        yield person["slug"], "compareLoaded(" + json.dumps(person["slug"]) + ",[" + values + "],[" + essential_values + "]);\n"
 
 
 def write_data(context, out, build_site, write_text):
@@ -129,6 +147,10 @@ def compare_page(context):
         '<div class="explore-search"><input type="search" id="compare-search-a" placeholder="Find a character" autocomplete="off">'
         '<ul class="explore-results" id="compare-results-a" role="listbox" hidden></ul></div></div>'
         '<div class="compare-buttons">'
+        '<div class="viewtoggle" id="compare-space" role="group" aria-label="Space">'
+        '<button type="button" data-space="traits" aria-pressed="true">Traits</button>'
+        '<button type="button" data-space="archetypes" aria-pressed="false">Archetype space</button>'
+        '</div>'
         '<button type="button" class="smallbutton" id="compare-swap" title="Swap the two characters">⇄ Swap</button>'
         '<button type="button" class="smallbutton" id="compare-random" title="Two characters at random">Random pair</button>'
         '</div>'
@@ -148,7 +170,9 @@ def compare_page(context):
         '<p class="sub compare-note">Each small square of the map counts trait pairs by the two characters’ scores, from −0.5 to 0.5, with every pair shown both ways round. '
         "Pairs near the top describe both characters; pairs to the left and right describe one and not the other. "
         "Similarity is the inner product of the two characters’ scores over all {traits} trait pairs, scaled so that the most similar two of the {characters:,} characters score 100. "
-        "Alignment is the cosine of the angle between them.</p>".format(traits=computed["trait_count"], characters=computed["character_count"])
+        "Alignment is the cosine of the angle between them. "
+        "In archetype space, the same two characters are written on the essential dimensions instead of the trait pairs: the six archetype dimensions first, then the rest. "
+        "Similarity and alignment do not change; the map and the list do.</p>".format(traits=computed["trait_count"], characters=computed["character_count"])
     )
     page_data = {
         "prefix": linker.prefix + "archetypome/",

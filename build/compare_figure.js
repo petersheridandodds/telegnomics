@@ -24,6 +24,13 @@
 //   --chrome PATH         the Chrome or Chromium program to make PDFs with
 //   --base-url ADDRESS    where the figure's links go (default: the
 //                         Archetypome on compstorylab.org); "none" for no links
+//   --space NAME          traits, archetypes, or both (default: both, as
+//                         the MATLAB wrapper made; archetype-space figures
+//                         are named comparison-archetypes-...)
+//   --view NAME           advanced (default: symbols, offset axes with each
+//                         character's scores, RMA fit) or basic
+//   --cells               a two-dimensional histogram instead of dots
+//   --no-rma              leave out the reduced major axis fit
 //   --background COLOUR   page colour behind the figure (default: none)
 //   --list                with one or two search terms, list matching characters
 
@@ -48,6 +55,10 @@ function parseArguments(argumentList) {
     baseUrl: "https://compstorylab.org/telegnomics/archetypome/",
     background: null,
     list: false,
+    space: "both",
+    view: "advanced",
+    cells: false,
+    rma: true,
     names: [],
   };
   for (let position = 0; position < argumentList.length; position++) {
@@ -66,6 +77,14 @@ function parseArguments(argumentList) {
       options.baseUrl = argumentList[++position];
     } else if (argument === "--background") {
       options.background = argumentList[++position];
+    } else if (argument === "--space") {
+      options.space = argumentList[++position];
+    } else if (argument === "--view") {
+      options.view = argumentList[++position];
+    } else if (argument === "--cells") {
+      options.cells = true;
+    } else if (argument === "--no-rma") {
+      options.rma = false;
     } else if (argument === "--list") {
       options.list = true;
     } else if (argument === "--help" || argument === "-h") {
@@ -102,12 +121,12 @@ function loadScores(site, slug) {
   const file = path.join(site, "archetypome", "compare", "data", slug + ".js");
   let scores = null;
   const sandbox = {
-    compareLoaded: function (loadedSlug, values) {
-      scores = values;
+    compareLoaded: function (loadedSlug, values, essentialValues) {
+      scores = { traits: Array.from(values), archetypes: Array.from(essentialValues || []) };
     },
   };
   vm.runInNewContext(fs.readFileSync(file, "utf8"), sandbox);
-  return Array.from(scores);
+  return scores;
 }
 
 // Characters whose name contains one term and whose story contains the other.
@@ -247,14 +266,15 @@ function main() {
     }
   }
 
-  const drawOptions = {};
+  const drawOptions = { view: options.view, marks: options.cells ? "cells" : "dots", rma: options.rma };
+  const spaces = options.space === "both" ? ["traits", "archetypes"] : [options.space === "archetypes" ? "archetypes" : "traits"];
   if (options.background) {
     drawOptions.background = options.background;
   }
   if (options.baseUrl && options.baseUrl !== "none") {
     const base = options.baseUrl.replace(/\/?$/, "/");
-    drawOptions.link = function (slug) {
-      return base + "traits/" + slug + "/";
+    drawOptions.link = function (kind, slug) {
+      return base + kind + "/" + slug + "/";
     };
     drawOptions.characterLink = function (slug) {
       return base + "characters/" + slug + "/";
@@ -285,21 +305,24 @@ function main() {
     }
     const scoresA = loadScores(options.site, characterA.k);
     const scoresB = loadScores(options.site, characterB.k);
-    const svgText = Comparison.figure(meta, characterA, characterB, scoresA, scoresB, drawOptions);
-    const stem = "comparison-" + characterA.k + "-vs-" + characterB.k + "-" + suffix;
-    const svgFile = path.join(options.out, stem + ".svg");
-    fs.writeFileSync(svgFile, svgText + "\n");
-    let report = path.relative(process.cwd(), svgFile);
-    if (chrome) {
-      const pdfFile = path.join(options.out, stem + ".pdf");
-      if (writePdf(chrome, svgText, pdfFile)) {
-        report += " and .pdf";
-      } else {
-        report += " (the PDF failed)";
+    for (const space of spaces) {
+      const spaceOptions = Object.assign({}, drawOptions, { space: space });
+      const svgText = Comparison.figure(meta, characterA, characterB, scoresA[space], scoresB[space], spaceOptions);
+      const stem = "comparison-" + (space === "archetypes" ? "archetypes-" : "") + characterA.k + "-vs-" + characterB.k + "-" + suffix;
+      const svgFile = path.join(options.out, stem + ".svg");
+      fs.writeFileSync(svgFile, svgText + "\n");
+      let report = path.relative(process.cwd(), svgFile);
+      if (chrome) {
+        const pdfFile = path.join(options.out, stem + ".pdf");
+        if (writePdf(chrome, svgText, pdfFile)) {
+          report += " and .pdf";
+        } else {
+          report += " (the PDF failed)";
+        }
       }
+      const result = Comparison.compute(meta, scoresA[space], scoresB[space], space);
+      console.log(characterA.n + " vs " + characterB.n + " (" + space + "): similarity " + result.similarity.toFixed(2) + ", alignment " + result.alignment.toFixed(2) + " -> " + report);
     }
-    const result = Comparison.compute(meta, scoresA, scoresB);
-    console.log(characterA.n + " vs " + characterB.n + ": similarity " + result.similarity.toFixed(2) + ", alignment " + result.alignment.toFixed(2) + " -> " + report);
     made += 1;
   }
   console.log(made + " figure" + (made === 1 ? "" : "s") + " written to " + path.relative(process.cwd(), options.out) + (failed ? "; " + failed + " pair" + (failed === 1 ? "" : "s") + " skipped" : ""));

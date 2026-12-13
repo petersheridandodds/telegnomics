@@ -100,3 +100,16 @@
   .compare-archetype .part:first-child { padding-left: 10px; }
   .compare-archetype .part:last-child { padding-right: 10px; }
 }
+
+/* Dots, offset axes, symbols */
+.cmp-dot { fill-opacity: 0.6; stroke: var(--surface); stroke-width: 0.4; }
+.cmp-dot.shared { fill: var(--cmp-shared); }
+.cmp-dot.opposing { fill: var(--cmp-opposing); }
+.cmp-axis { fill: none; stroke: var(--muted); stroke-width: 1; }
+.cmp-connector { fill: none; stroke: var(--dx); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.cmp-svg .cmp-tick { font-size: 11px; fill: var(--muted); }
+.cmp-svg .cmp-axis-title { font-size: 15px; fill: var(--muted); }
+.cmp-svg .cmp-math { font-style: italic; font-family: var(--display); }
+.cmp-sub { font-size: 0.72em; }
+.cmp-inset-label { font-size: 14px; }
+.compare-controls .viewtoggle { align-self: end; }

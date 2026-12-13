@@ -157,8 +157,18 @@ list layout of the comparison cards (`figousiometer7373_character_comparison110.
   **Alignment** is the cosine. Two small distributions show where the pair
   sits among all pairs of characters.
 
-The pair is in the address (`?a=<character>&b=<character>`); character pages
-link to it with themselves as character 1.
+Two spaces: **traits** (raw trait scores x, vector χ) and **archetype space**
+(essential trait scores y on the essential dimensions, vector ψ: the same
+vector rotated by the SVD, so similarity and alignment are unchanged while the
+map and list are not). The map shows one dot per point, as on the ousiograms;
+the MATLAB cards' two-dimensional histogram is still there (`--cells`).
+
+Basic view: plain words (Similarity, Cosine). Advanced view: the symbols
+(⟨χ₁, χ₂⟩, cos θ), the offset axes with each character's scores (x₁, x₂),
+the inset axis labels, and the reduced major axis fit.
+
+The pair and space are in the address (`?a=<character>&b=<character>&space=archetypes`);
+character pages link to it with themselves as character 1.
 
 Files:
 
@@ -179,6 +189,9 @@ copy of the site:
     node build/compare_figure.js "buffy" "buffy" "bella swan" "twilight"
     node build/compare_figure.js --pairs config/comparison_examples.txt --pdf
 
+By default it makes both spaces, as the MATLAB wrapper did (archetype-space
+figures are named `comparison-archetypes-...`), in the advanced view; see
+`--space`, `--view`, `--cells`, and `--no-rma`.
 Characters are named as in the MATLAB wrapper: part of the name and part of
 the story, any case. `--pdf` also prints each figure to a one-page PDF the
 size of the figure, with Chrome or Chromium (`--chrome PATH` if it is not

@@ -17,7 +17,9 @@
     bySlug[character.k] = index;
   });
   var chosen = { a: null, b: null };
+  var space = "traits";
   var scores = {};
+  var essential = {};
   var waiting = {};
   var escapeText = Comparison.escapeText;
 
@@ -42,8 +44,9 @@
 
   // Scores arrive as small scripts that call compareLoaded, so that the
   // copy of the site opened from disk can load them too.
-  window.compareLoaded = function (slug, values) {
+  window.compareLoaded = function (slug, values, essentialValues) {
     scores[slug] = values;
+    essential[slug] = essentialValues;
     var callbacks = waiting[slug] || [];
     delete waiting[slug];
     callbacks.forEach(function (callback) {
@@ -67,10 +70,10 @@
     document.head.appendChild(script);
   }
 
-  function headSide(character, number, side) {
+  function headSide(character, side) {
     return (
       '<div class="compare-side ' + side + '">' +
-      '<h2 class="compare-name"><a href="' + escapeText(address("characters", character.k)) + '">' + number + ". " + escapeText(character.n) + "</a></h2>" +
+      '<h2 class="compare-name"><a href="' + escapeText(address("characters", character.k)) + '">' + escapeText(character.n) + "</a></h2>" +
       '<a class="story" href="' + escapeText(address("stories", character.ss)) + '">' + escapeText(character.s) + "</a>" +
       '<div class="compare-archetype">' + capsule(character) + "</div>" +
       '<div class="ratio-line">Archetype ratio <b>' + character.r.toFixed(1) + "</b></div>" +
@@ -114,19 +117,21 @@
     }
     var characterA = meta.characters[chosen.a];
     var characterB = meta.characters[chosen.b];
-    var valuesA = scores[characterA.k];
-    var valuesB = scores[characterB.k];
+    var source = space === "archetypes" ? essential : scores;
+    var valuesA = source[characterA.k];
+    var valuesB = source[characterB.k];
     if (!valuesA || !valuesB) {
       return;
     }
-    var result = Comparison.compute(meta, valuesA, valuesB);
+    var result = Comparison.compute(meta, valuesA, valuesB, space);
     var names = { a: characterA.n, b: characterB.n };
     var options = {
-      link: function (slug) {
-        return address("traits", slug);
+      view: "both",
+      link: function (kind, slug) {
+        return address(kind, slug);
       },
     };
-    head.innerHTML = headSide(characterA, 1, "left") + '<div class="compare-versus" aria-hidden="true">⇔</div>' + headSide(characterB, 2, "right");
+    head.innerHTML = headSide(characterA, "left") + '<div class="compare-versus" aria-hidden="true">⇔</div>' + headSide(characterB, "right");
     var map = Comparison.mapSize;
     var list = Comparison.listSize;
     mapHolder.innerHTML = '<svg class="cmp-svg" viewBox="0 0 ' + map.width + " " + map.height + '" role="img" aria-label="Map of trait scores for ' + escapeText(names.a) + " and " + escapeText(names.b) + '">' + Comparison.mapInner(meta, result, names, options) + "</svg>";
@@ -139,6 +144,11 @@
       var current = new URL(window.location.href);
       current.searchParams.set("a", meta.characters[chosen.a].k);
       current.searchParams.set("b", meta.characters[chosen.b].k);
+      if (space === "archetypes") {
+        current.searchParams.set("space", "archetypes");
+      } else {
+        current.searchParams.delete("space");
+      }
       window.history.replaceState(null, "", current.toString());
     } catch (error) {
       // the address cannot always be rewritten; the page still works
@@ -247,6 +257,24 @@
     choose("b", first);
   });
 
+  // Traits or archetype space.
+  var spaceButtons = Array.prototype.slice.call(document.querySelectorAll("#compare-space button"));
+  function setSpace(name) {
+    space = name === "archetypes" ? "archetypes" : "traits";
+    spaceButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-space") === space ? "true" : "false");
+    });
+  }
+  spaceButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      setSpace(button.getAttribute("data-space"));
+      if (chosen.a !== null && chosen.b !== null) {
+        setAddress();
+      }
+      draw();
+    });
+  });
+
   function randomIndex() {
     return Math.floor(Math.random() * meta.characters.length);
   }
@@ -269,6 +297,7 @@
     var parameters = new URL(window.location.href).searchParams;
     startA = parameters.get("a");
     startB = parameters.get("b");
+    setSpace(parameters.get("space"));
   } catch (error) {
     // keep the defaults
   }
