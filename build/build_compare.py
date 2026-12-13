@@ -23,9 +23,16 @@ The data files are scripts, not JSON, so that the offline copy of the site
 import json
 import os
 
+import html
+
 import numpy as np
 
 SCORE_SCALE = 1000
+
+
+def escape_attribute(text):
+    return html.escape(text, quote=True)
+
 HISTOGRAM_BINS = 100
 QUANTILE_COUNT = 1001
 NAMED_DIMENSIONS = 11
@@ -76,6 +83,8 @@ def meta_file(context, build_site):
             "a": names,
             "as": slug,
             "r": round(float(computed["archetype_ratio"][index]), 1),
+            # components on essential dimensions 1 to 11 (0 to 100 scale), for the ensemble page
+            "p": [round(float(value), 1) for value in computed["character_components"][index, :NAMED_DIMENSIONS]],
         })
     traits = [[trait["left"], trait["right"], trait["slug"], trait["reverse_slug"]] for trait in context["trait_people"]]
     # The essential dimensions, for the comparison in archetype space. Only
@@ -160,6 +169,7 @@ def compare_page(context):
         '</div>'
         '<button type="button" class="smallbutton" id="compare-swap" title="Swap the two characters">⇄ Swap</button>'
         '<button type="button" class="smallbutton" id="compare-random" title="Two characters at random">Random pair</button>'
+        '<a class="smallbutton" id="compare-ensemble" href="' + escape_attribute(linker.page("ensemble")) + '">As an ensemble</a>'
         '</div>'
         '<div class="compare-picker" data-side="b"><label for="compare-search-b">Choose a character:</label>'
         '<div class="explore-search"><input type="search" id="compare-search-b" placeholder="Find a character" autocomplete="off">'
@@ -199,4 +209,58 @@ def compare_page(context):
         "styles": ["compare.css"],
         "scripts": ["compare-meta.js", "comparison.js", "compare.js"],
         "page_class": "storiespage comparepage",
+    }
+
+
+def ensemble_page(context):
+    """The Ensemble page: any number of characters on the six archetype
+    dimensions (eleven in the advanced view) as dots on number lines, the same
+    numbers as a sortable grid, and the similarity of every pair. The
+    characters are in the address: ?c=<character>,<character>,..."""
+    linker = context["linker"]
+    lines = [
+        '<section class="story-head"><div class="eyebrow"><span class="kindlabel">Ensemble</span>'
+        '<a class="eyebrow-action" href="{}">Compare two characters</a></div>'
+        '<h1 class="story-title">Compare an ensemble</h1></section>'.format(linker.page("compare"))
+    ]
+    lines.append(
+        '<section class="panel ensemble-controls">'
+        '<div class="compare-picker" data-side="add"><label for="ensemble-search">Add a character:</label>'
+        '<div class="explore-search"><input type="search" id="ensemble-search" placeholder="Find a character" autocomplete="off">'
+        '<ul class="explore-results" id="ensemble-results" role="listbox" hidden></ul></div></div>'
+        '<div class="ensemble-chips" id="ensemble-chips" aria-live="polite"></div>'
+        '<div class="ensemble-buttons"><button type="button" class="smallbutton" id="ensemble-clear">Clear</button></div>'
+        "</section>"
+    )
+    lines.append('<p class="sub ensemble-empty" id="ensemble-empty" hidden>Add two or more characters to compare them.</p>')
+    lines.append(
+        '<section class="panel ensemble-panel" id="ensemble-lines-panel"><h2>On the archetype dimensions</h2>'
+        '<p class="sub">Each character is a dot on each dimension, at their component (0 at the centre). Point at a name or a dot to pick out one character. '
+        '<span class="adv">Dimensions 7 to 11, below the six archetype dimensions, are complex semantic differentials.</span></p>'
+        '<div id="ensemble-lines"></div></section>'
+    )
+    lines.append(
+        '<section class="panel ensemble-panel" id="ensemble-grid-panel"><h2>The same, in numbers</h2>'
+        '<p class="sub">Click a column’s heading to sort by it; click again to turn the order round. Shading follows each archetype’s colour.</p>'
+        '<div class="ensemble-grid-wrap" id="ensemble-grid"></div></section>'
+    )
+    lines.append(
+        '<section class="panel ensemble-panel" id="ensemble-pairs-panel"><h2>Similarity of each pair</h2>'
+        '<p class="sub">Similarity over all trait pairs, scaled so that the most similar two of all the characters score 100: blue where the pair is alike, vermilion where they are opposed. Click a square to compare that pair.</p>'
+        '<div class="ensemble-pairs-wrap" id="ensemble-pairs"></div></section>'
+    )
+    page_data = {
+        "prefix": linker.prefix + "archetypome/",
+        "dataPrefix": linker.prefix + "archetypome/compare/data/",
+        "pageSuffix": "index.html" if context["offline"] else "",
+    }
+    lines.append("<script>window.COMPARE_PAGE = " + json.dumps(page_data, separators=(",", ":")) + ";</script>")
+    return {
+        "title": "Compare an ensemble",
+        "description": "Any group of characters of the archetypome side by side on the archetype dimensions, with the similarity of every pair.",
+        "content": "\n".join(lines),
+        "footer_links": [],
+        "styles": ["compare.css"],
+        "scripts": ["compare-meta.js", "ensemble.js"],
+        "page_class": "storiespage comparepage ensemblepage",
     }

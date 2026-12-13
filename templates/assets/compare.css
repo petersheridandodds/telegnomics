@@ -119,3 +119,54 @@
 /* Essential dimensions 12 and up: a number, no name, greyed out */
 .cmp-svg text.cmp-unnamed { fill: var(--dx); }
 .cmp-svg .cmp-rank { fill: var(--dx); }
+
+/* ---- Ensemble ---- */
+.ensemble-controls { display: grid; grid-template-columns: minmax(240px, 360px) minmax(0, 1fr) auto; gap: 12px 18px; align-items: end; }
+.ensemble-chips { display: flex; flex-wrap: wrap; gap: 6px; align-self: center; }
+.ensemble-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); font-size: 14px; }
+.ensemble-chip a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.ensemble-chip a:hover { color: var(--link); }
+.ensemble-chip .from { color: var(--muted); font-size: 12px; }
+.ensemble-chip.hot { border-color: var(--ink); }
+.ensemble-remove { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 6px; border-radius: 999px; cursor: pointer; }
+.ensemble-remove:hover { background: var(--tint); color: var(--ink); }
+.ensemble-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto; vertical-align: -1px; margin-right: 4px; }
+.ensemble-empty { margin-top: 18px; }
+.ensemble-panel { margin-top: 18px; }
+.ensemble-panel h2 { margin-top: 0; }
+.ensemble-panel[hidden] { display: none; }
+.ens-readout { min-height: 1.4em; font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
+.ens-readout b { color: var(--ink); }
+.ens-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ens-svg text { font-family: var(--body); fill: var(--ink); }
+.ens-axis { stroke: var(--dx); stroke-width: 1.5; }
+.ens-zero { stroke: var(--rule); stroke-width: 1.5; }
+.ens-svg .ens-pole { font-size: 17px; font-weight: 600; }
+.ens-svg .ens-complex { font-size: 12px; font-weight: 400; fill: var(--muted); }
+.ens-svg .ens-tick { font-size: 12px; fill: var(--muted); }
+.ens-svg a:hover text { fill: var(--link); }
+.ens-dot { stroke: var(--surface); stroke-width: 1.5; fill-opacity: 0.9; transition: opacity 0.12s; }
+.ens-dot.dim { opacity: 0.18; }
+.ens-dot.hot { stroke: var(--ink); stroke-width: 2.5; }
+.ensemble-grid-wrap, .ensemble-pairs-wrap { overflow-x: auto; }
+.ens-grid, .ens-pairs { border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.ens-grid th, .ens-pairs th { font-weight: 600; text-align: left; white-space: nowrap; padding: 4px 8px; }
+.ens-grid thead th { font-size: 12px; vertical-align: bottom; }
+.ens-sort { font: inherit; font-weight: 600; border: 0; background: none; color: var(--ink); cursor: pointer; padding: 2px 4px; border-radius: 6px; white-space: nowrap; }
+.ens-sort:hover { background: var(--tint); }
+.ens-cell { text-align: center; min-width: 3.6em; padding: 5px 6px; border-radius: 5px; }
+.ens-name a { color: var(--ink); text-decoration: none; }
+.ens-name a:hover { color: var(--link); }
+tr.dim { opacity: 0.4; }
+.ens-pairs-head, .ens-pair-head { vertical-align: bottom; }
+.ens-pair-head span:last-child { writing-mode: vertical-rl; transform: rotate(180deg); display: inline-block; max-height: 11em; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.ens-pair-head { text-align: center !important; }
+.ens-pair-head .ensemble-swatch { display: block; margin: 0 auto 4px; }
+.ens-pair { text-align: center; min-width: 2.8em; border-radius: 5px; padding: 0; }
+.ens-pair a { display: block; padding: 6px 4px; color: var(--ink); text-decoration: none; }
+.ens-pair a:hover { outline: 2px solid var(--ink); border-radius: 5px; }
+.ens-pair.self { color: var(--muted); }
+.ens-grid-note { margin-top: 8px; }
+@media (max-width: 760px) {
+  .ensemble-controls { grid-template-columns: minmax(0, 1fr); }
+}

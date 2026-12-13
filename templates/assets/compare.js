@@ -153,6 +153,10 @@
     } catch (error) {
       // the address cannot always be rewritten; the page still works
     }
+    var ensembleLink = document.getElementById("compare-ensemble");
+    if (ensembleLink) {
+      ensembleLink.href = address("ensemble", "").replace(/\/\//g, "/") + "?c=" + encodeURIComponent(meta.characters[chosen.a].k) + "," + encodeURIComponent(meta.characters[chosen.b].k);
+    }
   }
 
   function choose(side, index) {

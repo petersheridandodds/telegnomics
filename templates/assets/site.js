@@ -595,13 +595,14 @@ document.addEventListener("click", function (event) {
   fit();
 })();
 
-// Story pages: tick two characters, then Compare characters opens the
-// Compare page with them. A third tick lets go of the earliest. The button
-// stays dim until two are ticked; pressed before then, it says so.
+// Story pages: tick characters, then Compare two (exactly two ticked) opens
+// the Compare page, and Ensemble (two or more) the Ensemble page. Buttons
+// stay dim until they can be used; pressed before then, they say why.
 (function () {
   "use strict";
-  var button = document.getElementById("cast-compare");
-  if (!button) {
+  var pairButton = document.getElementById("cast-compare");
+  var groupButton = document.getElementById("cast-ensemble");
+  if (!pairButton || !groupButton) {
     return;
   }
   var hint = document.getElementById("cast-compare-hint");
@@ -609,46 +610,49 @@ document.addEventListener("click", function (event) {
   var chosen = [];
   var hintTimer = null;
   function refresh() {
-    button.setAttribute("aria-disabled", chosen.length === 2 ? "false" : "true");
-    if (chosen.length === 2 && hint) {
-      hint.hidden = true;
+    pairButton.setAttribute("aria-disabled", chosen.length === 2 ? "false" : "true");
+    groupButton.setAttribute("aria-disabled", chosen.length >= 2 ? "false" : "true");
+  }
+  function say(text) {
+    if (!hint) {
+      return;
     }
+    hint.textContent = text;
+    hint.hidden = false;
+    window.clearTimeout(hintTimer);
+    hintTimer = window.setTimeout(function () {
+      hint.hidden = true;
+    }, 2600);
   }
   ticks.forEach(function (tick) {
     tick.checked = false;
     tick.addEventListener("change", function () {
       var slug = tick.getAttribute("data-slug");
+      chosen = chosen.filter(function (other) {
+        return other !== slug;
+      });
       if (tick.checked) {
         chosen.push(slug);
-        while (chosen.length > 2) {
-          var earliest = chosen.shift();
-          ticks.forEach(function (other) {
-            if (other.getAttribute("data-slug") === earliest) {
-              other.checked = false;
-            }
-          });
-        }
-      } else {
-        chosen = chosen.filter(function (other) {
-          return other !== slug;
-        });
+      }
+      if (hint) {
+        hint.hidden = true;
       }
       refresh();
     });
   });
-  button.addEventListener("click", function () {
+  pairButton.addEventListener("click", function () {
     if (chosen.length !== 2) {
-      if (hint) {
-        hint.textContent = chosen.length === 1 ? "Choose one more character to compare." : "Choose two characters to compare.";
-        hint.hidden = false;
-        window.clearTimeout(hintTimer);
-        hintTimer = window.setTimeout(function () {
-          hint.hidden = true;
-        }, 2600);
-      }
+      say(chosen.length > 2 ? "Compare two takes exactly two characters; Ensemble takes any number." : chosen.length === 1 ? "Choose one more character to compare." : "Choose two characters to compare.");
       return;
     }
-    window.location.href = button.getAttribute("data-address") + "?a=" + encodeURIComponent(chosen[0]) + "&b=" + encodeURIComponent(chosen[1]);
+    window.location.href = pairButton.getAttribute("data-address") + "?a=" + encodeURIComponent(chosen[0]) + "&b=" + encodeURIComponent(chosen[1]);
+  });
+  groupButton.addEventListener("click", function () {
+    if (chosen.length < 2) {
+      say(chosen.length === 1 ? "Choose at least one more character." : "Choose two or more characters.");
+      return;
+    }
+    window.location.href = groupButton.getAttribute("data-address") + "?c=" + chosen.map(encodeURIComponent).join(",");
   });
   refresh();
 })();

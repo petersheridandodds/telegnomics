@@ -183,6 +183,27 @@ Files:
   no page, so it runs in the browser and in node alike.
 - `templates/assets/compare.js` and `compare.css` are the page around it.
 
+### Ensembles
+
+`archetypome/ensemble/?c=<character>,<character>,...` puts any group of
+characters (up to 40) side by side:
+
+- **Number lines**, one per archetype dimension (7 to 11 too in the advanced
+  view): each character a dot at their component, so a profile reads across
+  the lines. Pointing at a dot, a name, or a row picks one character out.
+- **A grid** of the same numbers, shaded by each archetype's colour, sortable
+  by any column.
+- **The similarity of every pair**, blue where alike and vermilion where
+  opposed; each square opens the Compare page for that pair.
+
+Up to seven characters get Okabe and Ito's colours; past that, every dot is
+ink and pointing picks one out. Story pages have tick boxes by each
+character: Compare two (exactly two ticked), Ensemble (two or more), and
+Whole cast. The Compare page links to the same pair as an ensemble.
+`templates/assets/ensemble.js` does the page; `build_compare.ensemble_page`
+writes its frame. Characters' components on dimensions 1 to 11 are in
+`compare-meta.js`; the similarities use the same per-character score files.
+
 ### Figures from the command line
 
 `build/compare_figure.js` (node, no packages to install) draws the same
