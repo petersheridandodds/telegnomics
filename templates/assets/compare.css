@@ -118,3 +118,4 @@
 
 /* Essential dimensions 12 and up: a number, no name, greyed out */
 .cmp-svg text.cmp-unnamed { fill: var(--dx); }
+.cmp-svg .cmp-rank { fill: var(--dx); }

@@ -707,13 +707,13 @@
         named = poles(meta, space, item, result.a[item] >= 0 ? 0 : 1);
         row = '<rect class="cmp-bar shared" x="' + centre + '" y="' + y + '" width="' + round(width) + '" height="' + (LIST.rowHeight - 4) + '"/>';
         var sharedWords = named.single ? escapeText(named.positive) : escapeText(named.negative) + '⇒<tspan class="cmp-strong">' + escapeText(named.positive) + "</tspan>";
-        row += '<text class="cmp-row-text' + (named.single ? " cmp-unnamed" : "") + '" text-anchor="end" x="' + (LIST.width - 8) + '" y="' + (y + 17) + '">' + sharedWords + "—" + (position + 1) + "</text>";
+        row += '<text class="cmp-row-text' + (named.single ? " cmp-unnamed" : "") + '" text-anchor="end" x="' + (LIST.width - 8) + '" y="' + (y + 17) + '">' + sharedWords + '<tspan class="cmp-rank">—' + (position + 1) + "</tspan></text>";
       } else {
         // character 1's end on the left, character 2's on the right
         named = poles(meta, space, item, result.a[item] >= 0 ? 1 : 0);
         row = '<rect class="cmp-bar opposing" x="' + round(centre - width) + '" y="' + y + '" width="' + round(width) + '" height="' + (LIST.rowHeight - 4) + '"/>';
         var opposingWords = named.single ? escapeText(named.positive) : escapeText(named.negative) + " ⇔ " + escapeText(named.positive);
-        row += '<text class="cmp-row-text' + (named.single ? " cmp-unnamed" : "") + '" text-anchor="start" x="8" y="' + (y + 17) + '">' + (position + 1) + "—" + opposingWords + "</text>";
+        row += '<text class="cmp-row-text' + (named.single ? " cmp-unnamed" : "") + '" text-anchor="start" x="8" y="' + (y + 17) + '"><tspan class="cmp-rank">' + (position + 1) + "—</tspan>" + opposingWords + "</text>";
       }
       row = '<rect class="cmp-row-hit" x="0" y="' + (y - 2) + '" width="' + LIST.width + '" height="' + LIST.rowHeight + '"/>' + row;
       var address = options.link ? options.link(space.linkKind, named.slug) : "";
@@ -767,6 +767,7 @@
     ".cmp-leader { stroke: #8c8aa6; stroke-width: 0.6; }",
     ".cmp-label { font-size: 13px; }",
     "text.cmp-unnamed { fill: #9a98b4; }",
+    ".cmp-rank { fill: #9a98b4; }",
     ".cmp-strong { font-weight: 700; }",
     ".cmp-bar.shared { fill: #0072b2; fill-opacity: 0.22; }",
     ".cmp-bar.opposing { fill: #d55e00; fill-opacity: 0.26; }",
