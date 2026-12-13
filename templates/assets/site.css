@@ -1057,3 +1057,14 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 /* Character pages: archetype ratio under the archetype capsules */
 .ratio-line { font-size: 14px; color: var(--muted); margin-top: 6px; }
 .ratio-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Story pages: tick two characters and compare them. */
+.cast-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; position: relative; }
+.cast-head h2 { margin: 0; }
+.cast-compare { position: relative; }
+#cast-compare[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.cast-compare-hint { position: absolute; right: 0; top: calc(100% + 6px); z-index: 12; white-space: nowrap; font-size: 13px; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--ground); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+.cast-compare-hint[hidden] { display: none; }
+.story-cast.comparing .cast li { grid-template-columns: 1.4em 2.2em minmax(0, 1fr) auto; }
+.story-cast.comparing .cast-archetype { grid-column: 3 / -1; }
+.cast-tick { margin: 0; width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; align-self: center; }

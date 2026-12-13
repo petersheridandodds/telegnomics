@@ -46,7 +46,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "093"
+BUILD_VERSION = "094"
 
 FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12
@@ -1606,7 +1606,15 @@ def story_page(story_slug, context):
     lines = ['<section class="story-head"><div class="eyebrow">{}</div><h1 class="story-title">{}</h1>{}{}</section>'.format(eyebrow, escape(story["name"]), facets, outside_links_html(story_outside_links(story["source"], context["story_links"])))]
     lines.append('<div class="story-layout">')
 
-    lines.append('<section class="panel story-cast"><h2>Characters</h2><p class="sub">Ranked by relative size, how far each character sits from the centre of character space, where 100 is the largest of the {:,}.</p><ol class="cast">'.format(computed["character_count"]))
+    # With two or more characters, tick two and compare them (site.js).
+    comparing = count >= 2
+    compare_head = ""
+    if comparing:
+        compare_head = (
+            '<div class="cast-compare"><button type="button" class="smallbutton" id="cast-compare" aria-disabled="true" data-address="{}">Compare characters</button>'
+            '<span class="cast-compare-hint" id="cast-compare-hint" role="status" hidden>Choose two characters to compare.</span></div>'
+        ).format(escape(linker.page("compare")))
+    lines.append('<section class="panel story-cast{}"><div class="cast-head"><h2>Characters</h2>{}</div><p class="sub">Ranked by relative size, how far each character sits from the centre of character space, where 100 is the largest of the {:,}.</p><ol class="cast">'.format(" comparing" if comparing else "", compare_head, computed["character_count"]))
     script_members = []
     for position, index in enumerate(members):
         person = people[index]
@@ -1614,10 +1622,11 @@ def story_page(story_slug, context):
         relative = 100 * computed["character_relative"][index]
         archetype_html = archetype_parts(dominant, computed["cosines"][index], linker, " small") if dominant else '<span class="parts small"><span class="part none">Non-archetype</span></span>'
         lines.append(
-            '<li data-member="{k}"><span class="cast-rank">{rank}</span>'
+            '<li data-member="{k}">{tick}<span class="cast-rank">{rank}</span>'
             '<a class="cast-name" href="{href}">{name}</a><span class="cast-size">{size}</span>'
             '<div class="cast-archetype">{archetype}</div></li>'.format(
                 k=position,
+                tick='<input type="checkbox" class="cast-tick" data-slug="{}" aria-label="Compare {}">'.format(escape(person["slug"]), escape(person["name"])) if comparing else "",
                 rank=position + 1,
                 href=escape(linker.page("characters", person["slug"])),
                 name=escape(person["name"]),

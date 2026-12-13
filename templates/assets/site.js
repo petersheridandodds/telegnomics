@@ -594,3 +594,61 @@ document.addEventListener("click", function (event) {
   }
   fit();
 })();
+
+// Story pages: tick two characters, then Compare characters opens the
+// Compare page with them. A third tick lets go of the earliest. The button
+// stays dim until two are ticked; pressed before then, it says so.
+(function () {
+  "use strict";
+  var button = document.getElementById("cast-compare");
+  if (!button) {
+    return;
+  }
+  var hint = document.getElementById("cast-compare-hint");
+  var ticks = Array.prototype.slice.call(document.querySelectorAll(".cast-tick"));
+  var chosen = [];
+  var hintTimer = null;
+  function refresh() {
+    button.setAttribute("aria-disabled", chosen.length === 2 ? "false" : "true");
+    if (chosen.length === 2 && hint) {
+      hint.hidden = true;
+    }
+  }
+  ticks.forEach(function (tick) {
+    tick.checked = false;
+    tick.addEventListener("change", function () {
+      var slug = tick.getAttribute("data-slug");
+      if (tick.checked) {
+        chosen.push(slug);
+        while (chosen.length > 2) {
+          var earliest = chosen.shift();
+          ticks.forEach(function (other) {
+            if (other.getAttribute("data-slug") === earliest) {
+              other.checked = false;
+            }
+          });
+        }
+      } else {
+        chosen = chosen.filter(function (other) {
+          return other !== slug;
+        });
+      }
+      refresh();
+    });
+  });
+  button.addEventListener("click", function () {
+    if (chosen.length !== 2) {
+      if (hint) {
+        hint.textContent = chosen.length === 1 ? "Choose one more character to compare." : "Choose two characters to compare.";
+        hint.hidden = false;
+        window.clearTimeout(hintTimer);
+        hintTimer = window.setTimeout(function () {
+          hint.hidden = true;
+        }, 2600);
+      }
+      return;
+    }
+    window.location.href = button.getAttribute("data-address") + "?a=" + encodeURIComponent(chosen[0]) + "&b=" + encodeURIComponent(chosen[1]);
+  });
+  refresh();
+})();
