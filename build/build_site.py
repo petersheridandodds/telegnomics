@@ -31,10 +31,12 @@ import html
 import json
 import os
 import re
+import sys
 import unicodedata
 
 import build_people
 import site_shell
+import build_compare
 import urllib.parse
 
 import numpy as np
@@ -44,7 +46,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "088"
+BUILD_VERSION = "089"
 
 FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12
@@ -629,6 +631,7 @@ def character_page(index, context):
 
     eyebrow = '<span class="kindlabel">Character</span><a class="story" href="{}">{}</a>'.format(escape(linker.page("stories", person["story_slug"])), escape(person["story"]))
     eyebrow += '<a class="eyebrow-action" href="{}?from={}">Build from this character</a>'.format(escape(linker.page("build-a-character")), escape(person["slug"]))
+    eyebrow += '<a class="eyebrow-action" href="{}?a={}">Compare</a>'.format(escape(linker.page("compare")), escape(person["slug"]))
 
     archetype = ['<span class="kind">Archetype</span>']
     if dominant == 0:
@@ -1886,6 +1889,7 @@ def home_page(context):
     cards = [
         ("all-characters", "All Characters", "All {} characters on one ousiogram, to explore and search.".format(computed["character_count"])),
         ("characters", "Individual Characters", "{} characters, each with an archetype profile.".format(computed["character_count"])),
+        ("compare", "Compare Characters", "Any two characters side by side: what they share and where they part."),
         ("stories", "Individual Stories", "{} stories, each with its characters on an ousiogram.".format(context["story_count"])),
         ("archetypes", "Archetypes", "The twelve archetypes and their combinations."),
         ("all-traits", "All Traits", "Both ends of all {} trait pairs on one ousiogram, to explore and search.".format(computed["trait_count"])),
@@ -2123,6 +2127,12 @@ def main():
     write_text(os.path.join(out, "assets", "all-traits-points.js"), all_traits_points(context))
     write_text(os.path.join(out, "assets", "all-traits-data.js"), all_traits_data(context))
     write_text(os.path.join(out, "assets", "ousiogram.js"), read_text("templates", "assets", "ousiogram.js"))
+    # Character comparisons: the drawing code (shared with build/compare_figure.js), the page's own script and styles, and the data.
+    write_text(os.path.join(out, "assets", "comparison.js"), read_text("templates", "assets", "comparison.js"))
+    write_text(os.path.join(out, "assets", "compare.js"), read_text("templates", "assets", "compare.js"))
+    write_text(os.path.join(out, "assets", "compare.css"), read_text("templates", "assets", "compare.css"))
+    compared = build_compare.write_data(context, out, sys.modules[__name__], write_text)
+    print("wrote comparison data for", compared, "characters")
 
     def emit(path_parts, kind, depth, page):
         nonlocal written
@@ -2134,6 +2144,7 @@ def main():
     emit(["archetypome", "characters", "index.html"], "characters", 2, lambda: characters_index(context))
     emit(["archetypome", "all-characters", "index.html"], "characters", 2, lambda: explore_page(context, "characters"))
     emit(["archetypome", "all-traits", "index.html"], "traits", 2, lambda: explore_page(context, "traits"))
+    emit(["archetypome", "compare", "index.html"], "characters", 2, lambda: build_compare.compare_page(context))
     emit(["archetypome", "traits", "index.html"], "traits", 2, lambda: traits_index(context))
     emit(["archetypome", "archetypes", "index.html"], "archetypes", 2, lambda: archetypes_index(context))
     emit(["archetypome", "dimensions", "index.html"], "dimensions", 2, lambda: dimensions_index(context))

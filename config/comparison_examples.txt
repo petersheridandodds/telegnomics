@@ -1,0 +1,117 @@
+# Example character comparisons, from figousiometer7373_character_comparison110_examples.m.
+# One pair per line: character | story | character | story.
+# Each term is part of a name, any case; it has to pick out one character.
+#
+#   node build/compare_figure.js --pairs config/comparison_examples.txt --pdf
+
+James Hurley | Twin Peaks | Bean | Ender's Game
+Merry Brandybuck | Lord of the Rings | Pippin Took | Lord of the Rings
+Chloe Decker | Lucifer | Teresa Lisbon | The Mentalist
+Sid Phillips | Toy Story | Jane Bennet | Pride
+Mike Ehrmantraut | Better Call | Mike Ehrmantraut | Breaking Bad
+Worf | The Next Generation | Worf | Deep Space Nine
+Hannibal | Silence | Hannibal | Hannibal
+Joffrey | Game of Thrones | Nurse Ratched | One Flew Over
+Angela Martin | Office | Nurse Ratched | One Flew Over
+Joffrey | Game of Thrones | Jane Bennet | Pride
+Joffrey | Game of Thrones | Sam Obisanya | Ted Lasso
+Bruce | Dark K | Joker | Dark K
+Sherlock | Sherlock | Sherlock | Elementary
+Sherlock | Elementary | Watson | Elementary
+Sherlock | Sherlock | Watson | Sherlock
+Sherlock | Sherlock | Mycroft | Sherlock
+Watson | Sherlock | Watson | Elementary
+kenneth Par | 30 Rock | glenn Stur | superstore
+liz lemon | 30 rock | beckett | castle
+liz lemon | 30 rock | elizabeth | pride
+Joffrey | Game of Thrones | The Nurse | Romeo
+Belle | Beauty | Belle | Once
+Mary Margaret | Once | Belle | Once
+Wicked Witch | Oz | Zelena | Once
+Dolores A | Westworld | Ambrose Spellman | Chilling
+Ava | Ex Machina | Ambrose Spellman | Chilling
+Sirius Black | Harry Potter | Ambrose Spellman | Chilling
+Buffy | Buffy | Willow | Buffy
+ziggy sobotka | the wire | lester freamon | the wire
+Chloe Decker | luci | Teresa Lisbon | ment
+angela martin | offi | nurse ratched | one flew
+jane bennet | pride | sid phillips | toy story
+joffrey | game | sam obisanya | ted lasso
+the queen | snow white | doc | snow white
+the queen | snow white | snow | snow white
+raymond holt | brooklyn | jake peralta | brooklyn
+bellamy | the 100 | octavia | the 100
+malory archer | archer | lucille bluth | arrest
+sterling | archer | bob b | burger
+gary walsh | veep | buster bluth | arrest
+Joker | Dark K | Louise | Burg
+michael bluth | arrested development | marty byrde | ozark
+rick sanchez | rick | gregory house | house
+azula | last airbender | zuko | last airbender
+azula | last airbender | firelord ozai | last airbender
+zuko | last airbender | firelord ozai | last airbender
+iroh | last airbender | firelord ozai | last airbender
+firelord ozai | last airbender | logan roy | succession
+leslie knope | parks and | chris traeger | parks and
+leslie knope | parks and rec | kara danvers | supergirl
+moira rose | creek | david rose | creek
+alexis rose | creek | david rose | creek
+alexis rose | creek | ted mullens | creek
+moira rose | creek | johnny rose | creek
+stevie budd | creek | david rose | creek
+hannibal | silence | robert ford | westworld
+anakin | sith | darth vader | new hope
+obi-wan | sith | obi-wan | new hope
+obi-wan | sith | anakin | sith
+obi-wan | new hope | darth vader | new hope
+cheryl blossom | riverdale | veronica lodge | riverdale
+homelander | the boys | stormfront | the boys
+homelander | the boys | billy butcher | the boys
+homelander | the boys | the deep | the boys
+homelander | the boys | annie january | the boys
+homelander | the boys | hughie campbell | the boys
+hughie campbell | the boys | annie january | the boys
+haley dunphy | modern family | alex dunphy | modern family
+haley dunphy | modern family | luke dunphy | modern family
+alex dunphy | modern family | luke dunphy | modern family
+buffy | buffy | bella swan | twilight
+kelly kapoor | the office | tom haverford | parks and
+michael scott | the office | andy bernard | the office
+hermione | harry potter | harry potter | harry potter
+ron w | harry potter | harry potter | harry potter
+ron w | harry potter | hermione | harry potter
+Gandalf | Lord of the rings | Aragorn | Lord of the rings
+sabrina | chilling | ambrose | chilling
+powder | arcane | lily | sex
+gandalf | lord | dumble | harry
+professor X | X-men | magneto | X-men
+tony stark | marvel | loki | marvel
+frank reynolds | sunny | picard | trek
+frank reynolds | sunny | holt | brook
+frank reynolds | sunny | jane b | pride
+jane b | pride | frank reynolds | sunny
+eric tay | friday | vill | killing
+neal caf | white | vill | killing
+mr. darcy | pride | elizabeth | pride
+lady c | pride | elizabeth | pride
+emily gilmore | gilmore | lorelai | gilmore
+emily gilmore | gilmore | rory | gilmore
+lorelai | gilmore | rory | gilmore
+rory | gilmore | paris | gilmore
+malcolm | firefly | richard | castle
+rebecca | crazy | josh chan | crazy
+kenneth | 30 rock | jerry | parks and
+captain america | marvel | captain marvel | marvel
+magneto | X-men | mystique | X-men
+petunia | harry | neal | white
+regina | mean | cady | mean
+gretchen | mean | cady | mean
+regina | mean | gretchen | mean
+cartman | south | lagertha | vikings
+lagertha | vikings | cartman | south
+ennis | brokeback | twist | brokeback
+elena | vampire | stefan | vampire
+stefan | vampire | damon | vampire
+buffy | buffy | elena | vampire
+bella | twili | elena | vampire
+yoda | star | palp | star

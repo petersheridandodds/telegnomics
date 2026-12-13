@@ -1,0 +1,102 @@
+/* Compare two characters: the map and the list.
+   The drawings come from comparison.js; this file gives their class names
+   the site's colours, in the light and dark themes. */
+:root {
+  --cmp-cell: #2f6fb5;
+  --cmp-shared: #58b47c;
+  --cmp-opposing: #f08a3c;
+  --cmp-fit: #e0232e;
+  --cmp-mark: #b80148;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cmp-cell: #6fb1f5;
+    --cmp-shared: #58b47c;
+    --cmp-opposing: #f08a3c;
+    --cmp-fit: #ff6b73;
+    --cmp-mark: #ff7fb0;
+  }
+}
+:root[data-theme="dark"] {
+  --cmp-cell: #6fb1f5;
+  --cmp-fit: #ff6b73;
+  --cmp-mark: #ff7fb0;
+}
+
+.compare-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px 18px; align-items: end; }
+.compare-picker label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.compare-picker input::placeholder { color: var(--ink); opacity: 0.85; }
+.compare-picker input:focus::placeholder { opacity: 0.4; }
+.compare-buttons { display: flex; gap: 8px; padding-bottom: 3px; }
+.explore-results .from { color: var(--muted); }
+
+.compare-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px 22px; align-items: start; margin: 22px 0 14px; }
+.compare-side { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+.compare-side.left { justify-items: end; text-align: right; }
+.compare-name { font-family: var(--display); font-size: clamp(22px, 3vw, 38px); line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+.compare-name a { color: var(--ink); text-decoration: none; }
+.compare-name a:hover { color: var(--link); }
+.compare-versus { font-size: clamp(22px, 3vw, 36px); color: var(--muted); line-height: 1.2; }
+.compare-side .story { color: var(--muted); }
+.compare-side .ratio-line { margin-top: 0; }
+
+.compare-layout { display: grid; grid-template-columns: minmax(0, 1000fr) minmax(0, 520fr); gap: 16px; align-items: start; }
+.compare-map, .compare-list { padding: 10px; }
+.cmp-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cmp-svg text { font-family: var(--body); fill: var(--ink); }
+.compare-note { max-width: 78ch; margin-top: 16px; }
+
+.cmp-cell { fill: var(--cmp-cell); stroke: var(--rule); stroke-width: 0.25; }
+.cmp-contour { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-dasharray: 1 3; opacity: 0.5; }
+.cmp-frame { fill: none; stroke: var(--dx); stroke-width: 1; }
+.cmp-zero { fill: none; stroke: var(--ink); stroke-width: 1.5; opacity: 0.8; }
+.cmp-fit { fill: none; stroke: var(--cmp-fit); stroke-width: 1.5; }
+.cmp-svg .cmp-fit-word { fill: var(--cmp-fit); font-weight: 700; }
+.cmp-leader { stroke: var(--dx); stroke-width: 0.6; }
+.cmp-label { font-size: 13px; }
+.cmp-strong { font-weight: 700; }
+.cmp-bar.shared { fill: var(--cmp-shared); fill-opacity: 0.32; }
+.cmp-bar.opposing { fill: var(--cmp-opposing); fill-opacity: 0.36; }
+.cmp-bar.total { fill-opacity: 0.6; }
+.cmp-bar.hot { fill-opacity: 0.8; }
+.cmp-svg .cmp-corner { font-size: 17px; fill: var(--muted); }
+.cmp-svg .cmp-quiet { font-size: 14px; }
+.cmp-svg .cmp-small { font-size: 12px; fill: var(--muted); }
+.cmp-inset-area { fill: var(--rule); }
+.cmp-inset-axis { stroke: var(--muted); stroke-width: 1; }
+.cmp-inset-mark { stroke: var(--cmp-mark); stroke-width: 1.5; }
+.cmp-inset-mark-head { fill: var(--cmp-mark); }
+.cmp-inset-title { font-size: 15px; }
+.cmp-inset-text { font-size: 13px; }
+.cmp-svg .cmp-list-title { font-family: var(--display); font-size: 21px; font-weight: 700; }
+.cmp-list-head { font-size: 15px; font-weight: 700; }
+.cmp-row-text { font-size: 15px; }
+.cmp-row-hit { fill: transparent; }
+.cmp-list-rule { stroke: var(--dx); stroke-width: 1; stroke-dasharray: 2 3; }
+.cmp-list-total { font-size: 17px; font-weight: 700; }
+.cmp-svg a { text-decoration: none; }
+.cmp-svg a:hover text { fill: var(--link); }
+
+/* Pointing at a row of the list, or at a name on the map, lights up the
+   same trait pair in both. */
+.cmp-marker { display: none; }
+.cmp-marker.hot { display: inline; }
+.cmp-marker circle { fill: none; stroke: var(--cmp-mark); stroke-width: 2.5; }
+.cmp-row.hot .cmp-row-hit { fill: var(--tint); }
+.cmp-row.hot .cmp-bar { fill-opacity: 0.8; }
+.cmp-edge.hot text { fill: var(--link); }
+
+@media (max-width: 900px) {
+  .compare-layout { grid-template-columns: minmax(0, 1fr); }
+  .compare-list { max-width: 560px; }
+}
+@media (max-width: 640px) {
+  .compare-controls { grid-template-columns: minmax(0, 1fr); }
+  .compare-buttons { order: 3; }
+  .compare-head { gap: 6px 10px; }
+}
+@media (max-width: 640px) {
+  .compare-archetype .part { font-size: 15px; padding-top: 3px; padding-bottom: 4px; }
+  .compare-archetype .part:first-child { padding-left: 10px; }
+  .compare-archetype .part:last-child { padding-right: 10px; }
+}

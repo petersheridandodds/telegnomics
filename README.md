@@ -137,6 +137,56 @@ The button under the title goes to the other page. Old addresses with
 with that end on the left; in the builder, a trait's page link follows the
 way round the trait is shown.
 
+## Character comparisons
+
+`archetypome/compare/` sets any two characters side by side, in the map and
+list layout of the comparison cards (`figousiometer7373_character_comparison110.m`):
+
+- **Map.** A two-dimensional histogram of the trait pairs by the two
+  characters' raw scores (−0.5 to 0.5), turned 45 degrees: "like both" at the
+  top, "unlike both" at the bottom, each character's own corner left and
+  right. Every trait pair appears both ways round, so the map is symmetric
+  about its centre. Dotted curves are lines of equal contribution to the
+  similarity; the red line is the reduced major axis fit. Trait pairs around
+  the edge of the cloud are named, found by walking the convex hull.
+- **List.** The 40 trait pairs that contribute most to the similarity:
+  shared ones to the right, opposing ones to the left (character 1's end on
+  the left, character 2's on the right).
+- **Similarity** is the inner product of the two characters' trait scores,
+  scaled so that the most similar pair of different characters scores 100.
+  **Alignment** is the cosine. Two small distributions show where the pair
+  sits among all pairs of characters.
+
+The pair is in the address (`?a=<character>&b=<character>`); character pages
+link to it with themselves as character 1.
+
+Files:
+
+- `build/build_compare.py` writes the data: `assets/compare-meta.js` (trait
+  pairs, characters, the scale, and the distributions over all pairs) and one
+  small script per character under `archetypome/compare/data/` (their trait
+  scores times 1000). Scripts rather than JSON, so the offline copy works.
+- `templates/assets/comparison.js` does the drawing, as SVG text. It touches
+  no page, so it runs in the browser and in node alike.
+- `templates/assets/compare.js` and `compare.css` are the page around it.
+
+### Figures from the command line
+
+`build/compare_figure.js` (node, no packages to install) draws the same
+figure, header included, as one SVG per pair, reading the data from a built
+copy of the site:
+
+    node build/compare_figure.js "buffy" "buffy" "bella swan" "twilight"
+    node build/compare_figure.js --pairs config/comparison_examples.txt --pdf
+
+Characters are named as in the MATLAB wrapper: part of the name and part of
+the story, any case. `--pdf` also prints each figure to a one-page PDF the
+size of the figure, with Chrome or Chromium (`--chrome PATH` if it is not
+found). Figures go to `figures/comparisons/` (not kept in the repository),
+named `comparison-<character>-vs-<character>-2000-464-341`. Trait, character,
+story, and archetype names in the figure link to the site (`--base-url`).
+`config/comparison_examples.txt` holds the pairs of the MATLAB examples script.
+
 ## Outside links and genres
 
 `build/fetch_story_links.py` finds each story's English Wikipedia article (the

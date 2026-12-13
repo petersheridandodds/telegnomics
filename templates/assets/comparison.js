@@ -1,0 +1,660 @@
+// Character comparison: a map and a list.
+//
+// The map is a two-dimensional histogram of the trait pairs by the two
+// characters' raw scores, turned 45 degrees so that "like both" is at the top,
+// "unlike both" at the bottom, and the two characters' own corners are left
+// and right. Every trait pair appears twice, once each way round, so the map
+// is symmetric about its centre. Trait pairs around the edge are named.
+// The list gives the trait pairs that contribute most to the similarity:
+// shared ones to the right, opposing ones to the left.
+//
+// Similarity is the inner product of the two characters' trait scores,
+// scaled so that the most similar pair of different characters scores 100.
+// Alignment is the cosine of the angle between them.
+//
+// This file draws SVG as text and touches no page, so the same code runs in
+// the browser (compare.js) and in node (build/compare_figure.js).
+(function (root, factory) {
+  "use strict";
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.Comparison = factory();
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var SQRT_HALF = Math.SQRT1_2;
+  var LIST_COUNT = 40;
+  var SCORE_RANGE = 0.5;
+  var BINS_PER_SIDE = 30;
+
+  // Map geometry, in the units of the map's viewBox.
+  var MAP = {
+    width: 1000,
+    height: 1060,
+    centreX: 500,
+    centreY: 490,
+    halfDiagonal: 300,
+  };
+  MAP.scale = MAP.halfDiagonal / (SCORE_RANGE * Math.SQRT2);
+
+  // List geometry.
+  var LIST = {
+    width: 560,
+    top: 78,
+    rowHeight: 27,
+    centreX: 280,
+    halfWidth: 255,
+    footer: 104,
+  };
+  LIST.height = LIST.top + LIST_COUNT * LIST.rowHeight + LIST.footer;
+
+  function escapeText(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function signed(value, digits) {
+    var text = Math.abs(value).toFixed(digits);
+    if (value < 0) {
+      return "−" + text;
+    }
+    return "+" + text;
+  }
+
+  function plain(value, digits) {
+    var text = Math.abs(value).toFixed(digits);
+    if (value < 0 && Number(text) !== 0) {
+      return "−" + text;
+    }
+    return text;
+  }
+
+  function round(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  // ------------------------------------------------------------------
+  // Numbers
+
+  // Share of all pairs of characters below a value, from the quantiles.
+  function shareBelow(quantiles, value) {
+    var count = quantiles.length;
+    if (value <= quantiles[0]) {
+      return 0;
+    }
+    if (value >= quantiles[count - 1]) {
+      return 1;
+    }
+    var low = 0;
+    var high = count - 1;
+    while (high - low > 1) {
+      var middle = (low + high) >> 1;
+      if (quantiles[middle] <= value) {
+        low = middle;
+      } else {
+        high = middle;
+      }
+    }
+    var span = quantiles[high] - quantiles[low];
+    var within = span > 0 ? (value - quantiles[low]) / span : 0;
+    return (low + within) / (count - 1);
+  }
+
+  // Everything the two drawings need, from the two characters' scores.
+  function compute(meta, scoresA, scoresB) {
+    var count = meta.traits.length;
+    var scale = meta.scoreScale || 1;
+    var a = new Array(count);
+    var b = new Array(count);
+    var product = new Array(count);
+    var raw = 0;
+    var squaresA = 0;
+    var squaresB = 0;
+    var shared = 0;
+    var opposing = 0;
+    var largest = 0;
+    for (var index = 0; index < count; index++) {
+      a[index] = scoresA[index] / scale;
+      b[index] = scoresB[index] / scale;
+      product[index] = a[index] * b[index];
+      raw += product[index];
+      squaresA += a[index] * a[index];
+      squaresB += b[index] * b[index];
+      if (product[index] > 0) {
+        shared += product[index];
+      } else {
+        opposing += product[index];
+      }
+      largest = Math.max(largest, Math.abs(product[index]));
+    }
+    var order = [];
+    for (index = 0; index < count; index++) {
+      order.push(index);
+    }
+    order.sort(function (first, second) {
+      return Math.abs(product[second]) - Math.abs(product[first]) || first - second;
+    });
+    var similarity = meta.scale * raw;
+    var alignment = squaresA > 0 && squaresB > 0 ? raw / Math.sqrt(squaresA * squaresB) : 0;
+    var sigmaA = Math.sqrt(squaresA / count);
+    var sigmaB = Math.sqrt(squaresB / count);
+    return {
+      count: count,
+      a: a,
+      b: b,
+      product: product,
+      largest: largest,
+      top: order.slice(0, LIST_COUNT),
+      similarity: similarity,
+      shared: meta.scale * shared,
+      opposing: meta.scale * opposing,
+      alignment: alignment,
+      similarityShare: shareBelow(meta.similarity.quantiles, similarity),
+      alignmentShare: shareBelow(meta.alignment.quantiles, alignment),
+      sigmaA: sigmaA,
+      sigmaB: sigmaB,
+      // Reduced major axis fit through the centre: scoreB = slope * scoreA.
+      slope: (raw >= 0 ? 1 : -1) * (sigmaA > 0 ? sigmaB / sigmaA : 1),
+    };
+  }
+
+  // A trait pair written from one end: orientation 0 has the right-hand
+  // pole as the positive end, orientation 1 the left-hand pole.
+  function poles(meta, trait, orientation) {
+    var pair = meta.traits[trait];
+    if (orientation === 0) {
+      return { negative: pair[0], positive: pair[1], slug: pair[2] };
+    }
+    return { negative: pair[1], positive: pair[0], slug: pair[3] };
+  }
+
+  // ------------------------------------------------------------------
+  // Map
+
+  function toScreen(scoreA, scoreB) {
+    return {
+      x: MAP.centreX + MAP.scale * (scoreB - scoreA) * SQRT_HALF,
+      y: MAP.centreY - MAP.scale * (scoreA + scoreB) * SQRT_HALF,
+    };
+  }
+
+  function path(points, close) {
+    var text = "";
+    for (var index = 0; index < points.length; index++) {
+      text += (index === 0 ? "M" : "L") + round(points[index].x) + " " + round(points[index].y);
+    }
+    return text + (close ? "Z" : "");
+  }
+
+  function convexHull(points) {
+    var sorted = points.slice().sort(function (first, second) {
+      return first.x - second.x || first.y - second.y;
+    });
+    function cross(origin, first, second) {
+      return (first.x - origin.x) * (second.y - origin.y) - (first.y - origin.y) * (second.x - origin.x);
+    }
+    var lower = [];
+    var index;
+    for (index = 0; index < sorted.length; index++) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], sorted[index]) <= 0) {
+        lower.pop();
+      }
+      lower.push(sorted[index]);
+    }
+    var upper = [];
+    for (index = sorted.length - 1; index >= 0; index--) {
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], sorted[index]) <= 0) {
+        upper.pop();
+      }
+      upper.push(sorted[index]);
+    }
+    lower.pop();
+    upper.pop();
+    return lower.concat(upper);
+  }
+
+  // Names for the trait pairs around the edge of the cloud: walk the convex
+  // hull in even steps and, at each step, take the outermost unnamed point
+  // in a narrow channel across the hull there.
+  function edgeLabels(points) {
+    var step = 0.05 * MAP.scale;
+    var channel = 0.65 * step;
+    var offset = 0.05 * MAP.scale;
+    var longest = 4 * step;
+    var hull = convexHull(points);
+    if (hull.length < 3) {
+      return [];
+    }
+    var closed = hull.concat([hull[0]]);
+    var distances = [0];
+    var index;
+    for (index = 1; index < closed.length; index++) {
+      distances.push(distances[index - 1] + Math.hypot(closed[index].x - closed[index - 1].x, closed[index].y - closed[index - 1].y));
+    }
+    var total = distances[distances.length - 1];
+    var steps = Math.max(3, Math.round(total / step));
+    var even = [];
+    var segment = 0;
+    for (index = 0; index <= steps; index++) {
+      var along = (total * index) / steps;
+      while (segment < distances.length - 2 && distances[segment + 1] < along) {
+        segment += 1;
+      }
+      var span = distances[segment + 1] - distances[segment];
+      var within = span > 0 ? (along - distances[segment]) / span : 0;
+      even.push({
+        x: closed[segment].x + within * (closed[segment + 1].x - closed[segment].x),
+        y: closed[segment].y + within * (closed[segment + 1].y - closed[segment].y),
+      });
+    }
+    var used = {};
+    var labels = [];
+    for (index = 0; index < steps; index++) {
+      var middle = { x: (even[index].x + even[index + 1].x) / 2, y: (even[index].y + even[index + 1].y) / 2 };
+      var tangentX = even[index + 1].x - even[index].x;
+      var tangentY = even[index + 1].y - even[index].y;
+      var length = Math.hypot(tangentX, tangentY) || 1;
+      tangentX /= length;
+      tangentY /= length;
+      var normalX = tangentY;
+      var normalY = -tangentX;
+      if (normalX * (middle.x - MAP.centreX) + normalY * (middle.y - MAP.centreY) < 0) {
+        normalX = -normalX;
+        normalY = -normalY;
+      }
+      var best = -1;
+      var bestDepth = Infinity;
+      for (var candidate = 0; candidate < points.length; candidate++) {
+        if (used[candidate]) {
+          continue;
+        }
+        var offsetX = middle.x - points[candidate].x;
+        var offsetY = middle.y - points[candidate].y;
+        if (Math.abs(offsetX * tangentX + offsetY * tangentY) > channel) {
+          continue;
+        }
+        var depth = offsetX * normalX + offsetY * normalY;
+        if (depth < bestDepth) {
+          bestDepth = depth;
+          best = candidate;
+        }
+      }
+      if (best < 0) {
+        continue;
+      }
+      used[best] = true;
+      var anchor = { x: middle.x + offset * normalX, y: middle.y + offset * normalY };
+      if (Math.hypot(anchor.x - points[best].x, anchor.y - points[best].y) > longest) {
+        continue;
+      }
+      labels.push({ point: points[best], anchor: anchor, angle: (Math.atan2(normalY, normalX) * 180) / Math.PI });
+    }
+    return labels;
+  }
+
+  function insetDistribution(distribution, value, share, left, top, title, lessWord, moreWord, pairs, digits) {
+    var width = 230;
+    var plotTop = top + 62;
+    var plotHeight = 58;
+    var baseline = plotTop + plotHeight;
+    var counts = distribution.counts;
+    var most = Math.max.apply(null, counts);
+    var parts = [];
+    var area = "M" + left + " " + baseline;
+    for (var index = 0; index < counts.length; index++) {
+      var x = left + (width * (index + 0.5)) / counts.length;
+      var y = baseline - (plotHeight * counts[index]) / most;
+      area += "L" + round(x) + " " + round(y);
+    }
+    area += "L" + (left + width) + " " + baseline + "Z";
+    parts.push('<path class="cmp-inset-area" d="' + area + '"/>');
+    parts.push('<line class="cmp-inset-axis" x1="' + left + '" y1="' + baseline + '" x2="' + (left + width) + '" y2="' + baseline + '"/>');
+    var ticks = [distribution.low, 0, distribution.high];
+    for (index = 0; index < ticks.length; index++) {
+      var tickX = left + (width * (ticks[index] - distribution.low)) / (distribution.high - distribution.low);
+      parts.push('<line class="cmp-inset-axis" x1="' + round(tickX) + '" y1="' + baseline + '" x2="' + round(tickX) + '" y2="' + (baseline + 5) + '"/>');
+      parts.push('<text class="cmp-small" x="' + round(tickX) + '" y="' + (baseline + 18) + '" text-anchor="middle">' + plain(ticks[index], 0) + "</text>");
+    }
+    var clamped = Math.max(distribution.low, Math.min(distribution.high, value));
+    var markX = left + (width * (clamped - distribution.low)) / (distribution.high - distribution.low);
+    parts.push('<line class="cmp-inset-mark" x1="' + round(markX) + '" y1="' + baseline + '" x2="' + round(markX) + '" y2="' + (plotTop - 2) + '"/>');
+    parts.push('<path class="cmp-inset-mark-head" d="M' + round(markX - 5) + " " + (plotTop + 4) + "L" + round(markX) + " " + (plotTop - 6) + "L" + round(markX + 5) + " " + (plotTop + 4) + 'Z"/>');
+    var percent = 100 * share;
+    var sentence = percent < 50 ? lessWord + " than " + (100 - percent).toFixed(1) + "%" : moreWord + " than " + percent.toFixed(1) + "%";
+    var centre = left + width / 2;
+    parts.push('<text class="cmp-inset-title" x="' + centre + '" y="' + (top + 14) + '" text-anchor="middle">' + escapeText(title) + " <tspan class=\"cmp-strong\">" + plain(value, digits) + "</tspan></text>");
+    parts.push('<text class="cmp-inset-text" x="' + centre + '" y="' + (top + 33) + '" text-anchor="middle">' + escapeText(sentence) + "</text>");
+    parts.push('<text class="cmp-inset-text" x="' + centre + '" y="' + (top + 50) + '" text-anchor="middle">of ' + escapeText(pairs) + " character pairs</text>");
+    return parts.join("");
+  }
+
+  function pairsText(pairs) {
+    if (pairs >= 1e6) {
+      return (pairs / 1e6).toFixed(1) + " million";
+    }
+    return String(pairs).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  // The map, as the inside of an <svg> element.
+  //   names: { a: "Buffy Summers", b: "Bella Swan" }
+  //   options.link(slug): address of a trait page, or nothing for no links
+  function mapInner(meta, result, names, options) {
+    options = options || {};
+    var parts = [];
+    var count = result.count;
+    var index;
+
+    // The points: every trait pair both ways round.
+    var points = [];
+    for (index = 0; index < count; index++) {
+      var forward = toScreen(result.a[index], result.b[index]);
+      points.push({ x: forward.x, y: forward.y, trait: index, orientation: 0, product: result.product[index] });
+      var backward = toScreen(-result.a[index], -result.b[index]);
+      points.push({ x: backward.x, y: backward.y, trait: index, orientation: 1, product: result.product[index] });
+    }
+
+    // Histogram cells.
+    var binSize = SCORE_RANGE / BINS_PER_SIDE * 2;
+    var bins = {};
+    var most = 0;
+    function binOf(score) {
+      return Math.max(0, Math.min(2 * BINS_PER_SIDE - 1, Math.floor((score + SCORE_RANGE) / binSize)));
+    }
+    for (index = 0; index < count; index++) {
+      var both = [[result.a[index], result.b[index]], [-result.a[index], -result.b[index]]];
+      for (var way = 0; way < 2; way++) {
+        var key = binOf(both[way][0]) + "," + binOf(both[way][1]);
+        bins[key] = (bins[key] || 0) + 1;
+        most = Math.max(most, bins[key]);
+      }
+    }
+    parts.push('<g class="cmp-cells">');
+    Object.keys(bins).forEach(function (cellKey) {
+      var cell = cellKey.split(",");
+      var lowA = -SCORE_RANGE + Number(cell[0]) * binSize;
+      var lowB = -SCORE_RANGE + Number(cell[1]) * binSize;
+      var corners = [toScreen(lowA, lowB), toScreen(lowA + binSize, lowB), toScreen(lowA + binSize, lowB + binSize), toScreen(lowA, lowB + binSize)];
+      var strength = 0.16 + 0.84 * (most > 1 ? (bins[cellKey] - 1) / (most - 1) : 1);
+      parts.push('<path class="cmp-cell" fill-opacity="' + strength.toFixed(2) + '" d="' + path(corners, true) + '"/>');
+    });
+    parts.push("</g>");
+
+    // Lines of equal contribution to the similarity.
+    parts.push('<g class="cmp-contours">');
+    for (var level = 1; level <= 8; level++) {
+      var constant = Math.pow((SCORE_RANGE * level) / 9, 2);
+      for (var quadrant = 0; quadrant < 4; quadrant++) {
+        var signA = quadrant < 2 ? 1 : -1;
+        var signB = quadrant % 2 === 0 ? 1 : -1;
+        var curve = [];
+        for (var sample = 0; sample <= 40; sample++) {
+          var scoreA = constant / SCORE_RANGE + ((SCORE_RANGE - constant / SCORE_RANGE) * sample) / 40;
+          curve.push(toScreen(signA * scoreA, (signB * constant) / scoreA));
+        }
+        parts.push('<path class="cmp-contour" d="' + path(curve, false) + '"/>');
+      }
+    }
+    parts.push("</g>");
+
+    // Frame, the two zero lines, and the fit.
+    var top = toScreen(SCORE_RANGE, SCORE_RANGE);
+    var bottom = toScreen(-SCORE_RANGE, -SCORE_RANGE);
+    var left = toScreen(SCORE_RANGE, -SCORE_RANGE);
+    var right = toScreen(-SCORE_RANGE, SCORE_RANGE);
+    parts.push('<path class="cmp-frame" d="' + path([top, right, bottom, left], true) + '"/>');
+    parts.push('<path class="cmp-zero" d="' + path([toScreen(0, SCORE_RANGE), toScreen(0, -SCORE_RANGE)], false) + '"/>');
+    parts.push('<path class="cmp-zero" d="' + path([toScreen(SCORE_RANGE, 0), toScreen(-SCORE_RANGE, 0)], false) + '"/>');
+    var reach = Math.min(SCORE_RANGE, SCORE_RANGE / Math.abs(result.slope));
+    parts.push('<path class="cmp-fit" d="' + path([toScreen(-reach, -reach * result.slope), toScreen(reach, reach * result.slope)], false) + '"/>');
+
+    // Names around the edge.
+    var labels = edgeLabels(points);
+    var bars = [];
+    var leaders = [];
+    var texts = [];
+    for (index = 0; index < labels.length; index++) {
+      var label = labels[index];
+      var point = label.point;
+      var named = poles(meta, point.trait, point.orientation);
+      var kind = point.product >= 0 ? "shared" : "opposing";
+      var outward = Math.abs(label.angle) <= 90;
+      var angle = outward ? label.angle : label.angle + 180;
+      var barLength = result.largest > 0 ? (170 * Math.abs(point.product)) / result.largest : 0;
+      var transform = "translate(" + round(label.anchor.x) + " " + round(label.anchor.y) + ") rotate(" + round(angle) + ")";
+      var barX = outward ? 0 : -barLength;
+      bars.push('<rect class="cmp-bar ' + kind + '" data-t="' + point.trait + '" transform="' + transform + '" x="' + round(barX) + '" y="-8.5" width="' + round(barLength) + '" height="17"/>');
+      leaders.push('<line class="cmp-leader" x1="' + round(point.x) + '" y1="' + round(point.y) + '" x2="' + round(label.anchor.x) + '" y2="' + round(label.anchor.y) + '"/>');
+      var wording = outward
+        ? " " + escapeText(named.negative) + '⇒<tspan class="cmp-strong">' + escapeText(named.positive) + "</tspan>"
+        : '<tspan class="cmp-strong">' + escapeText(named.positive) + "</tspan>⇐" + escapeText(named.negative) + " ";
+      var text = '<text class="cmp-label" transform="' + transform + '" x="' + (outward ? 3 : -3) + '" y="4.5" text-anchor="' + (outward ? "start" : "end") + '">' + wording + "</text>";
+      var address = options.link ? options.link(named.slug) : "";
+      if (address) {
+        text = '<a href="' + escapeText(address) + '">' + text + "</a>";
+      }
+      texts.push('<g class="cmp-edge" data-t="' + point.trait + '">' + text + "</g>");
+    }
+    parts.push('<g class="cmp-bars">' + bars.join("") + "</g>");
+    parts.push('<g class="cmp-leaders">' + leaders.join("") + "</g>");
+    parts.push('<g class="cmp-labels">' + texts.join("") + "</g>");
+
+    // Markers for the listed trait pairs, shown when a row of the list is pointed at.
+    parts.push('<g class="cmp-markers">');
+    for (index = 0; index < result.top.length; index++) {
+      var trait = result.top[index];
+      var one = toScreen(result.a[trait], result.b[trait]);
+      var other = toScreen(-result.a[trait], -result.b[trait]);
+      parts.push('<g class="cmp-marker" data-t="' + trait + '"><circle cx="' + round(one.x) + '" cy="' + round(one.y) + '" r="7"/><circle cx="' + round(other.x) + '" cy="' + round(other.y) + '" r="7"/></g>');
+    }
+    parts.push("</g>");
+
+    // Words for the four corners and the four edges.
+    var nameA = escapeText(names.a);
+    var nameB = escapeText(names.b);
+    function lines(x, y, rows, anchor, rotation, className) {
+      var out = '<text class="' + (className || "cmp-corner") + '" text-anchor="' + (anchor || "middle") + '"' + (rotation ? ' transform="translate(' + x + " " + y + ") rotate(" + rotation + ')"' : ' transform="translate(' + x + " " + y + ')"') + ">";
+      for (var row = 0; row < rows.length; row++) {
+        out += '<tspan x="0" dy="' + (row === 0 ? 0 : 21) + '">' + rows[row] + "</tspan>";
+      }
+      return out + "</text>";
+    }
+    parts.push(lines(MAP.centreX, 26, ["↑ like both"], "middle", 0));
+    parts.push(lines(MAP.centreX, 978, ["unlike both ↓"], "middle", 0));
+    parts.push(lines(24, MAP.centreY, ["↑ like " + nameA, "but unlike " + nameB], "middle", -90));
+    parts.push(lines(MAP.width - 32, MAP.centreY, ["unlike " + nameA, "but like " + nameB + " ↓"], "middle", -90));
+    var diagonal = 352;
+    parts.push(lines(MAP.centreX - diagonal, MAP.centreY - diagonal, ["↑ like " + nameA], "middle", 45, "cmp-corner cmp-quiet"));
+    parts.push(lines(MAP.centreX + diagonal, MAP.centreY - diagonal, ["like " + nameB + " ↑"], "middle", -45, "cmp-corner cmp-quiet"));
+    parts.push(lines(MAP.centreX - diagonal, MAP.centreY + diagonal, ["↓ unlike " + nameB], "middle", -45, "cmp-corner cmp-quiet"));
+    parts.push(lines(MAP.centreX + diagonal, MAP.centreY + diagonal, ["unlike " + nameA + " ↓"], "middle", 45, "cmp-corner cmp-quiet"));
+
+    // Key to the cells.
+    var keyX = 28;
+    var keyY = 96;
+    var keySteps = Math.min(most, 8);
+    for (index = 0; index < keySteps; index++) {
+      var share = keySteps > 1 ? index / (keySteps - 1) : 1;
+      parts.push('<rect class="cmp-cell" fill-opacity="' + (0.16 + 0.84 * share).toFixed(2) + '" x="' + keyX + '" y="' + (keyY + (keySteps - 1 - index) * 16) + '" width="16" height="16"/>');
+    }
+    parts.push('<text class="cmp-small" x="' + (keyX + 22) + '" y="' + (keyY + 12) + '">' + most + "</text>");
+    parts.push('<text class="cmp-small" x="' + (keyX + 22) + '" y="' + (keyY + keySteps * 16 - 3) + '">1</text>');
+    parts.push('<text class="cmp-small" x="' + keyX + '" y="' + (keyY - 10) + '">trait pairs</text>');
+    parts.push('<text class="cmp-small" x="' + keyX + '" y="' + (keyY + keySteps * 16 + 20) + '">scores run from</text>');
+    parts.push('<text class="cmp-small" x="' + keyX + '" y="' + (keyY + keySteps * 16 + 35) + '">−0.5 to 0.5</text>');
+
+    // The fit, in words.
+    parts.push('<text class="cmp-small" text-anchor="end" x="' + (MAP.width - 24) + '" y="24"><tspan class="cmp-fit-word">—</tspan> RMA fit, slope ' + plain(result.slope, 2) + "</text>");
+    parts.push('<text class="cmp-small" text-anchor="end" x="' + (MAP.width - 24) + '" y="41">σ₁ = ' + result.sigmaA.toFixed(2) + ", σ₂ = " + result.sigmaB.toFixed(2) + "</text>");
+
+    // Where this pair sits among all pairs.
+    var pairs = pairsText(meta.pairs);
+    parts.push(insetDistribution(meta.similarity, result.similarity, result.similarityShare, 24, 910, "Similarity", "Less similar", "More similar", pairs, 2));
+    parts.push(insetDistribution(meta.alignment, result.alignment, result.alignmentShare, MAP.width - 254, 910, "Alignment cos θ", "Less aligned", "More aligned", pairs, 2));
+    parts.push('<text class="cmp-small cmp-based" text-anchor="middle" x="' + MAP.centreX + '" y="' + (MAP.height - 12) + '">based on ' + meta.counts.characters.toLocaleString("en-US") + " characters and " + meta.counts.traits + " traits across " + meta.counts.stories + " stories</text>");
+    return parts.join("\n");
+  }
+
+  // ------------------------------------------------------------------
+  // List
+
+  function listInner(meta, result, names, options) {
+    options = options || {};
+    var parts = [];
+    var centre = LIST.centreX;
+    parts.push('<text class="cmp-list-title" text-anchor="middle" x="' + centre + '" y="26">Leading similarity contributions</text>');
+    parts.push('<text class="cmp-list-head" text-anchor="end" x="' + (centre - 14) + '" y="58">Opposing traits ↑↓</text>');
+    parts.push('<text class="cmp-list-head" text-anchor="start" x="' + (centre + 14) + '" y="58">Shared traits ↑↑</text>');
+    for (var position = 0; position < result.top.length; position++) {
+      var trait = result.top[position];
+      var product = result.product[trait];
+      var y = LIST.top + position * LIST.rowHeight;
+      var width = result.largest > 0 ? (0.9 * LIST.halfWidth * Math.abs(product)) / result.largest : 0;
+      var row;
+      var named;
+      if (product >= 0) {
+        // written towards the end both characters share
+        named = poles(meta, trait, result.a[trait] >= 0 ? 0 : 1);
+        row = '<rect class="cmp-bar shared" x="' + centre + '" y="' + y + '" width="' + round(width) + '" height="' + (LIST.rowHeight - 4) + '"/>';
+        row += '<text class="cmp-row-text" text-anchor="end" x="' + (LIST.width - 8) + '" y="' + (y + 17) + '">' + escapeText(named.negative) + '⇒<tspan class="cmp-strong">' + escapeText(named.positive) + "</tspan>—" + (position + 1) + "</text>";
+      } else {
+        // character 1's end on the left, character 2's on the right
+        named = poles(meta, trait, result.a[trait] >= 0 ? 1 : 0);
+        row = '<rect class="cmp-bar opposing" x="' + round(centre - width) + '" y="' + y + '" width="' + round(width) + '" height="' + (LIST.rowHeight - 4) + '"/>';
+        row += '<text class="cmp-row-text" text-anchor="start" x="8" y="' + (y + 17) + '">' + (position + 1) + "—" + escapeText(named.negative) + " ⇔ " + escapeText(named.positive) + "</text>";
+      }
+      row = '<rect class="cmp-row-hit" x="0" y="' + (y - 2) + '" width="' + LIST.width + '" height="' + LIST.rowHeight + '"/>' + row;
+      var address = options.link ? options.link(named.slug) : "";
+      if (address) {
+        row = '<a href="' + escapeText(address) + '">' + row + "</a>";
+      }
+      parts.push('<g class="cmp-row" data-t="' + trait + '">' + row + "</g>");
+    }
+    var foot = LIST.top + LIST_COUNT * LIST.rowHeight + 12;
+    var unit = (0.9 * LIST.halfWidth) / 100;
+    parts.push('<line class="cmp-list-rule" x1="' + (centre - LIST.halfWidth) + '" y1="' + (foot - 8) + '" x2="' + (centre + LIST.halfWidth) + '" y2="' + (foot - 8) + '"/>');
+    parts.push('<rect class="cmp-bar opposing" x="' + round(centre - unit * Math.abs(result.opposing)) + '" y="' + foot + '" width="' + round(unit * Math.abs(result.opposing)) + '" height="24"/>');
+    parts.push('<rect class="cmp-bar shared" x="' + centre + '" y="' + foot + '" width="' + round(unit * result.shared) + '" height="24"/>');
+    parts.push('<text class="cmp-row-text" text-anchor="end" x="' + (centre - 6) + '" y="' + (foot + 17) + '">Opposing ' + signed(result.opposing, 2) + "</text>");
+    parts.push('<text class="cmp-row-text" text-anchor="start" x="' + (centre + 6) + '" y="' + (foot + 17) + '">Shared ' + signed(result.shared, 2) + "</text>");
+    var totalWidth = unit * Math.abs(result.similarity);
+    var totalKind = result.similarity >= 0 ? "shared" : "opposing";
+    var totalX = result.similarity >= 0 ? centre : centre - totalWidth;
+    parts.push('<rect class="cmp-bar total ' + totalKind + '" x="' + round(totalX) + '" y="' + (foot + 38) + '" width="' + round(totalWidth) + '" height="30"/>');
+    parts.push('<text class="cmp-list-total" text-anchor="middle" x="' + centre + '" y="' + (foot + 59) + '">Similarity ' + signed(result.similarity, 2) + "</text>");
+    return parts.join("\n");
+  }
+
+  // ------------------------------------------------------------------
+  // Whole figure, for node: header, map, and list in one SVG.
+
+  // Colours and type for a figure that stands alone. On the site, the same
+  // class names are styled by compare.css instead.
+  var FIGURE_STYLE = [
+    "text { font-family: 'Schibsted Grotesk', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif; fill: #1b1a38; }",
+    ".cmp-cell { fill: #2f6fb5; stroke: #8c8aa6; stroke-width: 0.25; }",
+    ".cmp-contour { fill: none; stroke: #1b1a38; stroke-width: 0.6; stroke-dasharray: 1 3; opacity: 0.55; }",
+    ".cmp-frame { fill: none; stroke: #8c8aa6; stroke-width: 1; }",
+    ".cmp-zero { fill: none; stroke: #3b3a55; stroke-width: 1.5; }",
+    ".cmp-fit { fill: none; stroke: #e0232e; stroke-width: 1.5; }",
+    ".cmp-fit-word { fill: #e0232e; font-weight: 700; }",
+    ".cmp-leader { stroke: #8c8aa6; stroke-width: 0.6; }",
+    ".cmp-label { font-size: 13px; }",
+    ".cmp-strong { font-weight: 700; }",
+    ".cmp-bar.shared { fill: #9fd3b0; fill-opacity: 0.5; }",
+    ".cmp-bar.opposing { fill: #f7a35c; fill-opacity: 0.45; }",
+    ".cmp-bar.total { fill-opacity: 0.8; }",
+    ".cmp-marker { display: none; }",
+    ".cmp-corner { font-size: 17px; fill: #5b5978; }",
+    ".cmp-quiet { font-size: 14px; }",
+    ".cmp-small { font-size: 12px; fill: #5b5978; }",
+    ".cmp-inset-area { fill: #d6d4e4; }",
+    ".cmp-inset-axis { stroke: #5b5978; stroke-width: 1; }",
+    ".cmp-inset-mark { stroke: #b80148; stroke-width: 1.5; }",
+    ".cmp-inset-mark-head { fill: #b80148; }",
+    ".cmp-inset-title { font-size: 15px; }",
+    ".cmp-inset-text { font-size: 13px; }",
+    ".cmp-list-title { font-size: 21px; font-weight: 700; font-family: 'Fraunces', 'Iowan Old Style', Georgia, serif; }",
+    ".cmp-list-head { font-size: 15px; font-weight: 700; }",
+    ".cmp-row-text { font-size: 15px; }",
+    ".cmp-row-hit { fill: none; }",
+    ".cmp-list-rule { stroke: #8c8aa6; stroke-width: 1; stroke-dasharray: 2 3; }",
+    ".cmp-list-total { font-size: 17px; font-weight: 700; }",
+    ".cmp-name { font-size: 30px; font-weight: 700; font-family: 'Fraunces', 'Iowan Old Style', Georgia, serif; }",
+    ".cmp-story { font-size: 20px; }",
+    ".cmp-archetype { font-size: 20px; font-weight: 700; }",
+    ".cmp-ratio { font-size: 14px; fill: #5b5978; }",
+    ".cmp-versus { font-size: 34px; }",
+    ".cmp-box-name { fill: #fbf9c0; }",
+    ".cmp-box-archetype { fill: #ffd5d4; }",
+    "a text, a tspan { cursor: pointer; }",
+  ].join("\n");
+
+  function estimateWidth(text, size, bold) {
+    return String(text).length * size * (bold ? 0.53 : 0.5) + 20;
+  }
+
+  // characterA and characterB: entries of meta.characters.
+  function figure(meta, characterA, characterB, scoresA, scoresB, options) {
+    options = options || {};
+    var result = compute(meta, scoresA, scoresB);
+    var names = { a: characterA.n, b: characterB.n };
+    var headHeight = 172;
+    var mapSize = 1000;
+    var listWidth = 600;
+    var width = mapSize + listWidth + 40;
+    var height = headHeight + MAP.height;
+    var listHeight = height - 30;
+    var parts = [];
+    parts.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + " " + height + '" width="' + width + '" height="' + height + '" font-family="sans-serif">');
+    parts.push("<title>" + escapeText(characterA.n + " versus " + characterB.n) + "</title>");
+    parts.push("<style>" + FIGURE_STYLE + "</style>");
+    if (options.background) {
+      parts.push('<rect x="0" y="0" width="' + width + '" height="' + height + '" fill="' + escapeText(options.background) + '"/>');
+    }
+    function side(character, number, anchorX, anchor) {
+      var out = "";
+      var direction = anchor === "end" ? -1 : 1;
+      function boxed(text, y, size, className, boxClass, bold, address) {
+        var boxWidth = estimateWidth(text, size, bold);
+        var boxX = direction < 0 ? anchorX - boxWidth : anchorX;
+        var block = '<rect class="' + boxClass + '" x="' + round(boxX) + '" y="' + (y - size - 4) + '" width="' + round(boxWidth) + '" height="' + (size + 14) + '"/>';
+        var label = '<text class="' + className + '" text-anchor="' + anchor + '" x="' + (anchorX + direction * 9) + '" y="' + y + '">' + escapeText(text) + "</text>";
+        if (address) {
+          label = '<a href="' + escapeText(address) + '">' + label + "</a>";
+        }
+        return block + label;
+      }
+      out += boxed(number + ". " + character.n, 44, 30, "cmp-name", "cmp-box-name", true, options.characterLink ? options.characterLink(character.k) : "");
+      out += boxed(character.s, 88, 20, "cmp-story", "cmp-box-name", false, options.storyLink ? options.storyLink(character.ss) : "");
+      var archetype = character.a && character.a.length ? character.a.join("-") : "Non-archetype";
+      out += boxed(archetype, 128, 20, "cmp-archetype", "cmp-box-archetype", true, options.archetypeLink && character.as ? options.archetypeLink(character.as) : "");
+      out += '<text class="cmp-ratio" text-anchor="' + anchor + '" x="' + (anchorX + direction * 9) + '" y="158">Archetype ratio ' + character.r.toFixed(1) + "</text>";
+      return out;
+    }
+    parts.push(side(characterA, 1, 468, "end"));
+    parts.push(side(characterB, 2, 532, "start"));
+    parts.push('<text class="cmp-versus" text-anchor="middle" x="500" y="46">⇔</text>');
+    parts.push('<svg x="0" y="' + headHeight + '" width="' + mapSize + '" height="' + MAP.height + '" viewBox="0 0 ' + MAP.width + " " + MAP.height + '">');
+    parts.push(mapInner(meta, result, names, options));
+    parts.push("</svg>");
+    var scaledListHeight = Math.min(listHeight, (listWidth * LIST.height) / LIST.width);
+    parts.push('<svg x="' + (mapSize + 20) + '" y="14" width="' + listWidth + '" height="' + round(scaledListHeight) + '" viewBox="0 0 ' + LIST.width + " " + LIST.height + '" preserveAspectRatio="xMidYMin meet">');
+    parts.push(listInner(meta, result, names, options));
+    parts.push("</svg>");
+    parts.push("</svg>");
+    return parts.join("\n");
+  }
+
+  return {
+    compute: compute,
+    mapInner: mapInner,
+    listInner: listInner,
+    figure: figure,
+    mapSize: { width: MAP.width, height: MAP.height },
+    listSize: { width: LIST.width, height: LIST.height },
+    listCount: LIST_COUNT,
+    figureStyle: FIGURE_STYLE,
+    escapeText: escapeText,
+  };
+});

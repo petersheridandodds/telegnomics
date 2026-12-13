@@ -7,3 +7,4 @@ cards/
 __pycache__/
 *.pyc
 .DS_Store
+figures/comparisons/
