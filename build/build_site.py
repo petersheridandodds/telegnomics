@@ -44,7 +44,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "086"
+BUILD_VERSION = "087"
 
 FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12
@@ -204,7 +204,7 @@ def compute(data):
     v1_codes, v1_ratios, v1_energy = assignment.assign(cosines, tables)
     levels = assignment.tier_levels(cosines)
     tier_codes, tier_energies = assignment.tier_codes(cosines, levels)
-    archetype_ratio = assignment.archetype_ratios(cosines, levels, tier_codes[0])
+    archetype_ratio = assignment.archetype_ratios(cosines, levels, tier_codes[0], tier_energies[0], tier_codes[1], tier_energies[1])
 
     squared = (ratings ** 2).sum(axis=0)
     distance_squared = squared[:, None] + squared[None, :] - 2 * ratings.T @ ratings
@@ -637,7 +637,7 @@ def character_page(index, context):
         archetype.append('<div class="tier">' + archetype_parts(dominant, cosine_row, linker) + "</div>")
         if secondary:
             archetype.append('<div class="tier secondary"><span class="with">with the sub-archetype</span>' + archetype_parts(secondary, cosine_row, linker) + "</div>")
-        archetype.append('<div class="ratio-line" title="Average energy of the archetype\'s dimensions over the largest energy on any other dimension">Archetype ratio <b>{}</b><span class="adv">, rank {} of {}{}</span></div>'.format(
+        archetype.append('<div class="ratio-line" title="Energy along the archetype over energy along the sub-archetype">Archetype ratio <b>{}</b><span class="adv">, rank {} of {}{}</span></div>'.format(
             number(computed["archetype_ratio"][index], 2), computed["archetype_ratio_rank"][index], total, context["steppers"]["archetype_ratio"][index]))
     if robustness is not None:
         near = int(robustness["dominant_adjacent_code"])
