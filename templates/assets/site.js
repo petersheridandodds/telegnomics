@@ -240,6 +240,7 @@ document.addEventListener("click", function (event) {
       notes: {
         size: "Overall strength: how far each character sits from the centre of character space, where 100 is the largest.",
         archetype: "Archetype strength: the size of each character along its archetype, from 0 for a non-archetype.",
+        ratio: "Archetype ratio: the average energy of a character's archetype dimensions over the largest energy on any other dimension. The higher, the more clearly the character is its archetype. Non-archetypes are 0.",
         name: "Alphabetical by first name.",
         story: "By story, then by overall strength within each story.",
       },
@@ -294,8 +295,12 @@ document.addEventListener("click", function (event) {
       var key = select.value;
       items.forEach(function (item, position) {
         item.querySelector(".rank").textContent = position + 1;
-        var shown = key === "archetype" ? number(item, "archetype") : number(item, "size");
-        item.querySelector(".strength").textContent = Math.round(shown);
+        if (key === "ratio") {
+          item.querySelector(".strength").textContent = number(item, "ratio").toFixed(1);
+        } else {
+          var shown = key === "archetype" ? number(item, "archetype") : number(item, "size");
+          item.querySelector(".strength").textContent = Math.round(shown);
+        }
         list.appendChild(item);
       });
       reverse.setAttribute("aria-pressed", reversed ? "true" : "false");

@@ -1053,3 +1053,7 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
   .pole-lists { gap: 8px; }
   .pole-lists .listpanel { padding-left: 10px; padding-right: 10px; }
 }
+
+/* Character pages: archetype ratio under the archetype capsules */
+.ratio-line { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.ratio-line b { color: var(--ink); font-variant-numeric: tabular-nums; }

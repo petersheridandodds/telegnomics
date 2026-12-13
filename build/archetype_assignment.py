@@ -175,6 +175,23 @@ def tier_codes(cosines, levels, depth=2):
     return codes, energies
 
 
+def archetype_ratios(cosines, levels, dominant_codes):
+    """Archetype ratio of each character under the tiered method: the average
+    energy of the dimensions in the dominant tier, over the largest energy on
+    any other dimension (the rest of the six, and dimensions 7 and up).
+    0 for a non-archetype."""
+    squared = cosines ** 2
+    six = squared[:, :6]
+    dominant = levels == 0
+    count = dominant.sum(axis=1)
+    mean = (six * dominant).sum(axis=1) / np.maximum(count, 1)
+    others_in_six = np.where(dominant, 0.0, six).max(axis=1)
+    outside = squared[:, 6:].max(axis=1)
+    competing = np.maximum(others_in_six, outside)
+    ratio = mean / np.maximum(competing, 1e-12)
+    return np.where(dominant_codes > 0, ratio, 0.0)
+
+
 def describe_tiers(cosine_row, level_row):
     """Every tier of one character, with energies, step ratios, and the floor test."""
     outside = float((cosine_row[6:] ** 2).max())

@@ -44,7 +44,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "085"
+BUILD_VERSION = "086"
 
 FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12
@@ -204,6 +204,7 @@ def compute(data):
     v1_codes, v1_ratios, v1_energy = assignment.assign(cosines, tables)
     levels = assignment.tier_levels(cosines)
     tier_codes, tier_energies = assignment.tier_codes(cosines, levels)
+    archetype_ratio = assignment.archetype_ratios(cosines, levels, tier_codes[0])
 
     squared = (ratings ** 2).sum(axis=0)
     distance_squared = squared[:, None] + squared[None, :] - 2 * ratings.T @ ratings
@@ -254,6 +255,8 @@ def compute(data):
         "secondary": tier_codes[1],
         "dominant_energy": 100 * tier_energies[0],
         "dominant_component": 100 * character_relative * np.sqrt(tier_energies[0]),
+        "archetype_ratio": archetype_ratio,
+        "archetype_ratio_rank": rank_descending(archetype_ratio),
         "character_distances": character_distances,
         "character_pairs": character_pairs,
         "trait_distances": trait_distances,
@@ -634,6 +637,8 @@ def character_page(index, context):
         archetype.append('<div class="tier">' + archetype_parts(dominant, cosine_row, linker) + "</div>")
         if secondary:
             archetype.append('<div class="tier secondary"><span class="with">with the sub-archetype</span>' + archetype_parts(secondary, cosine_row, linker) + "</div>")
+        archetype.append('<div class="ratio-line" title="Average energy of the archetype\'s dimensions over the largest energy on any other dimension">Archetype ratio <b>{}</b><span class="adv">, rank {} of {}{}</span></div>'.format(
+            number(computed["archetype_ratio"][index], 2), computed["archetype_ratio_rank"][index], total, context["steppers"]["archetype_ratio"][index]))
     if robustness is not None:
         near = int(robustness["dominant_adjacent_code"])
         share = float(robustness["dominant_adjacent_share"])
@@ -1214,6 +1219,7 @@ def characters_index(context):
         '<label class="sort-label">Order <select id="character-sort">'
         '<option value="size">Overall strength</option>'
         '<option value="archetype">Archetype strength</option>'
+        '<option value="ratio">Archetype ratio</option>'
         '<option value="name">Alphabetical</option>'
         '<option value="story">By story</option>'
         "</select></label>"
@@ -1237,7 +1243,7 @@ def characters_index(context):
         archetype_strength = computed["dominant_component"][index] if dominant else 0.0
         search = " ".join([person["name"], person["story"], label_text]).lower()
         lines.append(
-            '<li data-search="{search}" data-name="{name_key}" data-story="{story_key}" data-size="{size:.3f}" data-archetype="{archetype:.3f}">'
+            '<li data-search="{search}" data-name="{name_key}" data-story="{story_key}" data-size="{size:.3f}" data-archetype="{archetype:.3f}" data-ratio="{ratio:.4f}">'
             '<a href="{href}"><span class="rank"></span><span class="who">{name} <span class="from">({story})</span></span>'
             '<span class="meta">{label}</span><span class="strength"></span></a></li>'.format(
                 search=escape(search),
@@ -1245,6 +1251,7 @@ def characters_index(context):
                 story_key=escape(person["story"].lower()),
                 size=size,
                 archetype=archetype_strength,
+                ratio=float(computed["archetype_ratio"][index]),
                 href=escape(linker.page("characters", person["slug"])),
                 name=escape(person["name"]),
                 story=escape(person["story"]),
@@ -2090,6 +2097,7 @@ def main():
     context["steppers"] = {
         "size": steppers(computed["size_rank"], character_slugs, "characters", page_linker),
         "ratio": steppers(computed["v1_rank"], character_slugs, "characters", page_linker),
+        "archetype_ratio": steppers(computed["archetype_ratio_rank"], character_slugs, "characters", page_linker),
         "trait_size": steppers(computed["trait_size_rank"], trait_slugs, "traits", page_linker),
     }
 
