@@ -150,7 +150,7 @@ def compare_page(context):
     ]
     lines.append(
         '<section class="panel compare-controls">'
-        '<div class="compare-picker" data-side="a"><label for="compare-search-a">Character 1</label>'
+        '<div class="compare-picker" data-side="a"><label for="compare-search-a">Choose a character:</label>'
         '<div class="explore-search"><input type="search" id="compare-search-a" placeholder="Find a character" autocomplete="off">'
         '<ul class="explore-results" id="compare-results-a" role="listbox" hidden></ul></div></div>'
         '<div class="compare-buttons">'
@@ -161,7 +161,7 @@ def compare_page(context):
         '<button type="button" class="smallbutton" id="compare-swap" title="Swap the two characters">⇄ Swap</button>'
         '<button type="button" class="smallbutton" id="compare-random" title="Two characters at random">Random pair</button>'
         '</div>'
-        '<div class="compare-picker" data-side="b"><label for="compare-search-b">Character 2</label>'
+        '<div class="compare-picker" data-side="b"><label for="compare-search-b">Choose a character:</label>'
         '<div class="explore-search"><input type="search" id="compare-search-b" placeholder="Find a character" autocomplete="off">'
         '<ul class="explore-results" id="compare-results-b" role="listbox" hidden></ul></div></div>'
         "</section>"
