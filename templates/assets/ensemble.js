@@ -211,13 +211,24 @@
       var row = [];
       var advanced = dimension >= ARCHETYPE_DIMENSIONS;
       var leftClass = advanced ? "ens-pole ens-complex" : "ens-pole";
-      row.push('<line class="ens-axis" x1="' + axisLeft + '" y1="' + y + '" x2="' + (axisLeft + axisWidth) + '" y2="' + y + '"/>');
+      var leftHue = advanced ? "var(--dx)" : "var(--" + cssName(poles.left) + ")";
+      var rightHue = advanced ? "var(--dx)" : "var(--" + cssName(poles.right) + ")";
+      row.push('<line class="ens-axis" x1="' + axisLeft + '" y1="' + y + '" x2="' + (axisLeft + axisWidth / 2) + '" y2="' + y + '" style="stroke:' + leftHue + '"/>');
+      row.push('<line class="ens-axis" x1="' + (axisLeft + axisWidth / 2) + '" y1="' + y + '" x2="' + (axisLeft + axisWidth) + '" y2="' + y + '" style="stroke:' + rightHue + '"/>');
       row.push('<line class="ens-zero" x1="' + (axisLeft + axisWidth / 2) + '" y1="' + (y - 22) + '" x2="' + (axisLeft + axisWidth / 2) + '" y2="' + (y + 22) + '"/>');
       var leftLabel = advanced ? escapeText(poles.left.split("/").join("/​")) : escapeText(poles.left);
       var rightLabel = advanced ? escapeText(poles.right.split("/").join("/​")) : escapeText(poles.right);
       var dimensionLink = address("dimensions", poles.code);
-      row.push('<a href="' + escapeText(dimensionLink) + '"><text class="' + leftClass + '" x="' + (axisLeft - 14) + '" y="' + (y + 5) + '" text-anchor="end">' + leftLabel + "</text></a>");
-      row.push('<a href="' + escapeText(dimensionLink) + '"><text class="' + leftClass + '" x="' + (axisLeft + axisWidth + 14) + '" y="' + (y + 5) + '" text-anchor="start">' + rightLabel + "</text></a>");
+      if (!advanced) {
+        var leftWidth = poles.left.length * 9.6 + 26;
+        var rightWidth = poles.right.length * 9.6 + 26;
+        row.push('<rect class="ens-pill" x="' + (axisLeft - 12 - leftWidth).toFixed(1) + '" y="' + (y - 15) + '" width="' + leftWidth.toFixed(1) + '" height="30" rx="15" style="--hue:' + leftHue + '"/>');
+        row.push('<rect class="ens-pill" x="' + (axisLeft + axisWidth + 12) + '" y="' + (y - 15) + '" width="' + rightWidth.toFixed(1) + '" height="30" rx="15" style="--hue:' + rightHue + '"/>');
+      }
+      var leftX = advanced ? axisLeft - 14 : axisLeft - 12 - (poles.left.length * 9.6 + 26) / 2;
+      var rightX = advanced ? axisLeft + axisWidth + 14 : axisLeft + axisWidth + 12 + (poles.right.length * 9.6 + 26) / 2;
+      row.push('<a href="' + escapeText(dimensionLink) + '"><text class="' + leftClass + '" x="' + leftX.toFixed(1) + '" y="' + (y + 6) + '" text-anchor="' + (advanced ? "end" : "middle") + '">' + leftLabel + "</text></a>");
+      row.push('<a href="' + escapeText(dimensionLink) + '"><text class="' + leftClass + '" x="' + rightX.toFixed(1) + '" y="' + (y + 6) + '" text-anchor="' + (advanced ? "start" : "middle") + '">' + rightLabel + "</text></a>");
       var values = chosen.map(function (index) {
         return meta.characters[index].p[dimension];
       });
@@ -245,7 +256,7 @@
     var heightAdvanced = top + NAMED * rowHeight + 30;
     // the readout of the character pointed at
     linesHolder.innerHTML =
-      '<p class="ens-readout" id="ens-readout">&nbsp;</p>' +
+      '<div class="ens-readout" id="ens-readout"><span class="ens-readout-hint">Point at a dot or a name to see one character.</span></div>' +
       '<svg class="ens-svg basic-only" viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="Characters on the six archetype dimensions">' + ticks.join("") + rows.slice(0, ARCHETYPE_DIMENSIONS).join("") + "</svg>" +
       '<svg class="ens-svg adv" viewBox="0 0 ' + width + " " + heightAdvanced + '" role="img" aria-label="Characters on essential dimensions 1 to 11">' + ticks.join("") + rows.join("").replace(/ class="ens-row adv"/g, ' class="ens-row"') +
       '<text class="ens-tick" x="' + width / 2 + '" y="' + (top + ARCHETYPE_DIMENSIONS * rowHeight + 6) + '" text-anchor="middle">Essential dimensions 7 to 11: complex semantic differentials</text></svg>';
@@ -373,11 +384,15 @@
         for (var dimension = 0; dimension < ARCHETYPE_DIMENSIONS; dimension++) {
           var poles = polesOf(dimension);
           var value = character.p[dimension];
-          parts.push(Math.abs(value).toFixed(0) + " " + (value < 0 ? poles.left : poles.right));
+          var pole = value < 0 ? poles.left : poles.right;
+          parts.push('<span class="parts small"><span class="part a-' + cssName(pole) + '">' + Math.abs(value).toFixed(0) + " " + escapeText(pole) + "</span></span>");
         }
-        readout.innerHTML = '<span class="ensemble-swatch" style="background:' + colourOf(position) + '"></span><b>' + escapeText(character.n) + "</b> · " + escapeText(parts.join(" · "));
+        readout.innerHTML =
+          '<span class="ens-readout-name" style="--who:' + colourOf(position) + '"><span class="ensemble-swatch"></span>' + escapeText(character.n) + "</span>" +
+          '<span class="ens-readout-story">' + escapeText(character.s) + "</span>" +
+          '<span class="ens-readout-values">' + parts.join("") + "</span>";
       } else {
-        readout.innerHTML = "&nbsp;";
+        readout.innerHTML = '<span class="ens-readout-hint">Point at a dot or a name to see one character.</span>';
       }
     }
   }

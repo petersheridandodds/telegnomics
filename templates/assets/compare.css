@@ -135,11 +135,9 @@
 .ensemble-panel { margin-top: 18px; }
 .ensemble-panel h2 { margin-top: 0; }
 .ensemble-panel[hidden] { display: none; }
-.ens-readout { min-height: 1.4em; font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
-.ens-readout b { color: var(--ink); }
 .ens-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ens-svg text { font-family: var(--body); fill: var(--ink); }
-.ens-axis { stroke: var(--dx); stroke-width: 1.5; }
+.ens-axis { stroke: var(--dx); stroke-width: 4; stroke-linecap: round; opacity: 0.55; }
 .ens-zero { stroke: var(--rule); stroke-width: 1.5; }
 .ens-svg .ens-pole { font-size: 17px; font-weight: 600; }
 .ens-svg .ens-complex { font-size: 12px; font-weight: 400; fill: var(--muted); }
@@ -177,3 +175,15 @@ tr.dim { opacity: 0.4; }
 @media (max-width: 640px) {
   .compare-buttons { order: 0; justify-content: center; }
 }
+
+/* Ensemble: pole names as capsules in each archetype's colours, and the
+   character pointed at, large. */
+.ens-pill { fill: color-mix(in srgb, var(--hue) 22%, var(--surface)); stroke: var(--hue); stroke-width: 2; }
+.ens-svg .ens-pole { font-family: var(--display); font-size: 17px; font-weight: 700; }
+.ens-readout { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 6px 14px; height: 104px; overflow: hidden; box-sizing: border-box; margin: 6px 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--tint); }
+.ens-readout-hint { color: var(--muted); font-size: 14px; }
+.ens-readout-name { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-size: clamp(26px, 3.2vw, 40px); font-weight: 700; line-height: 1.1; color: var(--ink); }
+.ens-readout-name .ensemble-swatch { width: 22px; height: 22px; background: var(--who); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--who); margin-right: 4px; }
+.ens-readout-story { color: var(--muted); font-size: 15px; }
+.ens-readout-values { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+.ens-readout-values .part { font-size: 15px; padding-top: 3px; padding-bottom: 4px; }
