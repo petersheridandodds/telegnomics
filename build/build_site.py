@@ -44,7 +44,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "087"
+BUILD_VERSION = "088"
 
 FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12
@@ -638,7 +638,7 @@ def character_page(index, context):
         if secondary:
             archetype.append('<div class="tier secondary"><span class="with">with the sub-archetype</span>' + archetype_parts(secondary, cosine_row, linker) + "</div>")
         archetype.append('<div class="ratio-line" title="Energy along the archetype over energy along the sub-archetype">Archetype ratio <b>{}</b><span class="adv">, rank {} of {}{}</span></div>'.format(
-            number(computed["archetype_ratio"][index], 2), computed["archetype_ratio_rank"][index], total, context["steppers"]["archetype_ratio"][index]))
+            number(computed["archetype_ratio"][index], 1), computed["archetype_ratio_rank"][index], total, context["steppers"]["archetype_ratio"][index]))
     if robustness is not None:
         near = int(robustness["dominant_adjacent_code"])
         share = float(robustness["dominant_adjacent_share"])
