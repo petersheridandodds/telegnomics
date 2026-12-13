@@ -60,7 +60,6 @@
 .cmp-bar.total { fill-opacity: 0.6; }
 .cmp-bar.hot { fill-opacity: 0.8; }
 .cmp-svg .cmp-corner { font-size: 17px; fill: var(--muted); }
-.cmp-svg .cmp-quiet { font-size: 14px; }
 .cmp-svg .cmp-small { font-size: 12px; fill: var(--muted); }
 .cmp-inset-area { fill: var(--rule); }
 .cmp-inset-axis { stroke: var(--muted); stroke-width: 1; }

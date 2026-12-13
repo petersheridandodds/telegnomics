@@ -28,9 +28,9 @@
 //                         the MATLAB wrapper made; archetype-space figures
 //                         are named comparison-archetypes-...)
 //   --view NAME           advanced (default: symbols, offset axes with each
-//                         character's scores, RMA fit) or basic
+//                         character's scores) or basic
 //   --cells               a two-dimensional histogram instead of dots
-//   --no-rma              leave out the reduced major axis fit
+//   --rma                 draw the reduced major axis fit (off by default)
 //   --background COLOUR   page colour behind the figure (default: none)
 //   --list                with one or two search terms, list matching characters
 
@@ -58,7 +58,7 @@ function parseArguments(argumentList) {
     space: "both",
     view: "advanced",
     cells: false,
-    rma: true,
+    rma: false,
     names: [],
   };
   for (let position = 0; position < argumentList.length; position++) {
@@ -83,8 +83,8 @@ function parseArguments(argumentList) {
       options.view = argumentList[++position];
     } else if (argument === "--cells") {
       options.cells = true;
-    } else if (argument === "--no-rma") {
-      options.rma = false;
+    } else if (argument === "--rma") {
+      options.rma = true;
     } else if (argument === "--list") {
       options.list = true;
     } else if (argument === "--help" || argument === "-h") {

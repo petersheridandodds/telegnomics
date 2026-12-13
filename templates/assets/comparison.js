@@ -478,8 +478,8 @@
   //   options.view: "basic", "advanced", or "both" (default)
   //   options.marks: "dots" (default) or "cells" (a two-dimensional
   //     histogram, as on the MATLAB cards)
-  //   options.rma: false to leave out the reduced major axis fit, which is
-  //     otherwise part of the advanced view
+  //   options.rma: true to draw the reduced major axis fit (advanced view
+  //     only; off by default)
   function mapInner(meta, result, names, options) {
     options = options || {};
     var view = viewer(options.view);
@@ -576,7 +576,7 @@
     // The offset axes, with each character's scores, and the reduced
     // major axis fit: the advanced view.
     var advancedParts = offsetAxis(space, frame, "a", names.a) + offsetAxis(space, frame, "b", names.b);
-    if (options.rma !== false) {
+    if (options.rma === true) {
       var reach = Math.min(range, range / Math.abs(result.slope));
       advancedParts += '<path class="cmp-fit" d="' + path([toScreen(-reach, -reach * result.slope), toScreen(reach, reach * result.slope)], false) + '"/>';
       advancedParts += '<text class="cmp-small" text-anchor="end" x="' + (MAP.width - 24) + '" y="148"><tspan class="cmp-fit-word">—</tspan> RMA fit, slope ' + plain(result.slope, 2) + "</text>";
@@ -586,6 +586,11 @@
 
     // Names around the edge.
     var labels = edgeLabels(points, frame);
+    // What the words for the corners and edges must clear: the dots, the
+    // names around the edge (their length estimated from their letters),
+    // and, in the advanced view, the offset axes.
+    var obstacles = points.slice();
+    var showsAdvanced = options.view !== "basic";
     var bars = [];
     var leaders = [];
     var texts = [];
@@ -610,6 +615,14 @@
         text = '<a href="' + escapeText(address) + '">' + text + "</a>";
       }
       texts.push('<g class="cmp-edge" data-t="' + point.index + '">' + text + "</g>");
+      var reachOut = Math.max(barLength, 7.2 * (named.negative.length + named.positive.length + 2) + 6);
+      var normalAngle = (label.angle * Math.PI) / 180;
+      for (var piece = 1; piece <= 4; piece++) {
+        obstacles.push({
+          x: label.anchor.x + ((reachOut * piece) / 4) * Math.cos(normalAngle),
+          y: label.anchor.y + ((reachOut * piece) / 4) * Math.sin(normalAngle),
+        });
+      }
     }
     parts.push('<g class="cmp-bars">' + bars.join("") + "</g>");
     parts.push('<g class="cmp-leaders">' + leaders.join("") + "</g>");
@@ -628,17 +641,52 @@
     // Words for the four corners and the four edges, arrows above or below.
     var nameA = escapeText(names.a);
     var nameB = escapeText(names.b);
-    parts.push(stacked(MAP.centreX, 44, ["↑", "like", "both"], 0));
-    parts.push(stacked(MAP.centreX, 952, ["unlike", "both", "↓"], 0));
-    parts.push(stacked(52, MAP.centreY, ["↑", "like " + nameA, "but unlike " + nameB], -90));
-    parts.push(stacked(MAP.width - 52, MAP.centreY, ["unlike " + nameA, "but like " + nameB, "↓"], -90));
-    var diagonal = 470;
-    var corner = diagonal * SQRT_HALF;
-    parts.push(stacked(MAP.centreX - corner, MAP.centreY - corner, ["↑", "like", nameA], -45, "cmp-corner cmp-quiet"));
-    parts.push(stacked(MAP.centreX + corner, MAP.centreY - corner, ["↑", "like", nameB], 45, "cmp-corner cmp-quiet"));
-    var lowCorner = 500 * SQRT_HALF;
-    parts.push(stacked(MAP.centreX - lowCorner, MAP.centreY + lowCorner, ["unlike", nameB, "↓"], 45, "cmp-corner cmp-quiet"));
-    parts.push(stacked(MAP.centreX + lowCorner, MAP.centreY + lowCorner, ["unlike", nameA, "↓"], -45, "cmp-corner cmp-quiet"));
+    // Each sits just beyond whatever lies out in its direction (within
+    // 25 degrees either side), no nearer than the frame and no further
+    // than its place on the full map.
+    var halfDiagonal = MAP.halfDiagonal;
+    var edgeDistance = halfDiagonal * SQRT_HALF;
+    var axisReach = edgeDistance + MAP.axisGap + 64;
+    if (showsAdvanced) {
+      [-1, 1].forEach(function (sideSign) {
+        obstacles.push({ x: MAP.centreX + sideSign * axisReach * SQRT_HALF, y: MAP.centreY + axisReach * SQRT_HALF });
+      });
+    }
+    function placed(angleDegrees, nearest, furthest, clearance) {
+      var angle = (angleDegrees * Math.PI) / 180;
+      var directionX = Math.cos(angle);
+      var directionY = Math.sin(angle);
+      var reach = 0;
+      for (var which = 0; which < obstacles.length; which++) {
+        var offsetX = obstacles[which].x - MAP.centreX;
+        var offsetY = obstacles[which].y - MAP.centreY;
+        var distance = Math.hypot(offsetX, offsetY);
+        if (distance === 0) {
+          continue;
+        }
+        if ((offsetX * directionX + offsetY * directionY) / distance >= Math.cos((25 * Math.PI) / 180)) {
+          reach = Math.max(reach, offsetX * directionX + offsetY * directionY);
+        }
+      }
+      var distanceOut = Math.min(furthest, Math.max(nearest, reach + clearance));
+      return { x: MAP.centreX + distanceOut * directionX, y: MAP.centreY + distanceOut * directionY };
+    }
+    var at = placed(-90, halfDiagonal + 40, MAP.centreY - 44, 40);
+    parts.push(stacked(at.x, at.y, ["↑", "like", "both"], 0));
+    at = placed(90, halfDiagonal + 40, 452, 40);
+    parts.push(stacked(at.x, at.y, ["unlike", "both", "↓"], 0));
+    at = placed(180, halfDiagonal + 40, MAP.centreX - 52, 40);
+    parts.push(stacked(at.x, at.y, ["↑", "like " + nameA, "but unlike " + nameB], -90));
+    at = placed(0, halfDiagonal + 40, MAP.centreX - 52, 40);
+    parts.push(stacked(at.x, at.y, ["unlike " + nameA, "but like " + nameB, "↓"], -90));
+    at = placed(-135, edgeDistance + 40, 470, 40);
+    parts.push(stacked(at.x, at.y, ["↑", "like", nameA], -45));
+    at = placed(-45, edgeDistance + 40, 470, 40);
+    parts.push(stacked(at.x, at.y, ["↑", "like", nameB], 45));
+    at = placed(135, edgeDistance + 40, 500, 40);
+    parts.push(stacked(at.x, at.y, ["unlike", nameB, "↓"], 45));
+    at = placed(45, edgeDistance + 40, 500, 40);
+    parts.push(stacked(at.x, at.y, ["unlike", nameA, "↓"], -45));
 
     // Key to the cells.
     if (options.marks === "cells") {
@@ -753,7 +801,6 @@
     ".cmp-bar.total { fill-opacity: 0.8; }",
     ".cmp-marker { display: none; }",
     ".cmp-corner { font-size: 17px; fill: #5b5978; }",
-    ".cmp-quiet { font-size: 15px; }",
     ".cmp-small { font-size: 12px; fill: #5b5978; }",
     ".cmp-inset-area { fill: #d6d4e4; }",
     ".cmp-inset-axis { stroke: #5b5978; stroke-width: 1; }",

@@ -147,7 +147,7 @@ list layout of the comparison cards (`figousiometer7373_character_comparison110.
   top, "unlike both" at the bottom, each character's own corner left and
   right. Every trait pair appears both ways round, so the map is symmetric
   about its centre. Dotted curves are lines of equal contribution to the
-  similarity; the red line is the reduced major axis fit. Trait pairs around
+  similarity. Trait pairs around
   the edge of the cloud are named, found by walking the convex hull.
 - **List.** The 40 trait pairs that contribute most to the similarity:
   shared ones to the right, opposing ones to the left (character 1's end on
@@ -165,7 +165,7 @@ the MATLAB cards' two-dimensional histogram is still there (`--cells`).
 
 Basic view: plain words (Similarity, Cosine). Advanced view: the symbols
 (⟨χ₁, χ₂⟩, cos θ), the offset axes with each character's scores (x₁, x₂),
-the inset axis labels, and the reduced major axis fit.
+and the inset axis labels. (The reduced major axis fit is gone from the site; the script draws it with `--rma`.)
 
 The pair and space are in the address (`?a=<character>&b=<character>&space=archetypes`);
 character pages link to it with themselves as character 1.
@@ -191,7 +191,7 @@ copy of the site:
 
 By default it makes both spaces, as the MATLAB wrapper did (archetype-space
 figures are named `comparison-archetypes-...`), in the advanced view; see
-`--space`, `--view`, `--cells`, and `--no-rma`.
+`--space`, `--view`, `--cells`, and `--rma`.
 Characters are named as in the MATLAB wrapper: part of the name and part of
 the story, any case. `--pdf` also prints each figure to a one-page PDF the
 size of the figure, with Chrome or Chromium (`--chrome PATH` if it is not
