@@ -167,7 +167,8 @@ def compare_page(context):
         "</div>"
     )
     lines.append(
-        '<p class="sub compare-note">Each small square of the map counts trait pairs by the two characters’ scores, from −0.5 to 0.5, with every pair shown both ways round. '
+        '<p class="sub compare-note">Each dot on the map is a trait pair, placed by the two characters’ scores on it (from −0.5 to 0.5), with every pair shown both ways round. '
+        "Green dots are pairs the two characters share; orange dots are pairs they split on. "
         "Pairs near the top describe both characters; pairs to the left and right describe one and not the other. "
         "Similarity is the inner product of the two characters’ scores over all {traits} trait pairs, scaled so that the most similar two of the {characters:,} characters score 100. "
         "Alignment is the cosine of the angle between them. "
