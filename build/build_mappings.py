@@ -203,6 +203,35 @@ def mappings_home(context):
     return {"title": "Mappings", "description": "Frameworks for people and characters mapped into the Ousiome and the Archetypome: Dungeons & Dragons first.", "content": "\n".join(lines), "home": True}
 
 
+def citation_html(settings):
+    """How to cite the D&D mapping: its Zenodo archive (all versions), shown
+    only once config/mappings/dungeons_and_dragons.json has its DOI."""
+    archive = settings.get("archive") or {}
+    doi = archive.get("concept_doi")
+    if not doi:
+        return ""
+    authors = archive["authors"]
+    names = ", ".join("{} {}".format(person["given"], person["family"]) for person in authors)
+    year = archive.get("year") or ""
+    address = "https://doi.org/" + doi
+    text = '{} ({}). <i>{}</i>. Zenodo. <a class="textlink" href="{}">{}</a>'.format(
+        escape(names), escape(str(year)), escape(archive["title"]), escape(address), escape(address))
+    bibtex_authors = " and ".join("{}, {}".format(person["family"], person["given"]) for person in authors)
+    key = "{}{}telegnomics-dnd".format(authors[0]["family"].lower(), year)
+    bibtex = "\n".join([
+        "@misc{" + key + ",",
+        "  author    = {" + bibtex_authors + "},",
+        "  title     = {" + archive["title"] + "},",
+        "  year      = {" + str(year) + "},",
+        "  publisher = {Zenodo},",
+        "  doi       = {" + doi + "},",
+        "  url       = {" + address + "},",
+        "}",
+    ])
+    return ('<section class="cite-block"><h2>How to cite</h2><p>{}</p>'
+            '<details><summary>BibTeX</summary><pre>{}</pre></details></section>').format(text, escape(bibtex))
+
+
 def cube_page(context):
     """The D&D opener: the cube of meaning and archetypes loses its outer
     slices, and the middle slice turns into the alignment chart (mappings-cube.js).
@@ -231,6 +260,7 @@ def cube_page(context):
     for page, kind, title, text in entries:
         lines.append('<a href="{}"><span class="kindlabel">{}</span><b>{}</b><span>{}</span></a>'.format(escape(linker.mapping(page)), kind, title, text))
     lines.append("</div>")
+    lines.append(citation_html(context["settings"]))
     return {
         "title": "Dungeons & Dragons",
         "description": "D&D's alignment chart is the structure-danger plane of the cube of meaning and archetypes, turned a quarter: an animation.",
@@ -335,6 +365,7 @@ def story_page(context):
                      escape(linker.mapping("sources")), escape(linker.mapping("gygax-pairs")), escape(linker.mapping("method")),
                      escape(linker.part("archetypome", context["archetypome_present"], ARCHETYPOME_ADDRESS, "stories/"))))
     lines.append("</div></div>")
+    lines.append(citation_html(settings))
     return {
         "title": "The analysis · Dungeons & Dragons",
         "description": "An analysis: D&D's alignment chart, Law ⇔ Chaos and Evil ⇔ Good, measured in archetype space, is the structure-danger plane turned a quarter.",

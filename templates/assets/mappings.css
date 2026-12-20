@@ -222,3 +222,8 @@ body[data-part="mappings"] .page > * { grid-column: 1 / -1; }
 #cube-step { margin: 4px 0 0; font-size: 15px; color: #595959; min-height: 1.5em; }
 .cube-next { margin-top: 22px; }
 .cube-next .kindlabel { display: block; margin-bottom: 2px; }
+
+/* How to cite the D&D mapping (its Zenodo archive), on the opener and the analysis */
+.cite-block { max-width: 68ch; margin: 28px 0 8px; font-size: 15px; }
+.cite-block h2 { font-family: var(--display); font-size: 22px; margin: 0 0 6px; }
+.cite-block pre { overflow-x: auto; font-size: 13px; background: var(--tint); padding: 10px 12px; border-radius: 6px; }
