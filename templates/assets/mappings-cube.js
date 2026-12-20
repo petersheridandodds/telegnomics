@@ -375,8 +375,10 @@ function draw(t) {
   //// the tilde and C
   if (S.match > 0.01) {
     const slide = 24 * (1 - S.match);
-    const [tx, ty] = stacked ? [200, 500 + 40] : [400 + gapWidth / 2, cy];
-    out += `<text x="${f(tx)}" y="${f(ty + 16)}" text-anchor="middle" font-size="52" fill="${ink}" opacity="${f(S.match)}">∼</text>`;
+    const [tx, ty] = stacked ? [200, 511] : [400 + gapWidth / 2, cy];
+    //// on a phone, with C below B, the tilde turns upright to join them
+    const tildeTurn = stacked ? ` transform="rotate(90 ${f(tx)} ${f(ty)})"` : "";
+    out += `<text x="${f(tx)}" y="${f(ty + 16)}" text-anchor="middle" font-size="52" fill="${ink}" opacity="${f(S.match)}"${tildeTurn}>∼</text>`;
     const [ccx, ccy] = stacked ? [200 + 0, 500 + 80 + 220 + slide] : [400 + gapWidth + 200 + slide, cy];
     const titleY = stacked ? ccy - chartSide / 2 - 28 : 31;
     const titleX = stacked ? 8 : 400 + gapWidth + 8;

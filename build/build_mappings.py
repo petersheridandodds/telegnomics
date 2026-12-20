@@ -40,7 +40,7 @@ if HERE not in sys.path:
 import build_site as archetypome
 import site_shell
 
-MAPPINGS_BUILD_VERSION = "006"
+MAPPINGS_BUILD_VERSION = "007"
 ARCHETYPOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/archetypome/"
 OUSIOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/ousiome/"
 
