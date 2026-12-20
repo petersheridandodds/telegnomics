@@ -209,3 +209,16 @@ body[data-part="mappings"] .page > * { grid-column: 1 / -1; }
 .oo-step.evo-step-counted { min-height: 120vh; }
 .evo-count { font-family: var(--display); }
 .evo-note { font-size: 14px !important; color: var(--muted); }
+
+/* The D&D opener: the cube-to-chart animation (mappings-cube.js). The plate
+   keeps the paper's cream ground and dark ink in both themes, as a figure. */
+.cube-lede { max-width: 62ch; font-size: 18px; line-height: 1.45; color: var(--muted); margin: 10px 0 0; }
+.cube-plate { margin: 18px 0 8px; padding: 14px 16px 10px; background: #fffff5; color: #262626; border-radius: 10px; border: 1px solid var(--rule); }
+#cube-stage { display: block; width: 100%; height: auto; max-height: 76vh; font-family: var(--display); }
+.cube-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 8px; }
+.cube-controls button { font: 600 15px/1 var(--body); min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid #6799bf; background: transparent; color: #262626; border-radius: 6px; cursor: pointer; }
+.cube-controls button:focus-visible, .cube-controls input:focus-visible { outline: 3px solid #6799bf; outline-offset: 2px; }
+.cube-controls input[type=range] { flex: 1 1 220px; accent-color: #6799bf; height: 44px; }
+#cube-step { margin: 4px 0 0; font-size: 15px; color: #595959; min-height: 1.5em; }
+.cube-next { margin-top: 22px; }
+.cube-next .kindlabel { display: block; margin-bottom: 2px; }

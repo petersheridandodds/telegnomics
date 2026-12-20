@@ -9,8 +9,12 @@ The Mappings need no data folder: the numbers they show are small and are kept
 in config/mappings/ (see build/import_dnd_results.py).
 
     mappings/                                       main page: one card per mapping
-    mappings/dungeons-and-dragons/                  a scrolling story: from the archetype frame
-                                                    to the alignment chart; ?step=3
+    mappings/dungeons-and-dragons/                  the opener: the cube of meaning turns into the
+                                                    alignment chart (an animation, mappings-cube.js);
+                                                    old ?step= links go on to analysis/
+    mappings/dungeons-and-dragons/analysis/         the analysis, told by scrolling: three LLM
+                                                    judges place the alignment poles in archetype
+                                                    space; ?step=3
     mappings/dungeons-and-dragons/war-games/        from Prussian wargames to Chainmail and D&D
     mappings/dungeons-and-dragons/alignment-chart/  a scrolling story: the chart from 1953 to the
                                                     present, morphing edition to edition; ?step=5
@@ -36,7 +40,7 @@ if HERE not in sys.path:
 import build_site as archetypome
 import site_shell
 
-MAPPINGS_BUILD_VERSION = "005"
+MAPPINGS_BUILD_VERSION = "006"
 ARCHETYPOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/archetypome/"
 OUSIOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/ousiome/"
 
@@ -199,8 +203,45 @@ def mappings_home(context):
     return {"title": "Mappings", "description": "Frameworks for people and characters mapped into the Ousiome and the Archetypome: Dungeons & Dragons first.", "content": "\n".join(lines), "home": True}
 
 
+def cube_page(context):
+    """The D&D opener: the cube of meaning and archetypes loses its outer
+    slices, and the middle slice turns into the alignment chart (mappings-cube.js).
+    The wording is a placeholder for Peter's own."""
+    linker = context["linker"]
+    lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Dungeons &amp; Dragons</span></div>'
+             '<h1 class="story-title">The alignment chart is a slice of meaning, turned</h1>'
+             '<p class="cube-lede">The middle slice of the cube of meaning and archetypes, the structure-danger plane, '
+             'turned face on and a quarter turn clockwise, is a three-by-three chart that corresponds to D&amp;D\'s alignment chart.</p></section>']
+    lines.append('<figure class="cube-plate">'
+                 '<svg id="cube-stage" data-analysis="{}" role="img" aria-label="Animation: the cube of meaning and archetypes becomes the rotated structure-danger plane, shown beside the D&amp;D alignment chart"></svg>'
+                 '<div class="cube-controls"><button id="cube-play" type="button" aria-label="Play">Play</button>'
+                 '<button id="cube-replay" type="button">Replay</button>'
+                 '<input id="cube-scrub" type="range" min="0" max="1000" value="0" aria-label="Position in the animation"></div>'
+                 '<p id="cube-step" aria-live="polite"></p></figure>'.format(escape(linker.mapping("analysis"))))
+    entries = [
+        ("analysis", "Analysis", "The analysis",
+         "Three language models read Gygax\'s (1976) and the Player\'s Handbook\'s (2000) alignment poles and place them in the archetype space of 2,000 characters. Told by scrolling."),
+        ("war-games", "History", "From war games to D&amp;D", "Prussian wargames to <i>Chainmail</i>."),
+        ("alignment-chart", "History", "How the alignment chart grew", "From <i>Chainmail</i>\'s three boxes to the fifth edition, chart by chart."),
+        ("sources", "Analysis", "The two sources side by side", "Gygax (1976) and the Player\'s Handbook (2000)."),
+        ("gygax-pairs", "Analysis", "Gygax\'s thirteen antonym pairs", "Each pair placed in archetype space."),
+        ("method", "Method", "How it was done", "How the judges were asked, and what is computed."),
+    ]
+    lines.append('<div class="cards main-cards cube-next">')
+    for page, kind, title, text in entries:
+        lines.append('<a href="{}"><span class="kindlabel">{}</span><b>{}</b><span>{}</span></a>'.format(escape(linker.mapping(page)), kind, title, text))
+    lines.append("</div>")
+    return {
+        "title": "Dungeons & Dragons",
+        "description": "D&D's alignment chart is the structure-danger plane of the cube of meaning and archetypes, turned a quarter: an animation.",
+        "content": "\n".join(lines),
+        "scripts": ["mappings-cube.js"],
+        "page_class": "storypage dndpage",
+    }
+
+
 def story_page(context):
-    """A story told by scrolling: one three-dimensional view stays in place while
+    """The analysis, told by scrolling: one three-dimensional view stays in place while
     the steps scroll past, and each step turns it (mappings.js)."""
     linker = context["linker"]
     settings = context["settings"]
@@ -266,8 +307,10 @@ def story_page(context):
         },
     ]
 
-    lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Story</span><span class="eyebrow-note">Scroll to turn the space</span></div>'
-             '<h1 class="story-title">The alignment chart is in archetype space</h1></section>']
+    lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Analysis</span><span class="eyebrow-note">Scroll to turn the space</span></div>'
+             '<h1 class="story-title">The alignment chart is in archetype space</h1>'
+             '<p class="cube-lede">An analysis: three language models read D&amp;D\'s alignment poles, as Gygax (1976) and the Player\'s Handbook (2000) describe them, '
+             'and place each pole among the archetype dimensions of 2,000 fictional characters.</p></section>']
     lines.append('<div class="oo-story dnd-story">')
     lines.append('<div class="oo-story-plot"><div class="dnd-turn" id="dnd-turn">'
                  '<div class="dnd-turn-head"><div class="dnd-source-toggle" role="group" aria-label="Source">'
@@ -293,8 +336,8 @@ def story_page(context):
                      escape(linker.part("archetypome", context["archetypome_present"], ARCHETYPOME_ADDRESS, "stories/"))))
     lines.append("</div></div>")
     return {
-        "title": "Dungeons & Dragons",
-        "description": "D&D's alignment chart, Law ⇔ Chaos and Evil ⇔ Good, is the structure-danger plane of archetype space, turned a quarter.",
+        "title": "The analysis · Dungeons & Dragons",
+        "description": "An analysis: D&D's alignment chart, Law ⇔ Chaos and Evil ⇔ Good, measured in archetype space, is the structure-danger plane turned a quarter.",
         "content": "\n".join(lines),
         "scripts": ["mappings-dnd-data.js"],
         "page_class": "storypage dndpage",
@@ -390,7 +433,7 @@ def method_page(context):
     lines.append('<section class="dnd-prose dnd-method">')
     for heading, text in paragraphs:
         lines.append("<h2>{}</h2><p>{}</p>".format(escape(heading), escape(text)))
-    lines.append('<p class="sub">The prompts and every judge\'s answers are in the paper\'s supplementary material. Back to <a class="textlink" href="{}">the story</a>.</p>'.format(escape(linker.mapping())))
+    lines.append('<p class="sub">The prompts and every judge\'s answers are in the paper\'s supplementary material. Back to <a class="textlink" href="{}">the analysis</a>.</p>'.format(escape(linker.mapping("analysis"))))
     lines.append("</section>")
     return {
         "title": "Method · Dungeons & Dragons",
@@ -494,7 +537,7 @@ def war_games_page(context):
     lines.append("</div>")
     lines.append('<section class="wg-intro"><p>Next: <a class="textlink" href="{}">How the alignment chart grew from <i>Chainmail</i>\'s three boxes</a>, '
                  'and <a class="textlink" href="{}">where it sits in archetype space</a>.</p></section>'.format(
-                     escape(linker.mapping("alignment-chart")), escape(linker.mapping())))
+                     escape(linker.mapping("alignment-chart")), escape(linker.mapping("analysis"))))
     sources = [
         "J. C. L. Hellwig, the first Prussian wargame, 1780.",
         "R. L. Stevenson, on the attic wargames with Lloyd Osbourne, published 1898.",
@@ -625,7 +668,7 @@ def alignment_chart_page(context):
     lines.append('<section class="dnd-prose"><p>Next: <a class="textlink" href="{}">Where the chart sits in archetype space</a>, '
                  'or back to <a class="textlink" href="{}">the war games it came from</a>.</p>'
                  '<p class="sub">Text from the paper\'s history of alignment; the charts are its Figure, panels A to I.</p></section>'.format(
-                     escape(linker.mapping()), escape(linker.mapping("war-games"))))
+                     escape(linker.mapping("analysis")), escape(linker.mapping("war-games"))))
     return {
         "title": "How the alignment chart grew · Dungeons & Dragons",
         "description": "The D&D alignment chart from Anderson, Moorcock, and Chainmail to the fifth edition: nine charts, morphing from one to the next.",
@@ -651,7 +694,8 @@ def render(page, kind, depth, context, shell):
     # page, a list of mappings, has none.
     links = [] if home else [
         ("Mappings", linker.home()),
-        ("D&D story", linker.mapping()),
+        ("D&D", linker.mapping()),
+        ("Analysis", linker.mapping("analysis")),
         ("War games", linker.mapping("war-games")),
         ("Alignment chart", linker.mapping("alignment-chart")),
         ("Sources", linker.mapping("sources")),
@@ -717,7 +761,7 @@ def build(out, offline, root=None, quiet=False):
         "footer": site_shell.footer_html(about, [("Archetypometrics", "https://compstorylab.org/archetypometrics/"), ("Computational Story Lab", "https://compstorylab.org/")], version_line),
     }
 
-    for name in ("site.css", "site.js", "telegnomics.css", "mappings.css", "mappings.js", "evolution.js"):
+    for name in ("site.css", "site.js", "telegnomics.css", "mappings.css", "mappings.js", "evolution.js", "mappings-cube.js"):
         write_text(os.path.join(out, "assets", name), read_text("templates", "assets", name))
     write_text(os.path.join(out, "assets", "mappings-dnd-data.js"), data_file(settings, results))
     write_text(os.path.join(out, "assets", "mappings-evolution-data.js"),
@@ -726,7 +770,8 @@ def build(out, offline, root=None, quiet=False):
     slug = settings["slug"]
     pages = [
         (["mappings", "index.html"], "", 1, lambda: mappings_home(context)),
-        (["mappings", slug, "index.html"], "mapping", 2, lambda: story_page(context)),
+        (["mappings", slug, "index.html"], "mapping", 2, lambda: cube_page(context)),
+        (["mappings", slug, "analysis", "index.html"], "mapping", 3, lambda: story_page(context)),
         (["mappings", slug, "war-games", "index.html"], "mapping", 3, lambda: war_games_page(context)),
         (["mappings", slug, "alignment-chart", "index.html"], "mapping", 3, lambda: alignment_chart_page(context)),
         (["mappings", slug, "sources", "index.html"], "mapping", 3, lambda: sources_page(context)),
