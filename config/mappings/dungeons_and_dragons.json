@@ -44,8 +44,8 @@
     {"title": "HEXACO", "text": "Six factors of personality."}
   ],
   "archive": {
-    "note": "The D&D mapping's own archive: repository petersheridandodds/telegnomics-of-dungeons-and-dragons-alignment-charts, released to Zenodo through its GitHub connection (build/export_dnd_archive.py). Each repository that makes up Telegnomics gets its own Zenodo archive in time. Fill doi with a release's DOI, concept_doi with the all-versions DOI, and year once Zenodo mints them; the pages show the citation only when concept_doi is set. Title, description, and authors are placeholders for Peter's own.",
-    "title": "Telegnomics: Dungeons & Dragons alignment mapped into the dimensions of meaning and archetypes",
+    "note": "The D&D mapping's own archive: repository petersheridandodds/telegnomics-of-dungeons-and-dragons-alignment-charts, released to Zenodo through its GitHub connection (build/export_dnd_archive.py). Each repository that makes up Telegnomics gets its own Zenodo archive in time. Fill doi with a release's DOI, concept_doi with the all-versions DOI, and year once Zenodo mints them; the pages show the citation only when concept_doi is set. Title is Peter's; description and authors are placeholders for his own.",
+    "title": "The D&D alignment chart is a slice of essential meaning space",
     "description": "Pages and data showing that the Dungeons & Dragons alignment chart, Law to Chaos and Good to Evil, is the structure-danger plane of the essential dimensions of meaning and character, turned a quarter: an animation from the cube of meaning to the chart, a scrolling analysis in which three language-model judges place the alignment poles of Gygax (1976) and the Player's Handbook (2000) in archetype space, and histories of wargames and of the alignment chart.",
     "authors": [
       {"family": "Dodds", "given": "Peter Sheridan", "affiliation": "University of Vermont", "orcid": null}
