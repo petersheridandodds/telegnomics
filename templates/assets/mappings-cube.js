@@ -98,6 +98,11 @@ const phases = [
   ["match", 1.4, "Rotated structure–danger plane:", "The rotated structure–danger plane corresponds to the D&D alignment chart."],
   ["end", 0.6, "Rotated structure–danger plane:", "The rotated structure–danger plane corresponds to the D&D alignment chart."],
 ];
+//// every step's length is scaled by the pace (1.35: a third again slower)
+const pace = 1.35;
+for (const phase of phases) {
+  phase[1] *= pace;
+}
 const starts = [];
 let total = 0;
 for (const [, seconds] of phases) {
@@ -488,8 +493,10 @@ function draw(t) {
   const [rtx, rty] = stacked ? [8, rightCentre[1] - 220] : [400 + gapWidth + 8, 31];
   out += title(rtx, rty, "The Archetypome: The space of archetypes.", 384, rightTitleAlpha);
 
-  //// the slice's drop face, once it is flat
-  if (S.el < 0.01) {
+  //// the slice's drop face: as its true sides turn away near face on, the
+  //// drop face takes over, so the slice keeps its depth through the turn
+  const dropAmount = Math.min(1, Math.max(0, 1 - S.el / 6));
+  if (dropAmount > 0) {
     const slabCorners = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
     const corners = slabCorners.map(([b, cc]) => project([0, b, cc], view));
     const xShade = mix(shade.x, 1, S.chart);
@@ -502,7 +509,7 @@ function draw(t) {
       const cc = c1 + tt * (c2 - c1);
       return rgb(b < -1 / 3 && cc > 1 / 3 ? markedFill : icelight, xShade);
     };
-    out += dropFace(corners, 9 * (halfPx / (chartSide / 2)) * Math.min(1, S.grow * 1.5), fillFor, rgb(mixColour(icedark, chartEdge, S.chart)), mix(0.8, 0.9, S.chart));
+    out += dropFace(corners, 9 * (halfPx / (chartSide / 2)) * dropAmount, fillFor, rgb(mixColour(icedark, chartEdge, S.chart)), mix(0.8, 0.9, S.chart));
   }
 
   //// the Ousiome's cube (left) and, until the merge is done, the Archetypome's,
