@@ -221,7 +221,7 @@ def citation_html(settings):
     bibtex = "\n".join([
         "@misc{" + key + ",",
         "  author    = {" + bibtex_authors + "},",
-        "  title     = {" + archive["title"] + "},",
+        "  title     = {" + archive["title"].replace("&", "\\&") + "},",
         "  year      = {" + str(year) + "},",
         "  publisher = {Zenodo},",
         "  doi       = {" + doi + "},",
