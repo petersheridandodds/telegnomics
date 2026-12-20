@@ -1,15 +1,20 @@
-// The cube-to-chart animation on the Dungeons & Dragons page (#cube-stage).
+// The opening animation on the Dungeons & Dragons page (#cube-stage).
 //
-// The cube of meaning and archetypes (power across, danger into the page,
-// structure up) loses its outer slices; the middle slice, the structure-danger
-// plane, turns face on, makes a quarter turn clockwise, and grows into a 3 x 3
-// chart, which then stands beside the D&D alignment chart. The labels stay on
-// their faces throughout and slide into the chart's edge cells at the end.
-// Drawn as SVG from the paper's Figure 1 (figousiome_and_alignment111.js):
-// the same geometry, colours, and words. The plate keeps the paper's cream
-// ground in both themes.
+// 1. The Ousiome's cube (power across, danger into the page, structure up)
+//    appears, then the Archetypome's beside it (below it on a phone).
+// 2. The two merge: the Ousiome and the Archetypome are congruent.
+// 3. The power-danger plane: the top and bottom layers fade, and the four
+//    corner archetypes are named; then the power-structure plane, the same way.
+// 4. The whole cube again. Its outer slices along power fade, go grey, and come
+//    away; the middle slice, the structure-danger plane, turns face on, makes a
+//    quarter turn clockwise, and grows into a 3 x 3 chart, which then stands
+//    beside the D&D alignment chart.
+// The face labels stay on their faces throughout and slide into the chart's
+// edge cells at the end. Drawn as SVG from the paper's Figure 1
+// (figousiome_and_alignment111.js): the same geometry, colours, and words. The
+// plate keeps the paper's cream ground in both themes.
 (function () {
-//// colours, as in the paper figure
+//// colours, as in the paper figure; the Ousiome and the Archetypome share them
 const icelight = [223, 242, 244];
 const icemedium = [132, 184, 204];
 const icedark = [103, 153, 191];
@@ -21,20 +26,39 @@ const ink = "#262626";
 const archetypeInk = "#8c8c8c";
 const chartArchetypeInk = "#595959";
 
-//// geometry, in px of the left cell (400 wide), as in the paper figure
+//// geometry, in px of a 400-wide cell, as in the paper figure
 const cubeHalfPx = 90;
 const chartSide = 372;
-const cellCentre = [200, 250];
 const gapWidth = 100;
+const titleSize = 18;
+//// faded layers keep a trace
+const fadedLayer = 0.07;
 
 const labels = [
-  { trait: "weak", archetype: "fools", axis: 0, sign: -1, distance: 48, nudge: [0, 0], stop: 0.77, outer: true },
-  { trait: "powerful", archetype: "heroes", axis: 0, sign: 1, distance: 52, nudge: [14, 0], stop: null, outer: true },
+  { trait: "weak", archetype: "fools", axis: 0, sign: -1, distance: 48, nudge: [0, 0], stop: 0.77 },
+  { trait: "powerful", archetype: "heroes", axis: 0, sign: 1, distance: 52, nudge: [14, 0], stop: null },
   { trait: "safe", archetype: "angels", axis: 1, sign: -1, distance: 34, nudge: [0, 0], stop: 0.84 },
   { trait: "dangerous", archetype: "demons", axis: 1, sign: 1, distance: 46, nudge: [0, 0], stop: null },
   { trait: "structured", archetype: "traditionalists", axis: 2, sign: -1, distance: 30, nudge: [0, 0], stop: null },
   { trait: "unstructured", archetype: "adventurers", axis: 2, sign: 1, distance: 30, nudge: [0, 0], stop: 0.80 },
 ];
+
+//// the archetypes at the corners of the two planes shown before the slice
+//// (names from config/archetype_names.json); corner = [power, danger, structure] signs
+const planeCorners = {
+  powerDanger: [
+    { corner: [1, -1, 0], name: "paragons" },
+    { corner: [1, 1, 0], name: "dominators" },
+    { corner: [-1, -1, 0], name: "innocents" },
+    { corner: [-1, 1, 0], name: "wretches" },
+  ],
+  powerStructure: [
+    { corner: [1, 0, -1], name: "commanders" },
+    { corner: [1, 0, 1], name: "rogue heroes" },
+    { corner: [-1, 0, -1], name: "conformist fools" },
+    { corner: [-1, 0, 1], name: "goofballs" },
+  ],
+};
 
 const chartB = {
   meanings: [
@@ -54,17 +78,25 @@ const chartC = [
   [["lawful", "evil"], ["evil"], ["chaotic", "evil"]],
 ];
 
-//// the timeline: [name, seconds, caption]
+//// the timeline: [name, seconds, title over the left cell, caption]
 const phases = [
-  ["hold", 1.4, "The cube of meaning and archetypes: power across, danger into the page, structure up."],
-  ["clear", 1.0, "The outer slices turn see-through."],
-  ["grey", 1.0, "The weak and powerful slices go grey: the middle slice is the structure–danger plane."],
-  ["pop", 1.4, "The outer slices come away, leaving the middle slice."],
-  ["face", 2.4, "The slice turns to face us."],
-  ["turn", 2.4, "A quarter turn clockwise, and the slice grows into a chart."],
-  ["chart", 1.2, "The rotated structure–danger plane, with its archetypes."],
-  ["match", 1.4, "It corresponds to the D&D alignment chart."],
-  ["end", 0.6, "It corresponds to the D&D alignment chart."],
+  ["ousiome", 1.8, "The Ousiome: The space of essential meaning.", "Words sit in three dimensions: power, danger, and structure."],
+  ["archetypome", 1.8, "The Ousiome: The space of essential meaning.", "Characters sit in three archetype dimensions: fools to heroes, angels to demons, and traditionalists to adventurers."],
+  ["merge", 1.8, "The Ousiome and the Archetypome are congruent.", "The two spaces line up dimension by dimension."],
+  ["congruent", 1.2, "The Ousiome and the Archetypome are congruent.", "The two spaces line up dimension by dimension."],
+  ["powerDanger", 1.4, "The power–danger plane.", "The middle layer: the first two dimensions, with the archetypes at its corners."],
+  ["powerDangerHold", 1.8, "The power–danger plane.", "The middle layer: the first two dimensions, with the archetypes at its corners."],
+  ["powerStructure", 1.6, "The power–structure plane.", "The middle slice from front to back: power and structure, with their corner archetypes."],
+  ["powerStructureHold", 1.8, "The power–structure plane.", "The middle slice from front to back: power and structure, with their corner archetypes."],
+  ["whole", 1.2, "Meaning and archetypes.", "The whole cube again."],
+  ["clear", 1.0, "The structure–danger plane.", "The weak and powerful slices turn see-through."],
+  ["grey", 1.0, "The structure–danger plane.", "They go grey: the middle slice is the structure–danger plane."],
+  ["pop", 1.4, "The structure–danger plane.", "The outer slices come away, leaving the middle slice."],
+  ["face", 2.4, "The structure–danger plane.", "The slice turns to face us."],
+  ["turn", 2.4, "Rotated structure–danger plane.", "A quarter turn clockwise, and the slice grows into a chart."],
+  ["chart", 1.2, "Rotated structure–danger plane:", "The rotated structure–danger plane, with its archetypes."],
+  ["match", 1.4, "Rotated structure–danger plane:", "It corresponds to the D&D alignment chart."],
+  ["end", 0.6, "Rotated structure–danger plane:", "It corresponds to the D&D alignment chart."],
 ];
 const starts = [];
 let total = 0;
@@ -72,8 +104,9 @@ for (const [, seconds] of phases) {
   starts.push(total);
   total += seconds;
 }
+const phaseIndex = (name) => phases.findIndex((p) => p[0] === name);
 const progress = (name, t) => {
-  const index = phases.findIndex((p) => p[0] === name);
+  const index = phaseIndex(name);
   return Math.min(1, Math.max(0, (t - starts[index]) / phases[index][1]));
 };
 const ease = (s) => (s < 0.5 ? 2 * s * s : 1 - ((-2 * s + 2) ** 2) / 2);
@@ -123,6 +156,12 @@ const f = (x) => x.toFixed(2);
 
 //// the state of everything at time t
 function stateAt(t) {
+  const ousiome = ease(progress("ousiome", t));
+  const archetypome = ease(progress("archetypome", t));
+  const merge = ease(progress("merge", t));
+  const powerDanger = ease(progress("powerDanger", t));
+  const powerStructure = ease(progress("powerStructure", t));
+  const whole = ease(progress("whole", t));
   const clear = ease(progress("clear", t));
   const greyed = ease(progress("grey", t));
   const pop = ease(progress("pop", t));
@@ -130,7 +169,21 @@ function stateAt(t) {
   const turn = ease(progress("turn", t));
   const chart = ease(progress("chart", t));
   const match = ease(progress("match", t));
+  //// the structure layers (top and bottom) fade for the power-danger plane and
+  //// return for the power-structure plane; the danger layers (front and back)
+  //// fade for the power-structure plane and return for the whole cube
+  const structureLayers = mix(mix(1, fadedLayer, powerDanger), 1, powerStructure);
+  const dangerLayers = mix(mix(1, fadedLayer, powerStructure), 1, whole);
   return {
+    ousiome,
+    archetypome,
+    merge,
+    structureLayers,
+    dangerLayers,
+    //// corner archetypes: in with their plane, out with the next step
+    powerDangerCorners: powerDanger * (1 - powerStructure),
+    powerStructureCorners: powerStructure * (1 - whole),
+    marked: whole,
     outerOpacity: mix(mix(1, 0.4, clear), 0, pop),
     outerGrey: greyed,
     explode: 2.2 * pop,
@@ -147,12 +200,37 @@ function stateAt(t) {
   };
 }
 
-//// the label block (two lines) centred on (x, y)
-function labelBlock(x, y, trait, archetype, alpha) {
+//// a title, wrapped to the space it has
+function title(x, y, text, width, alpha) {
   if (alpha <= 0.01) {
     return "";
   }
-  return `<g opacity="${f(alpha)}" text-anchor="middle"><text x="${f(x)}" y="${f(y - 2)}" font-size="17" font-weight="700" fill="${ink}">${esc(trait)}</text><text x="${f(x)}" y="${f(y + 14)}" font-size="13.5" font-weight="600" fill="${archetypeInk}">${esc(archetype)}</text></g>`;
+  const perLine = Math.max(12, Math.floor(width / (0.5 * titleSize)));
+  const lines = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    if (line && (line + " " + word).length > perLine) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? line + " " + word : word;
+    }
+  }
+  lines.push(line);
+  return `<g opacity="${f(alpha)}" font-size="${titleSize}" font-weight="700" fill="${ink}">` +
+    lines.map((l, k) => `<text x="${f(x)}" y="${f(y + k * 1.25 * titleSize)}">${esc(l)}</text>`).join("") + "</g>";
+}
+
+//// a face label: trait above, archetype below, centred on (x, y); either may be absent
+function labelBlock(x, y, trait, archetype, traitAlpha, archetypeAlpha) {
+  let out = `<g text-anchor="middle">`;
+  if (trait && traitAlpha > 0.01) {
+    out += `<text x="${f(x)}" y="${f(y - 2)}" font-size="17" font-weight="700" fill="${ink}" opacity="${f(traitAlpha)}">${esc(trait)}</text>`;
+  }
+  if (archetype && archetypeAlpha > 0.01) {
+    out += `<text x="${f(x)}" y="${f(y + 14)}" font-size="13.5" font-weight="600" fill="${archetypeInk}" opacity="${f(archetypeAlpha)}">${esc(archetype)}</text>`;
+  }
+  return out + "</g>";
 }
 
 //// one 3 x 3 chart's cell text: meaning lines, a short rule, the archetype
@@ -162,13 +240,12 @@ function cellText(x, y, meanings, archetype, alpha) {
   }
   const size = 15;
   const step = 1.2 * size;
-  const lines = meanings.map((m) => ({ text: m, colour: ink }));
   const gap = archetype ? 1.0 * size : 0;
-  const height = lines.length * step + (archetype ? gap + step : 0);
+  const height = meanings.length * step + (archetype ? gap + step : 0);
   let top = y - height / 2;
   let out = `<g opacity="${f(alpha)}" text-anchor="middle" font-size="${size}" font-weight="700">`;
-  for (const line of lines) {
-    out += `<text x="${f(x)}" y="${f(top + 0.5 * step + 0.35 * size)}" fill="${line.colour}">${esc(line.text)}</text>`;
+  for (const meaning of meanings) {
+    out += `<text x="${f(x)}" y="${f(top + 0.5 * step + 0.35 * size)}" fill="${ink}">${esc(meaning)}</text>`;
     top += step;
   }
   if (archetype) {
@@ -211,8 +288,8 @@ function dropFace(corners, depth, fillFor, stroke, width) {
   return out;
 }
 
-//// a flat 3 x 3 chart (B's final state, and C)
-function flatChart(cx, cy, cells, archetypes, alpha) {
+//// a flat 3 x 3 chart (C)
+function flatChart(cx, cy, cells, alpha) {
   const x0 = cx - chartSide / 2;
   const y0 = cy - chartSide / 2;
   const cell = chartSide / 3;
@@ -226,29 +303,15 @@ function flatChart(cx, cy, cells, archetypes, alpha) {
   }
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
-      out += cellText(x0 + (c + 0.5) * cell, y0 + (r + 0.5) * cell, cells[r][c], archetypes ? archetypes[r][c] : null, 1);
+      out += cellText(x0 + (c + 0.5) * cell, y0 + (r + 0.5) * cell, cells[r][c], null, 1);
     }
   }
   return out + "</g>";
 }
 
-function draw(t) {
-  const S = stateAt(t);
-  const stacked = narrow.matches;
-  const width = stacked ? 400 : 400 + gapWidth + 400;
-  const height = stacked ? 500 + 80 + 470 : 465;
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  const [cx, cy] = cellCentre;
-  const halfPx = mix(cubeHalfPx, chartSide / 2, S.grow);
-  const view = { basis: viewBasis(S.az, S.el), turn: S.turn, scale: halfPx, cx, cy };
+//// the 27 cells of a cube, painted back to front; S sets the fading and colours
+function cubeCells(view, S, alpha) {
   const w = view.basis.w;
-  let out = "";
-
-  //// titles
-  const titleA = S.chart > 0.5 ? "Rotated structure–danger plane:" : "Meaning and archetypes:";
-  out += `<g font-size="18" font-weight="700" fill="${ink}"><text x="8" y="31">${titleA}</text></g>`;
-
-  //// the cube's 27 cells (the outer 18 popping off along x)
   const c = 2 / 3;
   const cells = [];
   for (const i of [-1, 0, 1]) {
@@ -265,31 +328,25 @@ function draw(t) {
   const outerFill = mixColour(icelight, lightgrey, S.outerGrey);
   const outerEdge = mixColour(icedark, grey, S.outerGrey);
   const slabEdge = mixColour(icedark, chartEdge, S.chart);
-  const markedFill = mixColour(icemedium, icelight, S.chart);
+  const markedFill = mixColour(icelight, mixColour(icemedium, icelight, S.chart), S.marked);
   const xShade = mix(shade.x, 1, S.chart);
   const shadeByAxis = [xShade, shade.y, shade.z];
-
-  //// the slice's drop face, once it is flat
-  if (S.el < 0.01) {
-    const slabCorners = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
-    const corners = slabCorners.map(([b, cc]) => project([0, b, cc], view));
-    const fillFor = (edge, s) => {
-      const [b1, c1] = slabCorners[edge];
-      const [b2, c2] = slabCorners[(edge + 1) % 4];
-      const tt = (s + 0.5) / 3;
-      const b = b1 + tt * (b2 - b1);
-      const cc = c1 + tt * (c2 - c1);
-      return rgb(b < -1 / 3 && cc > 1 / 3 ? markedFill : icelight, xShade);
-    };
-    out += dropFace(corners, 9 * (halfPx / (chartSide / 2)) * Math.min(1, S.grow * 1.5), fillFor, rgb(slabEdge), mix(0.8, 0.9, S.chart));
-  }
-
+  let out = "";
   for (const cell of cells) {
     const outer = cell.i !== 0;
     const marked = cell.i === 0 && cell.j === -1 && cell.k === 1;
     const fill = marked ? markedFill : (outer ? outerFill : icelight);
     const edge = outer ? outerEdge : slabEdge;
-    const opacity = outer ? S.outerOpacity : 1;
+    let opacity = (outer ? S.outerOpacity : 1) * alpha;
+    if (cell.k !== 0) {
+      opacity *= S.structureLayers;
+    }
+    if (cell.j !== 0) {
+      opacity *= S.dangerLayers;
+    }
+    if (opacity <= 0.003) {
+      continue;
+    }
     for (let axis = 0; axis < 3; axis++) {
       for (const sign of [-1, 1]) {
         if (sign * w[axis] <= 1e-6) {
@@ -303,19 +360,30 @@ function draw(t) {
           p[b] += sb * cell.half;
           return project(p, view);
         });
-        const op = opacity < 1 ? ` fill-opacity="${f(opacity)}" stroke-opacity="${f(Math.min(1, opacity + 0.25))}"` : "";
+        const op = opacity < 1 ? ` fill-opacity="${f(opacity)}" stroke-opacity="${f(Math.min(1, opacity + 0.25 * alpha))}"` : "";
         out += `<polygon points="${pts.map(([x, y]) => `${f(x)},${f(y)}`).join(" ")}" fill="${rgb(fill, shadeByAxis[axis])}" stroke="${rgb(edge)}" stroke-width="${f(mix(0.8, 0.9, S.chart))}" stroke-linejoin="round"${op}/>`;
       }
     }
   }
+  return out;
+}
 
-  //// labels with leader lines, attached to their faces
+//// the six face labels with leader lines, attached to their faces; options set
+//// which lines show and how strongly; clampX is the cell's left edge
+function faceLabels(view, S, options) {
+  const w = view.basis.w;
   const centre = project([0, 0, 0], view);
   const leaders = [];
   const texts = [];
   for (const L of labels) {
-    //// the slice's labels hand over to B's own cell text early in the chart step
-    const alpha = (L.outer ? S.outerLabels : 1) * (1 - Math.min(1, 3 * S.chart));
+    let alpha = options.alpha * (L.axis === 0 ? S.outerLabels : 1) * (1 - Math.min(1, 3 * S.chart));
+    //// a face's labels dim with its faded layers
+    if (L.axis === 2) {
+      alpha *= 0.25 + 0.75 * (S.structureLayers - fadedLayer) / (1 - fadedLayer);
+    }
+    if (L.axis === 1) {
+      alpha *= 0.25 + 0.75 * (S.dangerLayers - fadedLayer) / (1 - fadedLayer);
+    }
     if (alpha <= 0.01) {
       continue;
     }
@@ -331,8 +399,7 @@ function draw(t) {
       for (const sy of [-1, 1]) {
         for (const sz of [-1, 1]) {
           const slabOnly = S.outerOpacity < 0.2;
-          const p = [slabOnly ? sx / 3 : sx, sy, sz];
-          const [qx, qy] = project(p, view);
+          const [qx, qy] = project([slabOnly ? sx / 3 : sx, sy, sz], view);
           reach = Math.max(reach, (qx - centre[0]) * dx + (qy - centre[1]) * dy);
         }
       }
@@ -344,25 +411,124 @@ function draw(t) {
     const edgeCell = [0, 0, 0];
     edgeCell[L.axis] = L.sign * (2 / 3);
     const [insideX, insideY] = project(edgeCell, view);
-    const lx = Math.min(Math.max(mix(outsideX, insideX, S.inside), halfWidth + 4), 400 - halfWidth - 4);
+    const lx = Math.min(Math.max(mix(outsideX, insideX, S.inside), options.clampX + halfWidth + 4), options.clampX + 400 - halfWidth - 4);
     const ly = mix(outsideY, insideY, S.inside);
     const visible = L.sign * w[L.axis] > 0.05;
     const stop = L.stop !== null ? L.stop : (visible ? 0.55 : 0.82);
-    const leaderAlpha = alpha * (1 - Math.min(1, Math.max(0, (S.inside - 0.25) / 0.35)));
+    const leaderAlpha = alpha * options.leaders * (1 - Math.min(1, Math.max(0, (S.inside - 0.25) / 0.35)));
     if (leaderAlpha > 0.01) {
       const sx = fx + (lx - fx) * stop;
       const sy = fy + (ly - 8 - fy) * stop;
       const dash = visible ? "" : ` stroke-dasharray="3,2.5"`;
       leaders.push(`<g opacity="${f(leaderAlpha)}"><line x1="${f(fx)}" y1="${f(fy)}" x2="${f(sx)}" y2="${f(sy)}" stroke="#8c8c8c" stroke-width="1"${dash}/><circle cx="${f(fx)}" cy="${f(fy)}" r="2.6" fill="${visible ? ink : "#FFFFF5"}" stroke="${ink}" stroke-width="0.9"/></g>`);
     }
-    texts.push(labelBlock(lx, ly, L.trait, L.archetype, alpha));
+    texts.push(labelBlock(lx, ly, options.trait ? L.trait : null, options.archetype ? L.archetype : null, alpha * options.traitAlpha, alpha * options.archetypeAlpha));
   }
-  out += leaders.join("") + texts.join("");
+  return leaders.join("") + texts.join("");
+}
+
+//// the archetypes at a plane's corners, set just beyond the plane's outline
+//// along the line from the cube's centre through each corner
+function cornerLabels(view, list, alpha) {
+  if (alpha <= 0.01) {
+    return "";
+  }
+  const centre = project([0, 0, 0], view);
+  //// the plane is the middle layer: thin along the axis its corners leave at 0
+  const thinAxis = list[0].corner.findIndex((value) => value === 0);
+  let out = `<g opacity="${f(alpha)}" text-anchor="middle" font-size="15" font-weight="700" fill="${chartArchetypeInk}">`;
+  for (const { corner, name } of list) {
+    const [px, py] = project(corner, view);
+    const length = Math.hypot(px - centre[0], py - centre[1]) || 1;
+    const dx = (px - centre[0]) / length;
+    const dy = (py - centre[1]) / length;
+    let reach = 0;
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const p = [sx, sy, sz];
+          p[thinAxis] /= 3;
+          const [qx, qy] = project(p, view);
+          reach = Math.max(reach, (qx - centre[0]) * dx + (qy - centre[1]) * dy);
+        }
+      }
+    }
+    const halfWidth = 0.26 * 15 * name.length;
+    const x = centre[0] + dx * (reach + 10 + Math.abs(dx) * halfWidth);
+    const y = centre[1] + dy * (reach + 10 + Math.abs(dy) * 8) + 5;
+    out += `<text x="${f(x)}" y="${f(y)}">${esc(name)}</text>`;
+  }
+  return out + "</g>";
+}
+
+function draw(t) {
+  const S = stateAt(t);
+  const stacked = narrow.matches;
+  const width = stacked ? 400 : 400 + gapWidth + 400;
+  const height = stacked ? 500 + 80 + 470 : 465;
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  const leftCentre = [200, 250];
+  const rightCentre = stacked ? [200, 800] : [400 + gapWidth + 200, 250];
+  const halfPx = mix(cubeHalfPx, chartSide / 2, S.grow);
+  const view = { basis: viewBasis(S.az, S.el), turn: S.turn, scale: halfPx, cx: leftCentre[0], cy: leftCentre[1] };
+  const merged = S.merge >= 0.999;
+  let out = "";
+
+  //// titles: the left one changes with the step and fades in afresh; the
+  //// Archetypome's sits over the right cell until the merge
+  const index = Math.max(0, starts.findLastIndex((s) => s <= t));
+  const current = phases[Math.min(index, phases.length - 1)][2];
+  let changed = index;
+  while (changed > 0 && phases[changed - 1][2] === current) {
+    changed -= 1;
+  }
+  const titleAlpha = Math.min(1, (t - starts[changed]) / 0.35) * (index === 0 ? S.ousiome : 1);
+  out += title(8, 31, current, stacked ? 384 : (merged ? 880 : 384), titleAlpha);
+  const rightTitleAlpha = S.archetypome * (1 - Math.min(1, 2.5 * S.merge));
+  const [rtx, rty] = stacked ? [8, rightCentre[1] - 220] : [400 + gapWidth + 8, 31];
+  out += title(rtx, rty, "The Archetypome: The space of archetypes.", 384, rightTitleAlpha);
+
+  //// the slice's drop face, once it is flat
+  if (S.el < 0.01) {
+    const slabCorners = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
+    const corners = slabCorners.map(([b, cc]) => project([0, b, cc], view));
+    const xShade = mix(shade.x, 1, S.chart);
+    const markedFill = mixColour(icemedium, icelight, S.chart);
+    const fillFor = (edge, s) => {
+      const [b1, c1] = slabCorners[edge];
+      const [b2, c2] = slabCorners[(edge + 1) % 4];
+      const tt = (s + 0.5) / 3;
+      const b = b1 + tt * (b2 - b1);
+      const cc = c1 + tt * (c2 - c1);
+      return rgb(b < -1 / 3 && cc > 1 / 3 ? markedFill : icelight, xShade);
+    };
+    out += dropFace(corners, 9 * (halfPx / (chartSide / 2)) * Math.min(1, S.grow * 1.5), fillFor, rgb(mixColour(icedark, chartEdge, S.chart)), mix(0.8, 0.9, S.chart));
+  }
+
+  //// the Ousiome's cube (left) and, until the merge is done, the Archetypome's,
+  //// sliding over to it
+  out += cubeCells(view, S, S.ousiome);
+  if (!merged && S.archetypome > 0.01) {
+    const archetypomeView = {
+      basis: view.basis,
+      turn: view.turn,
+      scale: view.scale,
+      cx: mix(rightCentre[0], leftCentre[0], S.merge),
+      cy: mix(rightCentre[1], leftCentre[1], S.merge),
+    };
+    out += cubeCells(archetypomeView, S, S.archetypome * (1 - 0.6 * S.merge));
+    out += faceLabels(archetypomeView, S, { alpha: S.archetypome, trait: false, archetype: true, traitAlpha: 0, archetypeAlpha: 1, leaders: 1 - S.merge, clampX: archetypomeView.cx - 200 });
+    out += faceLabels(view, S, { alpha: S.ousiome, trait: true, archetype: false, traitAlpha: 1, archetypeAlpha: 0, leaders: 1, clampX: 0 });
+  } else {
+    out += faceLabels(view, S, { alpha: S.ousiome, trait: true, archetype: true, traitAlpha: 1, archetypeAlpha: merged ? 1 : 0, leaders: 1, clampX: 0 });
+  }
+  out += cornerLabels(view, planeCorners.powerDanger, S.powerDangerCorners);
+  out += cornerLabels(view, planeCorners.powerStructure, S.powerStructureCorners);
 
   //// B's own cell text, fading in over the finished chart
   if (S.chart > 0.01) {
-    const x0 = cx - chartSide / 2;
-    const y0 = cy - chartSide / 2;
+    const x0 = leftCentre[0] - chartSide / 2;
+    const y0 = leftCentre[1] - chartSide / 2;
     const cell = chartSide / 3;
     for (let r = 0; r < 3; r++) {
       for (let col = 0; col < 3; col++) {
@@ -374,20 +540,19 @@ function draw(t) {
   //// the tilde and C
   if (S.match > 0.01) {
     const slide = 24 * (1 - S.match);
-    const [tx, ty] = stacked ? [200, 511] : [400 + gapWidth / 2, cy];
+    const [tx, ty] = stacked ? [200, 511] : [400 + gapWidth / 2, leftCentre[1]];
     //// on a phone, with C below B, the tilde turns upright to join them
     const tildeTurn = stacked ? ` transform="rotate(90 ${f(tx)} ${f(ty)})"` : "";
     out += `<text x="${f(tx)}" y="${f(ty + 16)}" text-anchor="middle" font-size="52" fill="${ink}" opacity="${f(S.match)}"${tildeTurn}>∼</text>`;
-    const [ccx, ccy] = stacked ? [200 + 0, 500 + 80 + 220 + slide] : [400 + gapWidth + 200 + slide, cy];
+    const [ccx, ccy] = stacked ? [rightCentre[0], rightCentre[1] + slide] : [rightCentre[0] + slide, rightCentre[1]];
     const titleY = stacked ? ccy - chartSide / 2 - 28 : 31;
     const titleX = stacked ? 8 : 400 + gapWidth + 8;
-    out += `<g opacity="${f(S.match)}" font-size="18" font-weight="700" fill="${ink}"><text x="${titleX}" y="${titleY}">D&amp;D alignment chart:</text></g>`;
-    out += flatChart(ccx, ccy, chartC, null, S.match);
+    out += `<g opacity="${f(S.match)}" font-size="${titleSize}" font-weight="700" fill="${ink}"><text x="${titleX}" y="${titleY}">D&amp;D alignment chart:</text></g>`;
+    out += flatChart(ccx, ccy, chartC, S.match);
   }
 
   svg.innerHTML = `<g>${out}</g>`;
-  const index = Math.max(0, starts.findLastIndex((s) => s <= t));
-  stepText.textContent = phases[Math.min(index, phases.length - 1)][2];
+  stepText.textContent = phases[Math.min(index, phases.length - 1)][3];
   scrub.value = String(Math.round((1000 * t) / total));
 }
 

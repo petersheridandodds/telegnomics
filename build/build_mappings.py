@@ -40,7 +40,7 @@ if HERE not in sys.path:
 import build_site as archetypome
 import site_shell
 
-MAPPINGS_BUILD_VERSION = "009"
+MAPPINGS_BUILD_VERSION = "010"
 ARCHETYPOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/archetypome/"
 OUSIOME_ADDRESS = "https://storylab.w3.uvm.edu/telegnomics/ousiome/"
 
@@ -238,7 +238,7 @@ def cube_page(context):
     The wording is a placeholder for Peter's own."""
     linker = context["linker"]
     lines = ['<section class="story-head"><div class="eyebrow"><span class="kindlabel">Dungeons &amp; Dragons</span></div>'
-             '<h1 class="story-title">The alignment chart is a slice of meaning, turned</h1>'
+             '<h1 class="story-title">The alignment chart is a slice of meaning space.</h1>'
              '<p class="cube-lede">The middle slice of the cube of meaning and archetypes, the structure-danger plane, '
              'turned face on and a quarter turn clockwise, is a three-by-three chart that corresponds to D&amp;D\'s alignment chart.</p></section>']
     lines.append('<figure class="cube-plate">'
