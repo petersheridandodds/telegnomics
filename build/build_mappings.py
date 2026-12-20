@@ -217,7 +217,7 @@ def citation_html(settings):
     text = '{} ({}). <i>{}</i>. Zenodo. <a class="textlink" href="{}">{}</a>'.format(
         escape(names), escape(str(year)), escape(archive["title"]), escape(address), escape(address))
     bibtex_authors = " and ".join("{}, {}".format(person["family"], person["given"]) for person in authors)
-    key = "{}{}telegnomics-dnd".format(authors[0]["family"].lower(), year)
+    key = "{}{}telegnomics-of-dungeons-and-dragons-alignment-charts".format(authors[0]["family"].lower(), year)
     bibtex = "\n".join([
         "@misc{" + key + ",",
         "  author    = {" + bibtex_authors + "},",

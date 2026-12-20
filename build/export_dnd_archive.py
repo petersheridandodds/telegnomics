@@ -1,8 +1,8 @@
 """Write the Dungeons & Dragons mapping as a standalone archive, for its own
-repository (petersheridandodds/telegnomics-dnd) and its Zenodo record.
+repository (petersheridandodds/telegnomics-of-dungeons-and-dragons-alignment-charts) and its Zenodo record.
 
 Usage:
-    python3 build/export_dnd_archive.py --out ../telegnomics-dnd
+    python3 build/export_dnd_archive.py --out ../telegnomics-of-dungeons-and-dragons-alignment-charts
 
 Zenodo's GitHub connection archives a whole repository at each release, so the
 D&D part, which needs its own DOI, lives in its own repository. This script
@@ -101,7 +101,7 @@ def citation_cff(archive, version):
         "date-released: {}".format(datetime.date.today().isoformat()),
         'license: "{}"'.format(archive["license"]),
         'url: "{}"'.format(archive["site"]),
-        'repository-code: "https://github.com/petersheridandodds/telegnomics-dnd"',
+        'repository-code: "https://github.com/petersheridandodds/telegnomics-of-dungeons-and-dragons-alignment-charts"',
         "authors:",
     ]
     for person in archive["authors"]:
@@ -157,7 +157,7 @@ def licence(archive):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", required=True, help="the telegnomics-dnd clone")
+    parser.add_argument("--out", required=True, help="the telegnomics-of-dungeons-and-dragons-alignment-charts clone")
     arguments = parser.parse_args()
     out = os.path.abspath(arguments.out)
 
