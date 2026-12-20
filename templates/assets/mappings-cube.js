@@ -246,8 +246,7 @@ function draw(t) {
 
   //// titles
   const titleA = S.chart > 0.5 ? "Rotated structure–danger plane:" : "Meaning and archetypes:";
-  const letterA = S.chart > 0.5 ? "B" : "A";
-  out += `<g font-size="18" font-weight="700" fill="${ink}"><rect x="8" y="14" width="22" height="22" fill="#d9d9d9" stroke="#000" stroke-width="1"/><text x="19" y="31" text-anchor="middle" font-size="15">${letterA}</text><text x="40" y="31">${titleA}</text></g>`;
+  out += `<g font-size="18" font-weight="700" fill="${ink}"><text x="8" y="31">${titleA}</text></g>`;
 
   //// the cube's 27 cells (the outer 18 popping off along x)
   const c = 2 / 3;
@@ -382,7 +381,7 @@ function draw(t) {
     const [ccx, ccy] = stacked ? [200 + 0, 500 + 80 + 220 + slide] : [400 + gapWidth + 200 + slide, cy];
     const titleY = stacked ? ccy - chartSide / 2 - 28 : 31;
     const titleX = stacked ? 8 : 400 + gapWidth + 8;
-    out += `<g opacity="${f(S.match)}" font-size="18" font-weight="700" fill="${ink}"><rect x="${titleX}" y="${titleY - 17}" width="22" height="22" fill="#d9d9d9" stroke="#000" stroke-width="1"/><text x="${titleX + 11}" y="${titleY}" text-anchor="middle" font-size="15">C</text><text x="${titleX + 32}" y="${titleY}">D&amp;D alignment chart:</text></g>`;
+    out += `<g opacity="${f(S.match)}" font-size="18" font-weight="700" fill="${ink}"><text x="${titleX}" y="${titleY}">D&amp;D alignment chart:</text></g>`;
     out += flatChart(ccx, ccy, chartC, null, S.match);
   }
 
