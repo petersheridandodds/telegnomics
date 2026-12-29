@@ -688,6 +688,11 @@
     var ring = make("g", { class: "og-ring" }, svg);
     var defs = make("defs", {}, ring);
     var prefix = "og-ring-" + (ringCounter += 1) + "-";
+    // How much of each pole's colour goes into its pill, the rest being the
+    // surface. Set in site.css (--og-pill-mix, --og-corner-mix) so each theme
+    // can be tuned; the fallbacks here match the light-mode values.
+    var cardinalMix = "var(--og-pill-mix, 50%)";
+    var cornerMix = "var(--og-corner-mix, 47%)";
     var fontScale = 1;
     var placed = [];
 
@@ -771,15 +776,15 @@
       item.band.setAttribute("d", arcPath(centre, bandRadius, from, to, item.clockwise));
       item.band.setAttribute("stroke-width", item.width.toFixed(1));
       if (label.colours.length === 1) {
-        item.band.setAttribute("style", "stroke: color-mix(in srgb, var(--" + cssName(label.colours[0]) + ") 34%, var(--surface))");
+        item.band.setAttribute("style", "stroke: color-mix(in srgb, var(--" + cssName(label.colours[0]) + ") " + cardinalMix + ", var(--surface))");
       } else if (label.colours.length === 2) {
         var outerColour = label.colours[item.outerWord];
         var innerColour = label.colours[1 - item.outerWord];
         var outer = bandRadius + item.width / 2;
         var gradientId = prefix + "gradient-" + position;
         var gradient = make("radialGradient", { id: gradientId, gradientUnits: "userSpaceOnUse", cx: centre, cy: centre, r: outer.toFixed(1) }, defs);
-        make("stop", { offset: ((bandRadius - 0.25 * item.font) / outer).toFixed(4), style: "stop-color: color-mix(in srgb, var(--" + cssName(innerColour) + ") 32%, var(--surface))" }, gradient);
-        make("stop", { offset: ((bandRadius + 0.25 * item.font) / outer).toFixed(4), style: "stop-color: color-mix(in srgb, var(--" + cssName(outerColour) + ") 32%, var(--surface))" }, gradient);
+        make("stop", { offset: ((bandRadius - 0.25 * item.font) / outer).toFixed(4), style: "stop-color: color-mix(in srgb, var(--" + cssName(innerColour) + ") " + cornerMix + ", var(--surface))" }, gradient);
+        make("stop", { offset: ((bandRadius + 0.25 * item.font) / outer).toFixed(4), style: "stop-color: color-mix(in srgb, var(--" + cssName(outerColour) + ") " + cornerMix + ", var(--surface))" }, gradient);
         item.band.setAttribute("style", "stroke: url(#" + gradientId + ")");
       }
     });

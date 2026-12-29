@@ -817,6 +817,14 @@ details.more .rows { margin-top: 6px; }
 
 /* ousiogram compass ring: axis labels curve around the plot */
 .og-bound { fill: none; stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 4; }
+/* Ousiogram ring pills: share of each pole's colour mixed with the surface.
+   Corners keep the 32:34 ratio to the cardinal pills. At 50% the ink on every
+   pole pill is at least 6.1:1 in light mode (Demon) and 5.6:1 in dark mode
+   (Traditionalist). */
+:root {
+  --og-pill-mix: 50%;
+  --og-corner-mix: 47%;
+}
 .og-band { fill: none; stroke-linecap: round; }
 .og-ring-text { font-family: var(--display); font-weight: 700; fill: var(--ink); }
 .og-ring-label.corner .og-ring-text { font-weight: 600; }
