@@ -8,6 +8,10 @@
 ## Set the destination once, for example in ~/.zprofile:
 ##     export TELEGNOMICS_DESTINATION="silk:/path/to/web/telegnomics/"
 ##
+## The Python that runs the build (it needs numpy) defaults to python3 on the
+## PATH. To pin it, for example to a virtual environment:
+##     export TELEGNOMICS_PYTHON="$HOME/venvs/research/bin/python3"
+##
 ## The destination must end in /telegnomics/, because rsync --delete removes
 ## anything there that the build did not make.
 
@@ -27,13 +31,20 @@ if [[ "$destination" != */telegnomics/ ]]; then
     exit 1
 fi
 
+python="${TELEGNOMICS_PYTHON:-python3}"
+if ! "$python" -c "import numpy" 2> /dev/null; then
+    print -u2 "The build needs numpy, and $python ($(command -v "$python")) does not have it."
+    print -u2 "Install it there, or set TELEGNOMICS_PYTHON to a Python that has it."
+    exit 1
+fi
+
 dataset="${TELEGNOMICS_DATASET:-2000}"
 data="data/$dataset"
 derived="derived/$dataset"
 
 if [[ ! -f "$derived/robustness_001.csv" ]]; then
     print "No robustness file yet: running the resampling (about a minute)"
-    python3 analysis/robustness.py --data "$data" --out "$derived/robustness_001.csv"
+    "$python" analysis/robustness.py --data "$data" --out "$derived/robustness_001.csv"
 fi
 
 # The Ousiome is built too when its word scores are on hand. Without them the
@@ -67,7 +78,7 @@ elif [[ "${TELEGNOMICS_WITHOUT_PEOPLE:-}" != "1" ]]; then
 fi
 
 rm -rf site
-python3 build/build_site.py --data "$data" --derived "$derived" --out site "${ousiome_options[@]}" "${people_options[@]}"
+"$python" build/build_site.py --data "$data" --derived "$derived" --out site "${ousiome_options[@]}" "${people_options[@]}"
 
 rsync_options=(--archive --verbose --compress --delete --exclude ".DS_Store")
 if [[ "${1:-}" == "--dry-run" ]]; then
