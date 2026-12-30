@@ -120,19 +120,30 @@ def class_label(code):
 
 
 # ---------------------------------------------------------------------------
-# Tiered method (version 2, in development).
+# Tiered method (the site's archetype method).
 #
 # Sort a character's six archetype energies from largest to smallest. The
-# largest starts the dominant tier. Each next archetype joins the current tier
-# if its energy is at least half the tier's mean energy so far; otherwise it
-# starts a new tier. A tier is reported only if the energy in its equal-weight
-# direction exceeds the character's largest energy outside the six archetype
-# dimensions. A character whose dominant tier fails that test is a
-# non-archetype. The second tier is the sub-archetype.
+# largest starts the dominant tier. Each next archetype either joins the
+# current tier or starts a new one:
+#
+#   - A second archetype joins a single one if its energy is at least the
+#     first's divided by PAIR_FACTOR, that is, if its component is at least
+#     tan(22.5 degrees) = 0.414 of the first's. This is the boundary between a
+#     pole's cone and a diagonal's cone on a plane view, so a character's
+#     archetype always agrees with where it sits on its strongest plane.
+#   - A third or later archetype joins if its energy is at least the tier's
+#     mean energy so far divided by TIER_FACTOR (half the mean).
+#
+# A tier is reported only if the energy in its equal-weight direction exceeds
+# the character's largest energy outside the six archetype dimensions. A
+# character whose dominant tier fails that test is a non-archetype. The second
+# tier is the sub-archetype. The archetype ratio is the energy along the
+# archetype's direction over the energy along the sub-archetype's.
 
+PAIR_FACTOR = float(1 / np.tan(np.pi / 8) ** 2)
 TIER_FACTOR = 2.0
-BORDERLINE_LOW = 1.8
-BORDERLINE_HIGH = 2.2
+BORDERLINE_LOW = 0.9
+BORDERLINE_HIGH = 1.1
 
 
 def tier_levels(cosines):
@@ -148,7 +159,8 @@ def tier_levels(cosines):
     current = np.zeros(count, dtype=int)
     for position in range(1, 6):
         energy = squared[rows, order[:, position]]
-        joins = energy >= running_sum / running_count / TIER_FACTOR
+        factor = np.where(running_count == 1, PAIR_FACTOR, TIER_FACTOR)
+        joins = energy >= running_sum / running_count / factor
         current = np.where(joins, current, current + 1)
         running_sum = np.where(joins, running_sum + energy, energy)
         running_count = np.where(joins, running_count + 1, 1.0)
@@ -206,6 +218,7 @@ def describe_tiers(cosine_row, level_row):
                 "mean": sum(energies) / len(energies),
                 "above_floor": magnitude ** 2 / len(dimensions) > outside,
                 "step": None,
+                "threshold": PAIR_FACTOR if len(dimensions) == 1 else TIER_FACTOR,
             }
         )
     for position in range(len(tiers) - 1):
@@ -215,7 +228,7 @@ def describe_tiers(cosine_row, level_row):
 
 
 # ---------------------------------------------------------------------------
-# Rotated-frame method (method 600, for exploration).
+# Rotated-frame method (method 600, shown in the advanced view).
 #
 # The triple method of method 500, carried to every combination of one to six
 # archetype dimensions. For a combination of k dimensions with given signs,
@@ -338,15 +351,3 @@ def assign_rotated_with_sub(cosines, frames, largest=ROTATED_LARGEST):
     sub = assign_rotated(cosines, frames, largest, excluded=used)
     sub_codes = np.where((main["codes"] > 0) & (sub["ratios"] >= 1), sub["codes"], 0)
     return main, {"codes": sub_codes, "ratios": sub["ratios"], "energies": sub["energies"]}
-
-
-def frames_for_browser(frames):
-    """The leftover axes as plain lists for the builder: key
-    "<dimensions joined by ''>:<pattern>" to the k by k-1 matrix, row-major."""
-    result = {}
-    for (dimensions, pattern), axes in frames.items():
-        if axes.shape[1] == 0:
-            continue
-        key = "".join(str(dimension) for dimension in dimensions) + ":" + str(pattern)
-        result[key] = [round(float(value), 6) for value in axes.ravel()]
-    return result

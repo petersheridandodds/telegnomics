@@ -34,7 +34,7 @@ Put one dataset's files in `data/2000/`:
 
 Once per dataset, or whenever the data change (about a minute):
 
-    python3 analysis/robustness.py --data data/2000 --out derived/2000/robustness_002.csv
+    python3 analysis/robustness.py --data data/2000 --out derived/2000/robustness_003.csv
 
 Build the whole site (a few seconds):
 
@@ -78,19 +78,22 @@ The view and list order are carried in the address: `?view=advanced`,
 
 ## Archetype methods
 
-- The headline archetype comes from method 600 (rotated frames) in
-  `build/archetype_assignment.py`. For every combination of one to six
-  archetype dimensions, with the character's signs, the coordinates are
-  rotated inside those dimensions only, so the equal-weight diagonal is an
-  axis; the other axes of that subspace come from an SVD of the population
-  (method 500's triple frame, for any size). The archetype ratio is the
-  energy along the diagonal over the largest energy on any other axis of the
-  frame, and the archetype is the frame with the largest ratio (below 1:
-  non-archetype). The sub-archetype is the same search among the archetype
-  dimensions left unused. The build-a-character page runs the same method in
-  the browser, with the frames passed in its data.
-- The tiered method (previous headline) is shown in the advanced view for
-  comparison.
+- The headline archetype comes from the tiered method in
+  `build/archetype_assignment.py`. A character's six archetype energies are
+  sorted, and the strongest starts the archetype. A second archetype joins a
+  single one if its component is at least tan(22.5°) = 0.414 of the first's,
+  the boundary between a pole's cone and a diagonal's cone on a plane view,
+  so the archetype always agrees with the character's strongest plane. A
+  third or later archetype joins if its energy is at least half the tier's
+  mean energy. The rest is tiered the same way; the second tier is the
+  sub-archetype. The archetype ratio is the archetype's energy over the
+  sub-archetype's. The build-a-character page runs the same method in the
+  browser.
+- Method 600 (rotated frames) is shown in the advanced view. For every
+  combination of one to six archetype dimensions, the coordinates are rotated
+  inside those dimensions so the equal-weight diagonal is an axis (method
+  500's triple frame, for any size); its ratio is the energy along the
+  diagonal over the largest energy on any other axis of that frame.
 - Version 1 (method 500) is shown in the advanced view, with its ratio. It
   is a Python version of `tabessential_archetypes500.m` and should be checked
   against that script's output.

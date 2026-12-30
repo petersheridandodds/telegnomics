@@ -7,7 +7,7 @@ assigned by both methods. Errors on different traits are treated as
 independent.
 
 Usage:
-    python3 analysis/robustness.py --data data/2000 --out derived/2000/robustness_002.csv
+    python3 analysis/robustness.py --data data/2000 --out derived/2000/robustness_003.csv
 
 Columns (class codes as in build/archetype_assignment.py; 0 is non-archetype
 or no tier):
@@ -16,15 +16,16 @@ or no tier):
     v1_agreement               share of draws giving that class
     v1_adjacent_code           most common other class in the draws
     v1_adjacent_share          its share
-    dominant_code              method 600 archetype (rotated frames)
-    secondary_code             method 600 sub-archetype
+    dominant_code              tiered method, archetype (dominant tier)
+    secondary_code             tiered method, sub-archetype tier
     dominant_agreement         share of draws giving the same archetype
     both_agreement             share giving the same archetype and sub-archetype
     dominant_adjacent_code     most common other archetype in the draws
     dominant_adjacent_share    its share
 
-Version 002 (Dec 2026): the archetype columns follow method 600, which
-replaced the tiered method as the site's archetype.
+Version 003 (Dec 2026): the tiered method now lets a second archetype join a
+single one at the plane boundary (component ratio 0.414), so the archetype
+columns differ from version 001. Version 002 followed method 600.
 """
 import argparse
 import csv
@@ -78,9 +79,8 @@ def main():
 
     tables = archetype_assignment.triple_axes(scores[:, :6])
     v1_codes = archetype_assignment.assign(cosines, tables)[0]
-    frames = archetype_assignment.rotated_frames(scores)
-    main, sub = archetype_assignment.assign_rotated_with_sub(cosines, frames)
-    tier = [main["codes"], sub["codes"]]
+    levels = archetype_assignment.tier_levels(cosines)
+    tier = archetype_assignment.tier_codes(cosines, levels)[0]
 
     generator = np.random.default_rng(SEED)
     os.makedirs(os.path.dirname(os.path.abspath(arguments.out)), exist_ok=True)
@@ -107,8 +107,8 @@ def main():
             projected = draws @ basis
             drawn = projected / np.linalg.norm(projected, axis=1, keepdims=True)
             drawn_v1 = archetype_assignment.assign(drawn, tables)[0]
-            drawn_main, drawn_sub = archetype_assignment.assign_rotated_with_sub(drawn, frames)
-            drawn_tiers = [drawn_main["codes"], drawn_sub["codes"]]
+            drawn_levels = archetype_assignment.tier_levels(drawn)
+            drawn_tiers = archetype_assignment.tier_codes(drawn, drawn_levels)[0]
             v1_adjacent = runner_up(drawn_v1, v1_codes[character])
             dominant_adjacent = runner_up(drawn_tiers[0], tier[0][character])
             same_dominant = drawn_tiers[0] == tier[0][character]

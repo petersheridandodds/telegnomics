@@ -240,7 +240,7 @@ document.addEventListener("click", function (event) {
       notes: {
         size: "Overall strength: how far each character sits from the centre of character space, where 100 is the largest.",
         archetype: "Archetype strength: the size of each character along its archetype, from 0 for a non-archetype.",
-        ratio: "Archetype ratio: rotate the archetype dimensions so the character's archetype is one axis; the ratio is the energy along that axis over the largest energy on any other axis. The higher, the more clearly the character is its archetype. Non-archetypes are 0.",
+        ratio: "Archetype ratio: the energy along a character's archetype over the energy along its sub-archetype. The higher, the more clearly the character is its archetype. Non-archetypes are 0.",
         name: "Alphabetical by first name.",
         story: "By story, then by overall strength within each story.",
       },
