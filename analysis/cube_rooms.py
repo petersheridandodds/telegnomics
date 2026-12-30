@@ -30,7 +30,7 @@ The rooms are listed in one of two orders (--order):
   - layers (version 010): middle layer, lower layer, top layer.
 
 Usage:
-    python3 analysis/cube_rooms.py --version 011 [--order axes] [--centre 25] [--others 8]
+    python3 analysis/cube_rooms.py --version 012 [--order axes] [--centre 25] [--others 8]
 
 Writes analysis/cube_rooms_<version>.csv (every character) and
 analysis/archetype_cubes_characters_<version>.md and .tex.
@@ -54,8 +54,12 @@ POLES = [("Fool", "Hero"), ("Angel", "Demon"), ("Traditionalist", "Adventurer")]
 CHOSEN_STORIES = [
     "The Simpsons",
     "Arrested Development",
+    "Community",
+    "30 Rock",
+    "Psych",
     "Pride and Prejudice",
     "Sense and Sensibility",
+    "Jane Eyre",
     "Buffy the Vampire Slayer",
     "The Wire",
     "The Sopranos",
@@ -81,9 +85,6 @@ DISCUSSED = [
     ("Charlie Swan", "Twilight"),
     ("Bella Swan", "Twilight"),
     ("Dr. Shaun Murphy", "The Good Doctor"),
-    ("Jeff Winger", "Community"),
-    ("Troy Barnes", "Community"),
-    ("Kenneth Parcell", "30 Rock"),
     ("Gary Walsh", "Veep"),
 ]
 
