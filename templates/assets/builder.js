@@ -273,7 +273,7 @@
     return reached;
   }
 
-  // ---- archetype assignment (tiered method) ----
+  // ---- archetype assignment (method 600, rotated frames) ----
 
   function poleName(dimension, positive) {
     return positive ? data.poles[dimension][1] : data.poles[dimension][0];
@@ -300,14 +300,90 @@
     return address;
   }
 
-  function tiers(allScores) {
+  // Method 600 (rotated frames): for every combination of one to six
+  // archetype dimensions, with the character's own signs, rotate inside those
+  // dimensions so the equal-weight diagonal is an axis (the other axes come
+  // from the population, data.frames). The ratio is the energy along that
+  // axis over the largest energy on any other axis of the frame; the best
+  // ratio wins, and below 1 is a non-archetype. The sub-archetype is the same
+  // search among the dimensions the archetype leaves unused.
+  var combinations = [];
+  (function () {
+    for (var mask = 1; mask < 64; mask += 1) {
+      var members = [];
+      for (var dimension = 0; dimension < 6; dimension += 1) {
+        if (mask & (1 << dimension)) {
+          members.push(dimension);
+        }
+      }
+      combinations.push(members);
+    }
+  })();
+
+  function bestFrame(cosines, excluded, floor) {
+    var best = null;
+    var bySize = [null, null, null, null, null, null];
+    combinations.forEach(function (members) {
+      var size = members.length;
+      var blocked = members.some(function (dimension) {
+        return excluded[dimension];
+      });
+      if (blocked) {
+        return;
+      }
+      var magnitude = 0;
+      var pattern = 0;
+      members.forEach(function (dimension, bit) {
+        magnitude += Math.abs(cosines[dimension]);
+        if (cosines[dimension] > 0) {
+          pattern += 1 << bit;
+        }
+      });
+      var energy = magnitude * magnitude / size;
+      var competing = floor;
+      for (var other = 0; other < 6; other += 1) {
+        if (members.indexOf(other) < 0 && !excluded[other]) {
+          competing = Math.max(competing, cosines[other] * cosines[other]);
+        }
+      }
+      if (size > 1) {
+        var axes = data.frames[members.join("") + ":" + pattern];
+        for (var column = 0; column < size - 1; column += 1) {
+          var along = 0;
+          for (var row = 0; row < size; row += 1) {
+            along += cosines[members[row]] * axes[row * (size - 1) + column];
+          }
+          competing = Math.max(competing, along * along);
+        }
+      }
+      var ratio = energy / Math.max(competing, 1e-12);
+      var entry = {
+        members: members.map(function (dimension) {
+          return { dimension: dimension, positive: cosines[dimension] > 0, energy: cosines[dimension] * cosines[dimension] };
+        }).sort(function (first, second) {
+          return first.energy - second.energy;
+        }),
+        energy: energy,
+        ratio: ratio,
+      };
+      if (!bySize[size - 1] || ratio > bySize[size - 1].ratio) {
+        bySize[size - 1] = entry;
+      }
+      if (!best || ratio > best.ratio) {
+        best = entry;
+      }
+    });
+    return { best: best && best.ratio >= 1 ? best : null, bySize: bySize };
+  }
+
+  function rotatedArchetype(allScores) {
     var length = 0;
     for (var index = 0; index < allScores.length; index += 1) {
       length += allScores[index] * allScores[index];
     }
     length = Math.sqrt(length);
     if (length < 1e-9) {
-      return { tiers: [], floor: 0 };
+      return { set: false };
     }
     var cosines = [];
     for (var dimension = 0; dimension < allScores.length; dimension += 1) {
@@ -317,40 +393,17 @@
     for (var outside = 6; outside < cosines.length; outside += 1) {
       floor = Math.max(floor, cosines[outside] * cosines[outside]);
     }
-    var order = [0, 1, 2, 3, 4, 5].sort(function (first, second) {
-      return cosines[second] * cosines[second] - cosines[first] * cosines[first];
-    });
-    var groups = [[order[0]]];
-    var runningSum = cosines[order[0]] * cosines[order[0]];
-    var runningCount = 1;
-    for (var position = 1; position < 6; position += 1) {
-      var energy = cosines[order[position]] * cosines[order[position]];
-      if (energy >= runningSum / runningCount / data.tierFactor) {
-        groups[groups.length - 1].push(order[position]);
-        runningSum += energy;
-        runningCount += 1;
-      } else {
-        groups.push([order[position]]);
-        runningSum = energy;
-        runningCount = 1;
-      }
-    }
-    var result = [];
-    for (var group = 0; group < groups.length; group += 1) {
-      var magnitude = 0;
-      var members = [];
-      for (var member = 0; member < groups[group].length; member += 1) {
-        var which = groups[group][member];
-        magnitude += Math.abs(cosines[which]);
-        members.push({ dimension: which, positive: cosines[which] > 0, energy: cosines[which] * cosines[which] });
-      }
-      var tierEnergy = magnitude * magnitude / members.length;
-      members.sort(function (first, second) {
-        return first.energy - second.energy;
+    var none = [false, false, false, false, false, false];
+    var main = bestFrame(cosines, none, floor);
+    var sub = null;
+    if (main.best) {
+      var used = none.slice();
+      main.best.members.forEach(function (member) {
+        used[member.dimension] = true;
       });
-      result.push({ members: members, energy: tierEnergy, aboveFloor: tierEnergy > floor });
+      sub = bestFrame(cosines, used, floor).best;
     }
-    return { tiers: result, floor: floor };
+    return { set: true, archetype: main.best, sub: sub, bySize: main.bySize, floor: floor };
   }
 
   function pills(members, extraClass) {
@@ -397,29 +450,35 @@
   }
 
   function drawSummary(allScores) {
-    var result = tiers(allScores);
+    var result = rotatedArchetype(allScores);
     var html = '<span class="kind">Archetype</span>';
-    var shown = result.tiers.filter(function (tier) {
-      return tier.aboveFloor;
-    });
-    if (!result.tiers.length) {
+    if (!result.set) {
       html += '<span class="parts"><span class="part none">Not set yet</span></span>';
-    } else if (!shown.length) {
+    } else if (!result.archetype) {
       html += '<span class="parts"><span class="part none">Non-archetype</span></span>';
     } else {
-      html += '<div class="tier">' + pills(shown[0].members) + "</div>";
-      if (shown.length > 1) {
-        html += '<div class="tier secondary"><span class="with">with the sub-archetype</span>' + pills(shown[1].members) + "</div>";
+      html += '<div class="tier">' + pills(result.archetype.members) + "</div>";
+      if (result.sub) {
+        html += '<div class="tier secondary"><span class="with">with the sub-archetype</span>' + pills(result.sub.members) + "</div>";
       }
+      html += '<div class="ratio-line">Archetype ratio <b>' + result.archetype.ratio.toFixed(1) + "</b></div>";
     }
     archetypeLine.innerHTML = html;
     if (window.stackCapsules) {
       window.stackCapsules(archetypeLine);
     }
-    var lines = result.tiers.map(function (tier, position) {
-      return "<span>Tier " + (position + 1) + ": " + pills(tier.members, " inline") + " energy <b>" + (100 * tier.energy).toFixed(1) + "%</b>" + (tier.aboveFloor ? "" : ", below the floor") + "</span>";
-    });
-    lines.push("<span>Floor (largest energy outside the six): " + (100 * result.floor).toFixed(1) + "%</span>");
+    var lines = [];
+    if (result.set) {
+      var bestRatio = result.archetype ? result.archetype.ratio : -1;
+      result.bySize.forEach(function (entry, position) {
+        if (!entry) {
+          return;
+        }
+        var mark = entry.ratio === bestRatio ? " ◂" : "";
+        lines.push("<span>Best " + (position + 1) + "-way: " + pills(entry.members, " inline") + " ratio <b>" + entry.ratio.toFixed(1) + "</b>, energy " + (100 * entry.energy).toFixed(1) + "%" + mark + "</span>");
+      });
+      lines.push("<span>Largest energy outside the six: " + (100 * result.floor).toFixed(1) + "%</span>");
+    }
     advancedLine.innerHTML = '<div class="tierlist">' + lines.join("") + "</div>";
     var size = 0;
     for (var trait = 0; trait < traitCount; trait += 1) {
@@ -1185,17 +1244,16 @@
   }
 
   function archetypeText(allScores) {
-    var shown = tiers(allScores).tiers.filter(function (tier) {
-      return tier.aboveFloor;
-    });
-    var names = shown.map(function (tier) {
-      return tier.members.map(function (member) {
+    var result = rotatedArchetype(allScores);
+    function named(entry) {
+      return entry.members.map(function (member) {
         return poleName(member.dimension, member.positive);
       }).join("-");
-    });
+    }
     return {
-      archetype: names[0] || "Non-archetype",
-      subArchetype: names[1] || "",
+      archetype: result.archetype ? named(result.archetype) : "Non-archetype",
+      subArchetype: result.sub ? named(result.sub) : "",
+      archetypeRatio: result.archetype ? Number(result.archetype.ratio.toFixed(2)) : 0,
     };
   }
 

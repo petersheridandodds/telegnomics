@@ -34,7 +34,7 @@ Put one dataset's files in `data/2000/`:
 
 Once per dataset, or whenever the data change (about a minute):
 
-    python3 analysis/robustness.py --data data/2000 --out derived/2000/robustness_001.csv
+    python3 analysis/robustness.py --data data/2000 --out derived/2000/robustness_002.csv
 
 Build the whole site (a few seconds):
 
@@ -78,8 +78,19 @@ The view and list order are carried in the address: `?view=advanced`,
 
 ## Archetype methods
 
-- The headline archetype comes from the tiered method (in development) in
-  `build/archetype_assignment.py`: a dominant tier and a sub-archetype tier.
+- The headline archetype comes from method 600 (rotated frames) in
+  `build/archetype_assignment.py`. For every combination of one to six
+  archetype dimensions, with the character's signs, the coordinates are
+  rotated inside those dimensions only, so the equal-weight diagonal is an
+  axis; the other axes of that subspace come from an SVD of the population
+  (method 500's triple frame, for any size). The archetype ratio is the
+  energy along the diagonal over the largest energy on any other axis of the
+  frame, and the archetype is the frame with the largest ratio (below 1:
+  non-archetype). The sub-archetype is the same search among the archetype
+  dimensions left unused. The build-a-character page runs the same method in
+  the browser, with the frames passed in its data.
+- The tiered method (previous headline) is shown in the advanced view for
+  comparison.
 - Version 1 (method 500) is shown in the advanced view, with its ratio. It
   is a Python version of `tabessential_archetypes500.m` and should be checked
   against that script's output.

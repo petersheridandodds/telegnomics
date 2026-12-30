@@ -258,14 +258,21 @@ def rotated_frames(scores, largest=ROTATED_LARGEST):
     return frames
 
 
-def assign_rotated(cosines, frames, largest=ROTATED_LARGEST):
+def assign_rotated(cosines, frames, largest=ROTATED_LARGEST, excluded=None):
     """Method 600. Returns a dict of arrays: class code (0 for
     non-archetype), ratio, energy along the class direction, class size,
-    and the best code and ratio for each size (characters by `largest`)."""
+    and the best code and ratio for each size (characters by `largest`).
+
+    excluded: optional characters-by-6 boolean array of archetype dimensions
+    a character may not use (already taken by its archetype). Excluded
+    dimensions neither join a combination nor compete with one."""
     six = cosines[:, :6]
     magnitude = np.abs(six)
     squared = six ** 2
     count = len(cosines)
+    if excluded is None:
+        excluded = np.zeros((count, 6), dtype=bool)
+    available_squared = np.where(excluded, 0.0, squared)
     outside = (cosines[:, 6:] ** 2).max(axis=1)
     digit = np.where(six > 0, 1, 2)
     positive = six > 0
@@ -282,7 +289,7 @@ def assign_rotated(cosines, frames, largest=ROTATED_LARGEST):
             energy = magnitude[:, members].sum(axis=1) ** 2 / size
             competing = outside.copy()
             if others:
-                competing = np.maximum(competing, squared[:, others].max(axis=1))
+                competing = np.maximum(competing, available_squared[:, others].max(axis=1))
             if size > 1:
                 pattern = np.zeros(count, dtype=int)
                 for bit, dimension in enumerate(members):
@@ -294,6 +301,7 @@ def assign_rotated(cosines, frames, largest=ROTATED_LARGEST):
                     within[rows] = ((six[rows][:, members] @ axes) ** 2).max(axis=1)
                 competing = np.maximum(competing, within)
             ratio = energy / competing
+            ratio = np.where(excluded[:, members].any(axis=1), -1.0, ratio)
             code = (digit[:, members] * POWERS[members]).sum(axis=1)
             column = size - 1
             better_here = ratio > size_ratios[:, column] * (1 + 1e-9)
@@ -313,3 +321,32 @@ def assign_rotated(cosines, frames, largest=ROTATED_LARGEST):
         "size_codes": size_codes,
         "size_ratios": size_ratios,
     }
+
+
+def members_mask(codes):
+    """Characters-by-6 boolean array: which archetype dimensions each class code uses."""
+    codes = np.asarray(codes, dtype=np.int64)
+    return np.stack([(codes // 3 ** dimension) % 3 > 0 for dimension in range(6)], axis=1)
+
+
+def assign_rotated_with_sub(cosines, frames, largest=ROTATED_LARGEST):
+    """Method 600 archetype, and the sub-archetype: method 600 again on the
+    archetype dimensions the archetype leaves unused (a ratio of at least 1
+    there, against the remaining dimensions and those beyond the six)."""
+    main = assign_rotated(cosines, frames, largest)
+    used = members_mask(main["codes"])
+    sub = assign_rotated(cosines, frames, largest, excluded=used)
+    sub_codes = np.where((main["codes"] > 0) & (sub["ratios"] >= 1), sub["codes"], 0)
+    return main, {"codes": sub_codes, "ratios": sub["ratios"], "energies": sub["energies"]}
+
+
+def frames_for_browser(frames):
+    """The leftover axes as plain lists for the builder: key
+    "<dimensions joined by ''>:<pattern>" to the k by k-1 matrix, row-major."""
+    result = {}
+    for (dimensions, pattern), axes in frames.items():
+        if axes.shape[1] == 0:
+            continue
+        key = "".join(str(dimension) for dimension in dimensions) + ":" + str(pattern)
+        result[key] = [round(float(value), 6) for value in axes.ravel()]
+    return result

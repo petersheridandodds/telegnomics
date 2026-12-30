@@ -42,9 +42,9 @@ dataset="${TELEGNOMICS_DATASET:-2000}"
 data="data/$dataset"
 derived="derived/$dataset"
 
-if [[ ! -f "$derived/robustness_001.csv" ]]; then
-    print "No robustness file yet: running the resampling (about a minute)"
-    "$python" analysis/robustness.py --data "$data" --out "$derived/robustness_001.csv"
+if [[ ! -f "$derived/robustness_002.csv" ]]; then
+    print "No robustness file yet: running the resampling (about two minutes)"
+    "$python" analysis/robustness.py --data "$data" --out "$derived/robustness_002.csv"
 fi
 
 # The Ousiome is built too when its word scores are on hand. Without them the
