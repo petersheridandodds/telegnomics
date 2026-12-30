@@ -89,6 +89,12 @@ The view and list order are carried in the address: `?view=advanced`,
   sub-archetype. The archetype ratio is the archetype's energy over the
   sub-archetype's. The build-a-character page runs the same method in the
   browser.
+- Names of combinations (`config/archetype_names.json`): the twelve duals and
+  eight triples of the three primary dimensions have names (Goofball,
+  Martinet, Tyrant, ...). A character whose archetype contains one shows the
+  name, singular, above its capsule; archetypes from the secondary dimensions
+  are modifiers ("Brute-Outcast Saint"), or follow the name when there are
+  three ("Commander, with Geek, Outcast, and Diva").
 - Method 600 (rotated frames) is shown in the advanced view. For every
   combination of one to six archetype dimensions, the coordinates are rotated
   inside those dimensions so the equal-weight diagonal is an axis (method

@@ -1078,3 +1078,11 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .story-cast.comparing .cast li { grid-template-columns: 1.4em 2.2em minmax(0, 1fr) auto; }
 .story-cast.comparing .cast-archetype { grid-column: 3 / -1; }
 .cast-tick { margin: 0; width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; align-self: center; }
+
+/* The name of an archetype combination (Goofball, Martinet, Tyrant): the
+   headline word of a character's archetype, linked to the combination's page. */
+.archetype-name { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 5vw, 32px); line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.archetype-name:hover { color: var(--link); }
+.archetype-name.small { font-size: 18px; }
+.tier .sub-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.alias { font-family: var(--display); font-weight: 600; color: var(--ink); white-space: nowrap; }

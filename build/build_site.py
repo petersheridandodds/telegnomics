@@ -46,7 +46,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "100"
+BUILD_VERSION = "101"
 
 FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12
@@ -426,6 +426,42 @@ def archetype_parts(code, cosine_row, linker, extra_class=""):
     return '<a class="parts{}" href="{}">{}</a>'.format(extra_class, escape(linker.page("archetypes", archetype_slug(code))), joined_pills(names))
 
 
+def archetype_name(code, cosine_row, names):
+    """The name of a class, from the named duals and triples of the three
+    primary dimensions, and the code of the named part (for its page).
+
+    A class that is exactly a named combination takes its name ("Goofball").
+    One that adds archetypes from the secondary dimensions takes them as
+    modifiers, weakest first as on the capsule ("Brute-Outcast Saint"); with
+    three of them the name comes first ("Saint, with A, B, and C"). A class
+    with fewer than two primary archetypes has no name: (None, 0)."""
+    if not code:
+        return None, 0
+    members = code_members(code)
+    primary = {dimension: digit for dimension, digit in members.items() if dimension < 3}
+    if len(primary) < 2:
+        return None, 0
+    primary_code = sum(digit * 3 ** dimension for dimension, digit in primary.items())
+    base = names.get(fixed_label(primary_code))
+    if not base:
+        return None, 0
+    extras = sorted(((dimension, digit) for dimension, digit in members.items() if dimension >= 3), key=lambda item: cosine_row[item[0]] ** 2)
+    extra_names = [assignment.pole_name(dimension, digit) for dimension, digit in extras]
+    if not extra_names:
+        return base, primary_code
+    if len(extra_names) <= 2:
+        return "-".join(extra_names) + " " + base, primary_code
+    return "{}, with {}, and {}".format(base, ", ".join(extra_names[:-1]), extra_names[-1]), primary_code
+
+
+def archetype_name_html(code, cosine_row, names, linker, css_class="archetype-name"):
+    """The class's name as a link to the page of its named part, or ""."""
+    name, primary_code = archetype_name(code, cosine_row, names)
+    if not name:
+        return ""
+    return '<a class="{}" href="{}">{}</a>'.format(css_class, escape(linker.page("archetypes", archetype_slug(primary_code))), escape(name))
+
+
 def joined_pills(names):
     """Segments of one archetype capsule; each but the last carries the next colour for the blend."""
     pieces = []
@@ -670,9 +706,11 @@ def character_page(index, context):
     if dominant == 0:
         archetype.append('<span class="parts"><span class="part none">Non-archetype</span></span>')
     else:
+        names = context["archetype_names"]
+        archetype.append(archetype_name_html(dominant, cosine_row, names, linker))
         archetype.append('<div class="tier">' + archetype_parts(dominant, cosine_row, linker) + "</div>")
         if secondary:
-            archetype.append('<div class="tier secondary"><span class="with">with the sub-archetype</span>' + archetype_parts(secondary, cosine_row, linker) + "</div>")
+            archetype.append('<div class="tier secondary"><span class="with">with the sub-archetype</span><span class="sub-line">' + archetype_parts(secondary, cosine_row, linker) + archetype_name_html(secondary, cosine_row, names, linker, "archetype-name small") + "</span></div>")
         archetype.append('<div class="ratio-line" title="Energy along the archetype over energy along the sub-archetype">Archetype ratio <b>{}</b><span class="adv">, rank {} of {}{}</span></div>'.format(
             number(computed["archetype_ratio"][index], 1), computed["archetype_ratio_rank"][index], total, context["steppers"]["archetype_ratio"][index]))
     if robustness is not None:
@@ -1105,6 +1143,7 @@ def builder_data(context):
         "maximumSize": float(np.linalg.norm(data["ratings"], axis=0).max()),
         "base": "{} characters, {} traits".format(data["ratings"].shape[1], data["ratings"].shape[0]),
         "build": BUILD_VERSION,
+        "names": context["archetype_names"],
         "pairFactor": assignment.PAIR_FACTOR,
         "tierFactor": assignment.TIER_FACTOR,
         "controls": BUILDER_CONTROLS,
@@ -1285,7 +1324,10 @@ def characters_index(context):
             label_html = '<span class="parts small"><span class="part none">Non-archetype</span></span>'
         size = 100 * computed["character_relative"][index]
         archetype_strength = computed["dominant_component"][index] if dominant else 0.0
-        search = " ".join([person["name"], person["story"], label_text]).lower()
+        alias = archetype_name(dominant, computed["cosines"][index], context["archetype_names"])[0]
+        if alias:
+            label_html += ' <span class="alias">{}</span>'.format(escape(alias))
+        search = " ".join([person["name"], person["story"], label_text, alias or ""]).lower()
         lines.append(
             '<li data-search="{search}" data-name="{name_key}" data-story="{story_key}" data-size="{size:.3f}" data-archetype="{archetype:.3f}" data-ratio="{ratio:.4f}">'
             '<a href="{href}"><span class="rank"></span><span class="who">{name} <span class="from">({story})</span></span>'
@@ -1670,6 +1712,9 @@ def story_page(story_slug, context):
         dominant = int(computed["dominant"][index])
         relative = 100 * computed["character_relative"][index]
         archetype_html = archetype_parts(dominant, computed["cosines"][index], linker, " small") if dominant else '<span class="parts small"><span class="part none">Non-archetype</span></span>'
+        alias = archetype_name(dominant, computed["cosines"][index], context["archetype_names"])[0]
+        if alias:
+            archetype_html += ' <span class="alias">{}</span>'.format(escape(alias))
         lines.append(
             '<li data-member="{k}">{tick}<span class="cast-rank">{rank}</span>'
             '<a class="cast-name" href="{href}">{name}</a><span class="cast-size">{size}</span>'

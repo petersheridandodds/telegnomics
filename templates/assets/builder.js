@@ -356,6 +356,34 @@
     return { tiers: result, floor: floor };
   }
 
+  // The name of a tier, from the named duals and triples of the three primary
+  // dimensions, as on the character pages: secondary archetypes are
+  // modifiers, weakest first; with three of them the name comes first.
+  function tierName(members) {
+    var primary = members.filter(function (member) {
+      return member.dimension < 3;
+    });
+    if (primary.length < 2) {
+      return "";
+    }
+    var base = data.names[slugFor(primary)];
+    if (!base) {
+      return "";
+    }
+    var extras = members.filter(function (member) {
+      return member.dimension >= 3;
+    }).map(function (member) {
+      return poleName(member.dimension, member.positive);
+    });
+    var text = base;
+    if (extras.length === 1 || extras.length === 2) {
+      text = extras.join("-") + " " + base;
+    } else if (extras.length > 2) {
+      text = base + ", with " + extras.slice(0, -1).join(", ") + ", and " + extras[extras.length - 1];
+    }
+    return '<a class="archetype-name" href="' + pageAddress("archetypes", slugFor(primary)) + '">' + text + "</a>";
+  }
+
   function pills(members, extraClass) {
     var names = members.map(function (member) {
       return poleName(member.dimension, member.positive);
@@ -416,6 +444,7 @@
     } else if (!shown.length) {
       html += '<span class="parts"><span class="part none">Non-archetype</span></span>';
     } else {
+      html += tierName(shown[0].members);
       html += '<div class="tier">' + pills(shown[0].members) + "</div>";
       if (shown.length > 1) {
         html += '<div class="tier secondary"><span class="with">with the sub-archetype</span>' + pills(shown[1].members) + "</div>";
