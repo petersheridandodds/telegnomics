@@ -389,7 +389,7 @@
         }
         readout.innerHTML =
           '<span class="ens-readout-name" style="--who:' + colourOf(position) + '"><span class="ensemble-swatch"></span>' + escapeText(character.n) + "</span>" +
-          '<span class="ens-readout-story">' + escapeText(character.s) + "</span>" +
+          '<span class="ens-readout-story">' + escapeText(character.s) + (character.an ? ' · <span class="alias">' + escapeText(character.an) + "</span>" : "") + "</span>" +
           '<span class="ens-readout-values">' + parts.join("") + "</span>";
       } else {
         readout.innerHTML = '<span class="ens-readout-hint">Point at a dot or a name to see one character.</span>';

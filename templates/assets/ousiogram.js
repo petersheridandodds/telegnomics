@@ -948,7 +948,7 @@
       var blend = position + 1 < item.a.length ? ' style="--next: var(--' + cssName(item.a[position + 1]) + ')"' : "";
       return '<span class="part a-' + cssName(name) + '"' + blend + ">" + escapeText(name) + "</span>";
     }).join("");
-    return '<a class="parts small" href="' + escapeText(address("archetypes", item.as)) + '">' + parts + "</a>";
+    return '<a class="parts small" href="' + escapeText(address("archetypes", item.as)) + '">' + parts + "</a>" + (item.an ? ' <span class="alias">' + escapeText(item.an) + "</span>" : "");
   }
 
   function renderInfo() {

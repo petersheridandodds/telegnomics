@@ -839,7 +839,7 @@
       out += boxed(character.s, 88, 20, "cmp-story", "cmp-box-name", false, options.storyLink ? options.storyLink(character.ss) : "");
       var archetype = character.a && character.a.length ? character.a.join("-") : "Non-archetype";
       out += boxed(archetype, 128, 20, "cmp-archetype", "cmp-box-archetype", true, options.archetypeLink && character.as ? options.archetypeLink(character.as) : "");
-      out += '<text class="cmp-ratio" text-anchor="' + anchor + '" x="' + (anchorX + direction * 9) + '" y="158">Archetype ratio ' + character.r.toFixed(1) + "</text>";
+      out += '<text class="cmp-ratio" text-anchor="' + anchor + '" x="' + (anchorX + direction * 9) + '" y="158">' + (character.an ? escapeText(character.an) + " · " : "") + "Archetype ratio " + character.r.toFixed(1) + "</text>";
       return out;
     }
     parts.push(side(characterA, 468, "end"));

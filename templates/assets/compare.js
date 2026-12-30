@@ -75,6 +75,7 @@
       '<div class="compare-side ' + side + '">' +
       '<h2 class="compare-name"><a href="' + escapeText(address("characters", character.k)) + '">' + escapeText(character.n) + "</a></h2>" +
       '<a class="story" href="' + escapeText(address("stories", character.ss)) + '">' + escapeText(character.s) + "</a>" +
+      (character.an ? '<div class="archetype-name small">' + escapeText(character.an) + "</div>" : "") +
       '<div class="compare-archetype">' + capsule(character) + "</div>" +
       '<div class="ratio-line">Archetype ratio <b>' + character.r.toFixed(1) + "</b></div>" +
       "</div>"

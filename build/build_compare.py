@@ -82,6 +82,8 @@ def meta_file(context, build_site):
             "ss": story_slug,
             "a": names,
             "as": slug,
+            # the name of the archetype's combination (Goofball, Tyrant, ...), or ""
+            "an": build_site.archetype_name(int(computed["dominant"][index]), computed["cosines"][index], context["archetype_names"])[0] or "",
             "r": round(float(computed["archetype_ratio"][index]), 1),
             # components on essential dimensions 1 to 11 (0 to 100 scale), for the ensemble page
             "p": [round(float(value), 1) for value in computed["character_components"][index, :NAMED_DIMENSIONS]],
