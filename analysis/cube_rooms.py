@@ -20,8 +20,17 @@ strongest first within a story; then notable characters from other stories
 (well-rated ones, strongest first, at most two from a story), with the
 characters named in DISCUSSED always listed.
 
+The rooms are listed in one of two orders (--order):
+
+  - axes (the default, from version 011): opposite rooms in pairs. The cube
+    has 13 axes through its centre. The four in the middle layer come first,
+    then the centre, then the vertical axis, the four edge axes, and the four
+    corner axes; each of those nine runs from its lower, Traditionalist end
+    to its top, Adventurer end.
+  - layers (version 010): middle layer, lower layer, top layer.
+
 Usage:
-    python3 analysis/cube_rooms.py --version 010 [--centre 25] [--others 8]
+    python3 analysis/cube_rooms.py --version 011 [--order axes] [--centre 25] [--others 8]
 
 Writes analysis/cube_rooms_<version>.csv (every character) and
 analysis/archetype_cubes_characters_<version>.md and .tex.
@@ -78,12 +87,43 @@ DISCUSSED = [
     ("Gary Walsh", "Veep"),
 ]
 
-## Rooms in the order the book visits them: (signs on dimensions 1, 2, 3).
-LAYERS = [
-    ("Middle layer", [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (-1, -1, 0), (1, 1, 0), (-1, 1, 0), (1, -1, 0), (0, 0, 0)]),
-    ("Lower layer: Traditionalist (structured)", [(-1, 0, -1), (1, 0, -1), (0, -1, -1), (0, 1, -1), (-1, -1, -1), (1, 1, -1), (-1, 1, -1), (1, -1, -1), (0, 0, -1)]),
-    ("Top layer: Adventurer (unstructured)", [(-1, 0, 1), (1, 0, 1), (0, -1, 1), (0, 1, 1), (-1, -1, 1), (1, 1, 1), (-1, 1, 1), (1, -1, 1), (0, 0, 1)]),
-]
+## Rooms in the order the book visits them, as signs on dimensions 1, 2, 3.
+## Each section is a list of groups; a group is an axis (two opposite rooms,
+## with a title) or a single room (no title).
+MIDDLE = [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (-1, -1, 0), (1, 1, 0), (-1, 1, 0), (1, -1, 0), (0, 0, 0)]
+LOWER = [(-1, 0, -1), (1, 0, -1), (0, -1, -1), (0, 1, -1), (-1, -1, -1), (1, 1, -1), (-1, 1, -1), (1, -1, -1), (0, 0, -1)]
+TOP = [(-1, 0, 1), (1, 0, 1), (0, -1, 1), (0, 1, 1), (-1, -1, 1), (1, 1, 1), (-1, 1, 1), (1, -1, 1), (0, 0, 1)]
+
+
+def opposite(signs):
+    return tuple(-sign for sign in signs)
+
+
+def axis_from(signs):
+    """An axis as a group: the given room, then the room opposite it."""
+    return ("axis", [signs, opposite(signs)])
+
+
+ORDERS = {
+    "layers": [
+        ("Middle layer", [(None, [signs]) for signs in MIDDLE]),
+        ("Lower layer: Traditionalist (structured)", [(None, [signs]) for signs in LOWER]),
+        ("Top layer: Adventurer (unstructured)", [(None, [signs]) for signs in TOP]),
+    ],
+    "axes": [
+        ("The middle layer: four axes", [axis_from((-1, 0, 0)), axis_from((0, -1, 0)), axis_from((-1, -1, 0)), axis_from((-1, 1, 0))]),
+        ("The centre", [(None, [(0, 0, 0)])]),
+        ("The vertical axis: Traditionalist (structured) to Adventurer (unstructured)", [axis_from((0, 0, -1))]),
+        ("The four edge axes, each from its lower end to its top end", [axis_from((-1, 0, -1)), axis_from((1, 0, -1)), axis_from((0, -1, -1)), axis_from((0, 1, -1))]),
+        ("The four corner axes, each from its lower end to its top end", [axis_from((-1, -1, -1)), axis_from((1, -1, -1)), axis_from((-1, 1, -1)), axis_from((1, 1, -1))]),
+    ],
+}
+
+
+def short_title(signs, names):
+    """A room's name alone (Goofball), or its pole label where it has no name."""
+    label = room_label(signs)
+    return names.get(label, label)
 
 
 def room_label(signs):
@@ -134,6 +174,12 @@ def strength_in(components, signs):
     return float(components @ direction)
 
 
+ORDER_NOTE = {
+    "layers": "The lower layer is Traditionalist (structured), the top layer Adventurer (unstructured).",
+    "axes": "Rooms are visited in opposite pairs, along the 13 axes through the centre: the four axes of the middle layer, the centre, the vertical axis, the four edge axes, and the four corner axes. Each of the last nine runs from its lower, Traditionalist (structured) end to its top, Adventurer (unstructured) end.",
+}
+
+
 def listed(entries, prefix):
     """One line per entry, or a single "(none)" line."""
     if not entries:
@@ -147,6 +193,7 @@ def main():
     parser.add_argument("--derived", default="derived/2000")
     parser.add_argument("--centre", type=float, default=25.0)
     parser.add_argument("--others", type=int, default=8)
+    parser.add_argument("--order", choices=sorted(ORDERS), default="axes")
     parser.add_argument("--version", required=True)
     arguments = parser.parse_args()
 
@@ -191,53 +238,60 @@ def main():
         "Dimensions 1 to 3 only (Fool ⇔ Hero, Angel ⇔ Demon, Traditionalist ⇔ Adventurer); every character is projected into them, and dimensions 4 and up are ignored.",
         "A character's room follows the site's archetype rule on those three components: the strongest archetype starts the room; the second joins if its component is at least 0.414 of the first's (the cone boundary on a plane view); the third joins a pair if its energy is at least half the pair's mean energy.",
         "The centre room holds characters whose three-dimensional size is under {:g} (on the site's 0 to 100 scale; {} characters).".format(arguments.centre, centre_count),
-        "The lower layer is Traditionalist (structured), the top layer Adventurer (unstructured).",
+        ORDER_NOTE[arguments.order],
         "Chosen stories: {}, and {}.".format(", ".join(CHOSEN_STORIES[:-1]), CHOSEN_STORIES[-1]),
         "Under each room, the characters from the chosen stories come first, story by story in that order, strongest in the room's direction first within a story.",
         "Then notable characters from other stories: up to {} with at least the median number of ratings, strongest first, at most two from a story; characters discussed while working on the archetypes are always listed.".format(arguments.others),
         "Numbers in brackets: how many of the {:,} characters are in the room.".format(len(people)),
     ]
 
-    sections = []
-    for layer_title, layer_rooms in LAYERS:
-        blocks = []
-        for signs in layer_rooms:
-            members = rooms.get(signs, [])
-            ordered = sorted(members, key=lambda index: -strengths[index])
-            chosen = []
-            for story in CHOSEN_STORIES:
-                chosen.extend(index for index in ordered if people[index]["story"] == story)
-            others = []
-            per_story = {}
-            for index in ordered:
-                person = people[index]
-                if person["story"] in CHOSEN_STORIES:
-                    continue
-                key = (person["name"], person["story"])
-                if key in discussed:
-                    others.append(index)
-                    continue
-                if not well_rated[index]:
-                    continue
-                if per_story.get(person["story"], 0) >= 2:
-                    continue
-                if sum(1 for other in others if (people[other]["name"], people[other]["story"]) not in discussed) >= arguments.others:
-                    continue
-                per_story[person["story"]] = per_story.get(person["story"], 0) + 1
+    def room_block(signs):
+        members = rooms.get(signs, [])
+        ordered = sorted(members, key=lambda index: -strengths[index])
+        chosen = []
+        for story in CHOSEN_STORIES:
+            chosen.extend(index for index in ordered if people[index]["story"] == story)
+        others = []
+        per_story = {}
+        for index in ordered:
+            person = people[index]
+            if person["story"] in CHOSEN_STORIES:
+                continue
+            key = (person["name"], person["story"])
+            if key in discussed:
                 others.append(index)
-            if len(others) < min(4, len(members) - len(chosen)):
-                for index in ordered:
-                    if people[index]["story"] not in CHOSEN_STORIES and index not in others:
-                        others.append(index)
-                    if len(others) >= 4:
-                        break
-            others.sort(key=lambda index: -strengths[index])
-            blocks.append({
-                "title": "{} [{}]".format(room_title(signs, names), len(members)),
-                "chosen": ["{} ({})".format(people[index]["name"], people[index]["story"]) for index in chosen],
-                "others": ["{} ({})".format(people[index]["name"], people[index]["story"]) for index in others],
-            })
-        sections.append((layer_title, blocks))
+                continue
+            if not well_rated[index]:
+                continue
+            if per_story.get(person["story"], 0) >= 2:
+                continue
+            if sum(1 for other in others if (people[other]["name"], people[other]["story"]) not in discussed) >= arguments.others:
+                continue
+            per_story[person["story"]] = per_story.get(person["story"], 0) + 1
+            others.append(index)
+        if len(others) < min(4, len(members) - len(chosen)):
+            for index in ordered:
+                if people[index]["story"] not in CHOSEN_STORIES and index not in others:
+                    others.append(index)
+                if len(others) >= 4:
+                    break
+        others.sort(key=lambda index: -strengths[index])
+        block = {
+            "title": "{} [{}]".format(room_title(signs, names), len(members)),
+            "chosen": ["{} ({})".format(people[index]["name"], people[index]["story"]) for index in chosen],
+            "others": ["{} ({})".format(people[index]["name"], people[index]["story"]) for index in others],
+        }
+        return block
+
+    sections = []
+    for section_title, groups in ORDERS[arguments.order]:
+        built = []
+        for kind, group_rooms in groups:
+            group_title = None
+            if kind == "axis":
+                group_title = "Axis: {} ⇔ {}".format(short_title(group_rooms[0], names), short_title(group_rooms[1], names))
+            built.append((group_title, [room_block(signs) for signs in group_rooms]))
+        sections.append((section_title, built))
 
     title = "Characters in the 27 rooms of the cube of the first three archetype dimensions"
     lines = ["# " + title, ""]
@@ -246,15 +300,20 @@ def main():
     lines.append("")
     lines.extend(intro[4:])
     lines.append("")
-    for layer_title, blocks in sections:
-        lines.extend(["## " + layer_title, ""])
-        for block in blocks:
-            lines.extend(["### " + block["title"], ""])
-            lines.extend(["From the chosen stories:", ""])
-            lines.extend(listed(block["chosen"], "- "))
-            lines.extend(["", "From other stories:", ""])
-            lines.extend(listed(block["others"], "- "))
-            lines.append("")
+    for section_title, groups in sections:
+        lines.extend(["## " + section_title, ""])
+        for group_title, blocks in groups:
+            room_mark = "### "
+            if group_title:
+                lines.extend(["### " + group_title, ""])
+                room_mark = "#### "
+            for block in blocks:
+                lines.extend([room_mark + block["title"], ""])
+                lines.extend(["From the chosen stories:", ""])
+                lines.extend(listed(block["chosen"], "- "))
+                lines.extend(["", "From other stories:", ""])
+                lines.extend(listed(block["others"], "- "))
+                lines.append("")
     markdown_path = os.path.join(HERE, "archetype_cubes_characters_{}.md".format(arguments.version))
     with open(markdown_path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines).rstrip() + "\n")
@@ -263,23 +322,29 @@ def main():
     tex = [rule, "%% " + title, rule, ""]
     tex.extend("%% " + line for line in intro)
     tex.append("")
-    for layer_title, blocks in sections:
-        tex.extend([rule, "%% " + layer_title, rule, ""])
-        for block in blocks:
-            tex.extend([rule, "%% " + block["title"], rule, ""])
-            tex.extend(["%% From the chosen stories:", "%%"])
-            tex.extend(listed(block["chosen"], "%% - "))
-            tex.extend(["", "%% From other stories:", "%%"])
-            tex.extend(listed(block["others"], "%% - "))
-            tex.append("")
+    for section_title, groups in sections:
+        tex.extend([rule, rule, "%% " + section_title, rule, rule, ""])
+        for group_title, blocks in groups:
+            if group_title:
+                tex.extend([rule, "%% " + group_title, rule, ""])
+            for block in blocks:
+                tex.extend([rule, "%% " + block["title"], rule, ""])
+                tex.extend(["%% From the chosen stories:", "%%"])
+                tex.extend(listed(block["chosen"], "%% - "))
+                tex.extend(["", "%% From other stories:", "%%"])
+                tex.extend(listed(block["others"], "%% - "))
+                tex.append("")
     tex_path = os.path.join(HERE, "archetype_cubes_characters_{}.tex".format(arguments.version))
     with open(tex_path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(tex).rstrip() + "\n")
 
-    for layer_title, blocks in sections:
-        print(layer_title)
-        for block in blocks:
-            print("    {:55s} chosen {:3d}  others {:2d}".format(block["title"], len(block["chosen"]), len(block["others"])))
+    for section_title, groups in sections:
+        print(section_title)
+        for group_title, blocks in groups:
+            if group_title:
+                print("  " + group_title)
+            for block in blocks:
+                print("    {:55s} chosen {:3d}  others {:2d}".format(block["title"], len(block["chosen"]), len(block["others"])))
     print("wrote", csv_path)
     print("wrote", markdown_path)
     print("wrote", tex_path)
