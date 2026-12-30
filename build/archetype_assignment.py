@@ -212,3 +212,104 @@ def describe_tiers(cosine_row, level_row):
         following = max(float(cosine_row[dimension] ** 2) for dimension in tiers[position + 1]["dimensions"])
         tiers[position]["step"] = tiers[position]["mean"] / following
     return tiers, outside
+
+
+# ---------------------------------------------------------------------------
+# Rotated-frame method (method 600, for exploration).
+#
+# The triple method of method 500, carried to every combination of one to six
+# archetype dimensions. For a combination of k dimensions with given signs,
+# the coordinates are rotated inside those k dimensions only: the first new
+# axis is the signed equal-weight diagonal, and the other k-1 axes span the
+# rest of that subspace, oriented by an SVD of the population's scores
+# projected there so that the first of them carries the most population
+# energy. All other coordinates are left as they are. For k = 2 this is the
+# 45-degree rotation of a plane; for k = 3 it is method 500's triple frame.
+#
+# In each of the 728 frames (every combination, every sign pattern), a
+# character's ratio is the energy along the diagonal over the largest energy
+# on any other axis of that frame. The character's class is the frame where
+# that ratio is largest; a best ratio below 1 means non-archetype.
+
+ROTATED_LARGEST = 6
+
+
+def rotated_frames(scores, largest=ROTATED_LARGEST):
+    """Leftover axes (k by k-1) for every combination of up to `largest`
+    archetype dimensions and every sign pattern, from population scores.
+    Keyed by (dimensions, pattern code), where bit b of the pattern code is
+    set when dimension number b of the combination is at its positive pole."""
+    six = scores[:, :6]
+    frames = {}
+    for size in range(1, largest + 1):
+        for dimensions in itertools.combinations(range(6), size):
+            members = list(dimensions)
+            for pattern in range(2 ** size):
+                if size == 1:
+                    frames[(dimensions, pattern)] = np.zeros((1, 0))
+                    continue
+                signs = np.array([1.0 if (pattern >> bit) & 1 else -1.0 for bit in range(size)])
+                direction = signs / np.sqrt(size)
+                projector = np.eye(size) - np.outer(direction, direction)
+                basis = np.linalg.svd(projector)[0][:, : size - 1]
+                projected = six[:, members] @ basis
+                rotation = np.linalg.svd(projected, full_matrices=False)[2].T
+                frames[(dimensions, pattern)] = basis @ rotation
+    return frames
+
+
+def assign_rotated(cosines, frames, largest=ROTATED_LARGEST):
+    """Method 600. Returns a dict of arrays: class code (0 for
+    non-archetype), ratio, energy along the class direction, class size,
+    and the best code and ratio for each size (characters by `largest`)."""
+    six = cosines[:, :6]
+    magnitude = np.abs(six)
+    squared = six ** 2
+    count = len(cosines)
+    outside = (cosines[:, 6:] ** 2).max(axis=1)
+    digit = np.where(six > 0, 1, 2)
+    positive = six > 0
+    best_ratio = np.full(count, -1.0)
+    best_code = np.zeros(count, dtype=np.int64)
+    best_energy = np.zeros(count)
+    best_size = np.zeros(count, dtype=int)
+    size_codes = np.zeros((count, largest), dtype=np.int64)
+    size_ratios = np.full((count, largest), -1.0)
+    for size in range(1, largest + 1):
+        for dimensions in itertools.combinations(range(6), size):
+            members = list(dimensions)
+            others = [index for index in range(6) if index not in dimensions]
+            energy = magnitude[:, members].sum(axis=1) ** 2 / size
+            competing = outside.copy()
+            if others:
+                competing = np.maximum(competing, squared[:, others].max(axis=1))
+            if size > 1:
+                pattern = np.zeros(count, dtype=int)
+                for bit, dimension in enumerate(members):
+                    pattern += positive[:, dimension].astype(int) << bit
+                within = np.zeros(count)
+                for code_value in np.unique(pattern):
+                    rows = pattern == code_value
+                    axes = frames[(dimensions, int(code_value))]
+                    within[rows] = ((six[rows][:, members] @ axes) ** 2).max(axis=1)
+                competing = np.maximum(competing, within)
+            ratio = energy / competing
+            code = (digit[:, members] * POWERS[members]).sum(axis=1)
+            column = size - 1
+            better_here = ratio > size_ratios[:, column] * (1 + 1e-9)
+            size_ratios[:, column] = np.where(better_here, ratio, size_ratios[:, column])
+            size_codes[:, column] = np.where(better_here, code, size_codes[:, column])
+            better = ratio > best_ratio * (1 + 1e-9)
+            best_ratio = np.where(better, ratio, best_ratio)
+            best_code = np.where(better, code, best_code)
+            best_energy = np.where(better, energy, best_energy)
+            best_size = np.where(better, size, best_size)
+    best_code = np.where(best_ratio >= 1, best_code, 0)
+    return {
+        "codes": best_code,
+        "ratios": best_ratio,
+        "energies": best_energy,
+        "sizes": best_size,
+        "size_codes": size_codes,
+        "size_ratios": size_ratios,
+    }

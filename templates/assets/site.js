@@ -241,6 +241,7 @@ document.addEventListener("click", function (event) {
         size: "Overall strength: how far each character sits from the centre of character space, where 100 is the largest.",
         archetype: "Archetype strength: the size of each character along its archetype, from 0 for a non-archetype.",
         ratio: "Archetype ratio: the energy along a character's archetype over the energy along its sub-archetype. The higher, the more clearly the character is its archetype. Non-archetypes are 0.",
+        m600: "Method 600 (for exploration): each character's class is the combination of one to six archetypes whose rotated frame makes its diagonal stand out most, and the ratio is the energy along that diagonal over the largest energy on any other axis of the frame. The classes shown are method 600's. Non-archetypes are 0.",
         name: "Alphabetical by first name.",
         story: "By story, then by overall strength within each story.",
       },
@@ -295,8 +296,14 @@ document.addEventListener("click", function (event) {
       var key = select.value;
       items.forEach(function (item, position) {
         item.querySelector(".rank").textContent = position + 1;
-        if (key === "ratio") {
-          item.querySelector(".strength").textContent = number(item, "ratio").toFixed(1);
+        var tieredLabel = item.querySelector(".tiered-label");
+        var rotatedLabel = item.querySelector(".m600-label");
+        if (tieredLabel && rotatedLabel) {
+          tieredLabel.hidden = key === "m600";
+          rotatedLabel.hidden = key !== "m600";
+        }
+        if (key === "ratio" || key === "m600") {
+          item.querySelector(".strength").textContent = number(item, key).toFixed(1);
         } else {
           var shown = key === "archetype" ? number(item, "archetype") : number(item, "size");
           item.querySelector(".strength").textContent = Math.round(shown);

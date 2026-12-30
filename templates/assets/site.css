@@ -1078,3 +1078,4 @@ a.og-ring-label:hover .og-ring-text { text-decoration: underline; }
 .story-cast.comparing .cast li { grid-template-columns: 1.4em 2.2em minmax(0, 1fr) auto; }
 .story-cast.comparing .cast-archetype { grid-column: 3 / -1; }
 .cast-tick { margin: 0; width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; align-self: center; }
+.character-list .meta[hidden] { display: none; }

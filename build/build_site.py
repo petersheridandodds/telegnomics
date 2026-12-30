@@ -46,7 +46,7 @@ import archetype_assignment as assignment
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CARD_BASE = "https://compstorylab.org/archetypometrics/cards/"
-BUILD_VERSION = "097"
+BUILD_VERSION = "098"
 
 FLIP_ICON = '<svg class="flip-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"></path></svg>'
 TOP_COUNT = 12
@@ -207,6 +207,7 @@ def compute(data):
     levels = assignment.tier_levels(cosines)
     tier_codes, tier_energies = assignment.tier_codes(cosines, levels)
     archetype_ratio = assignment.archetype_ratios(cosines, levels, tier_codes[0], tier_energies[0], tier_codes[1], tier_energies[1])
+    rotated = assignment.assign_rotated(cosines, assignment.rotated_frames(scores))
 
     squared = (ratings ** 2).sum(axis=0)
     distance_squared = squared[:, None] + squared[None, :] - 2 * ratings.T @ ratings
@@ -252,6 +253,13 @@ def compute(data):
         "v1_energy": 100 * v1_energy,
         "v1_component": 100 * character_relative * np.sqrt(v1_energy),
         "v1_rank": rank_descending(np.where(v1_codes > 0, v1_ratios, 0.0)),
+        "m600_codes": rotated["codes"],
+        "m600_ratios": rotated["ratios"],
+        "m600_energy": 100 * rotated["energies"],
+        "m600_component": 100 * character_relative * np.sqrt(rotated["energies"]),
+        "m600_size_codes": rotated["size_codes"],
+        "m600_size_ratios": rotated["size_ratios"],
+        "m600_rank": rank_descending(np.where(rotated["codes"] > 0, rotated["ratios"], 0.0)),
         "levels": levels,
         "dominant": tier_codes[0],
         "secondary": tier_codes[1],
@@ -265,6 +273,31 @@ def compute(data):
         "trait_flipped": trait_flipped,
         "trait_pairs": trait_pairs,
     }
+
+
+
+M600_NAME = "Method 600 (rotated frames, up to six-way)"
+
+
+def method600_block(index, computed, cosine_row, linker, total, context):
+    """Advanced-view lines for the rotated-frame method: the class, its ratio
+    and rank, and the best class and ratio at each size from one to six."""
+    code = int(computed["m600_codes"][index])
+    lines = ["<span>{}:</span>".format(M600_NAME)]
+    if code:
+        ratio = computed["m600_ratios"][index]
+        lines.append("<span>{}, ratio <b>{}</b>, rank {} of {}{}</span>".format(inline_label(code, cosine_row, linker), number(ratio), computed["m600_rank"][index], total, context["steppers"]["m600"][index]))
+        lines.append("<span>Component {}, energy {}%</span>".format(number(computed["m600_component"][index]), number(computed["m600_energy"][index])))
+    else:
+        lines.append("<span>{}</span>".format(inline_label(0)))
+    sizes = computed["m600_size_codes"].shape[1]
+    best = int(np.argmax(computed["m600_size_ratios"][index])) if code else -1
+    for column in range(sizes):
+        size_code = int(computed["m600_size_codes"][index, column])
+        size_ratio = computed["m600_size_ratios"][index, column]
+        mark = " ◂" if column == best else ""
+        lines.append('<span class="m600-size">Best {}-way: {}, ratio {}{}</span>'.format(column + 1, inline_label(size_code, cosine_row, linker), number(size_ratio), mark))
+    return '<div class="v1 m600">' + "".join(lines) + "</div>"
 
 
 def direction_alignment(cosines, code):
@@ -682,6 +715,7 @@ def character_page(index, context):
         if share >= ADJACENT_SHARE_SHOWN:
             v1_lines.append("<span>Also close to {} ({}%)</span>".format(inline_label(near, cosine_row, linker), number(100 * share, 0)))
     advanced.append('<div class="v1">' + "".join(v1_lines) + "</div>")
+    advanced.append(method600_block(index, computed, cosine_row, linker, total, context))
 
     trait_rows = []
     ratings = data["ratings"][:, index]
@@ -828,6 +862,7 @@ def archetype_page(code, context):
     dominant_members = np.where(computed["dominant"] == code)[0]
     secondary_members = np.where(computed["secondary"] == code)[0]
     v1_members = np.where(computed["v1_codes"] == code)[0]
+    m600_members = np.where(computed["m600_codes"] == code)[0]
 
     eyebrow = '<span class="kindlabel">{}</span>'.format(kind_of_archetype(size))
     if alias:
@@ -851,6 +886,7 @@ def archetype_page(code, context):
         advanced = '<div class="v1"><span>Version 1 (method 500): <b>{}</b> characters in this class</span></div>'.format(len(v1_members))
     else:
         advanced = '<div class="v1"><span>Version 1 stops at three archetypes, so this class exists only in the tiered method.</span></div>'
+    advanced += '<div class="v1 m600"><span>{}: <b>{}</b> characters in this class</span></div>'.format(M600_NAME, len(m600_members))
 
     # The pure archetype: overall magnitude 100, shared equally by its parts,
     # so each part has component 100/sqrt(k) and k-th of the energy.
@@ -888,6 +924,10 @@ def archetype_page(code, context):
         ranked = v1_members[np.argsort(-computed["v1_ratios"][v1_members], kind="stable")]
         bars = 100 * np.minimum(computed["v1_ratios"], 50) / 50
         lists.append(list_section("Version 1 class members", [], note="Ranked by archetype ratio (method 500).", css_class="adv", more_rows=character_rows(ranked, bars, people, linker, display=computed["v1_ratios"]), more_label="All {} characters".format(len(ranked)), people=True))
+    if len(m600_members):
+        ranked = m600_members[np.argsort(-computed["m600_ratios"][m600_members], kind="stable")]
+        bars = 100 * np.minimum(computed["m600_ratios"], 50) / 50
+        lists.append(list_section("Method 600 class members", [], note="Ranked by ratio in the rotated frame (method 600, up to six-way).", css_class="adv", more_rows=character_rows(ranked, bars, people, linker, display=computed["m600_ratios"]), more_label="All {} characters".format(len(ranked)), people=True))
 
     card = {
         "eyebrow": eyebrow,
@@ -1223,6 +1263,7 @@ def characters_index(context):
         '<option value="size">Overall strength</option>'
         '<option value="archetype">Archetype strength</option>'
         '<option value="ratio">Archetype ratio</option>'
+        '<option value="m600">Method 600 ratio (rotated frames)</option>'
         '<option value="name">Alphabetical</option>'
         '<option value="story">By story</option>'
         "</select></label>"
@@ -1244,17 +1285,26 @@ def characters_index(context):
             label_html = '<span class="parts small"><span class="part none">Non-archetype</span></span>'
         size = 100 * computed["character_relative"][index]
         archetype_strength = computed["dominant_component"][index] if dominant else 0.0
+        m600 = int(computed["m600_codes"][index])
+        if m600:
+            m600_ordered = sorted(code_members(m600).items(), key=lambda item: computed["cosines"][index][item[0]] ** 2)
+            m600_html = '<span class="parts small">' + joined_pills([assignment.pole_name(dimension, digit) for dimension, digit in m600_ordered]) + "</span>"
+        else:
+            m600_html = '<span class="parts small"><span class="part none">Non-archetype</span></span>'
+        m600_ratio = float(computed["m600_ratios"][index]) if m600 else 0.0
         search = " ".join([person["name"], person["story"], label_text]).lower()
         lines.append(
-            '<li data-search="{search}" data-name="{name_key}" data-story="{story_key}" data-size="{size:.3f}" data-archetype="{archetype:.3f}" data-ratio="{ratio:.4f}">'
+            '<li data-search="{search}" data-name="{name_key}" data-story="{story_key}" data-size="{size:.3f}" data-archetype="{archetype:.3f}" data-ratio="{ratio:.4f}" data-m600="{m600_ratio:.4f}">'
             '<a href="{href}"><span class="rank"></span><span class="who">{name} <span class="from">({story})</span></span>'
-            '<span class="meta">{label}</span><span class="strength"></span></a></li>'.format(
+            '<span class="meta tiered-label">{label}</span><span class="meta m600-label" hidden>{m600_label}</span><span class="strength"></span></a></li>'.format(
                 search=escape(search),
                 name_key=escape(person["name"].lower()),
                 story_key=escape(person["story"].lower()),
                 size=size,
                 archetype=archetype_strength,
                 ratio=float(computed["archetype_ratio"][index]),
+                m600_ratio=m600_ratio,
+                m600_label=m600_html,
                 href=escape(linker.page("characters", person["slug"])),
                 name=escape(person["name"]),
                 story=escape(person["story"]),
@@ -1331,6 +1381,9 @@ def archetypes_index(context):
     v1_counts = {}
     for code in computed["v1_codes"]:
         v1_counts[int(code)] = v1_counts.get(int(code), 0) + 1
+    m600_counts = {}
+    for code in computed["m600_codes"]:
+        m600_counts[int(code)] = m600_counts.get(int(code), 0) + 1
     lines = ['<section class="intro"><span class="kindlabel">Index</span><h1>Archetypes</h1><p>Six dimensions, twelve archetypes, and their combinations. Each character has a main archetype, made of one or more archetypes of similar strength, and often a sub-archetype. The number beside each is how many characters have it as their main archetype.</p></section>']
     lines.append(filter_bar("Find an archetype"))
     lines.append('<div class="groups archetype-groups">')
@@ -1367,6 +1420,7 @@ def archetypes_index(context):
             meta = "{}".format(dominant_counts.get(code, 0))
             if code_size(code) <= 3:
                 meta += '<span class="adv"> · v1 {}</span>'.format(v1_counts.get(code, 0))
+            meta += '<span class="adv"> · m600 {}</span>'.format(m600_counts.get(code, 0))
             alias_html = ' <span class="from">({})</span>'.format(escape(alias)) if alias else ""
             names = [assignment.pole_name(dimension, digit) for dimension, digit in sorted(code_members(code).items(), key=lambda item: -item[0])]
             pills = '<span class="parts small">' + joined_pills(names) + "</span>"
@@ -2072,6 +2126,7 @@ def main():
             codes.add(code)
     codes.update(int(code) for code in computed["dominant"] if code)
     codes.update(int(code) for code in computed["secondary"] if code)
+    codes.update(int(code) for code in computed["m600_codes"] if code)
     codes.update(int(code) for code in computed["trait_dominant"] if code)
     codes.update(flip_code(int(code)) for code in computed["trait_dominant"] if code)
     archetype_codes = sorted(codes)
@@ -2104,7 +2159,7 @@ def main():
         "story_links": load_story_links(),
         "offline": arguments.offline,
         "standalone": arguments.standalone,
-        "version_line": "Telegnomics build {}, {}. Archetypes by the tiered method (in development); version 1 by method 500.".format(BUILD_VERSION, datetime.date.today().isoformat()),
+        "version_line": "Telegnomics build {}, {}. Archetypes by the tiered method (in development); version 1 by method 500; method 600 (rotated frames, up to six-way) for exploration.".format(BUILD_VERSION, datetime.date.today().isoformat()),
     }
     context["people_release"] = None
     if arguments.people_data and not arguments.standalone:
@@ -2116,6 +2171,7 @@ def main():
         "size": steppers(computed["size_rank"], character_slugs, "characters", page_linker),
         "ratio": steppers(computed["v1_rank"], character_slugs, "characters", page_linker),
         "archetype_ratio": steppers(computed["archetype_ratio_rank"], character_slugs, "characters", page_linker),
+        "m600": steppers(computed["m600_rank"], character_slugs, "characters", page_linker),
         "trait_size": steppers(computed["trait_size_rank"], trait_slugs, "traits", page_linker),
     }
 
